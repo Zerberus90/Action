@@ -327,6 +327,10 @@
             opacity: 0.28; font-size: 0.72rem; padding: 0.25rem 0.4rem; cursor: pointer;
         }
         .quiet-reset:active { opacity: 0.8; }
+        .secret-reset-wrap { display: block; width: 100%; margin: 7px 0 0; padding: 0; text-align: left; }
+        .secret-reset-dot { padding: 2px 6px; border: 1px solid #59615b; border-radius: 5px; background: #303531; color: #929b94; opacity: 0.58; font-size: 0.58rem; line-height: 1.1; letter-spacing: 0.01em; cursor: pointer; transition: opacity 0.15s, background 0.15s; }
+        .secret-reset-dot:hover, .secret-reset-dot:focus-visible { opacity: 1; background: #414943; outline: 1px solid #87958a; }
+        .secret-reset-dot:active { background: #505b52; }
         @keyframes reveal {
             0% { transform: scale(0.92); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
@@ -383,7 +387,7 @@
 
         <button class="btn" id="revealBtn">⚡ Tagesquest aufdecken</button>
         <button class="btn btn-complete" id="doneBtn" style="display: none;">Quest abschließen</button>
-        <button class="btn extra-btn" id="extraQuestBtn" style="display:none;">➕ Noch eine Aufgabe</button>
+        <button class="btn extra-btn" id="extraQuestBtn" style="display:none;">➕ Noch eine weitere Aufgabe</button>
 
         <div class="status-box" id="statusInfo">
             Klicke auf den Button, um deine heutige Challenge zu starten.
@@ -416,9 +420,9 @@
             <div id="rewardStatus" class="meta-line">Sammle XP und schalte Titel frei.</div>
             <div class="progress-heading">💾 Datensicherung</div>
             <div class="backup-row"><button class="btn-small" id="exportBackup">Backup exportieren</button><button class="btn-small" id="importBackup">Backup importieren</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div>
+            <div class="secret-reset-wrap" aria-label="Versteckte App-Verwaltung"><button class="secret-reset-dot" id="resetBtn" type="button" title="Fünfmal schnell drücken zum Zurücksetzen" aria-label="Reset – fünfmal schnell drücken">Reset</button></div>
         </div>
 
-        <button class="quiet-reset" id="resetBtn" type="button" title="Fortschritt zurücksetzen" aria-label="Fortschritt zurücksetzen">↻</button>
     </div>
 </div>
 <button class="unicorn-entry" id="unicornToggle" aria-label="Quest-Einhorn öffnen">🦄</button>
@@ -1093,17 +1097,6 @@
     });
     document.getElementById('closeStats').addEventListener('click', () => progressPanel.classList.remove('open'));
 
-    // Dezent versteckter Reset mit Sicherheitsabfrage.
-    document.getElementById('resetBtn').addEventListener('click', () => {
-        if (!confirm('Wirklich alle Tagesquest-Fortschritte und Erfolge zurücksetzen? Deine Aufgabenliste bleibt erhalten.')) return;
-        [
-            'tq_history_v3', 'tq_secrets_v3', 'tq_date_v3', 'tq_today_v3',
-            'tq_completed_v3', 'tq_is_secret_v3', 'tq_completed_days_v1',
-            'tq_completed_log_v1', 'tq_joker_available_v1'
-        ].forEach(key => localStorage.removeItem(key));
-        location.reload();
-    });
-
     updateProgressUI();
     updateUI();
 </script>
@@ -1238,9 +1231,22 @@
     extras.forEach(a=>{if(!achievementList.textContent.includes(a[1])){const d=document.createElement('div');d.className='achievement '+(a[3]?'':'locked');d.innerHTML=`<span>${a[0]}</span><span><strong>${a[1]}</strong><br><small>${a[2]}</small></span><span style="margin-left:auto">${a[3]?'✓':'🔒'}</span>`;achievementList.appendChild(d);}});
   };
   syncGame(); updateProgressUI();
-  // Reset löscht auch alle neu hinzugekommenen Spielsysteme.
-  $('resetBtn').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();if(!confirm('Wirklich den kompletten Fortschritt inklusive XP, Einhorn, Klickzähler und Streakschutz zurücksetzen?'))return;
-    Object.keys(localStorage).filter(k=>k.startsWith('tq_')).forEach(k=>localStorage.removeItem(k));location.reload();},true);
+  // Versteckter Reset: fünf schnelle Klicks auf den dezent grauen Reset-Button ganz unten (innerhalb von 2,5 Sekunden).
+  let secretResetClicks = 0;
+  let secretResetTimer = null;
+  $('resetBtn').addEventListener('click', e => {
+    e.preventDefault();
+    secretResetClicks++;
+    clearTimeout(secretResetTimer);
+    if (secretResetClicks >= 5) {
+      secretResetClicks = 0;
+      if (!confirm('App wirklich komplett zurücksetzen? Tagesaufgabe, Joker, XP, Streak, Erfolge, Statistik und Einhorn-Fortschritt werden gelöscht. Die Aufgabenliste im HTML bleibt erhalten.')) return;
+      Object.keys(localStorage).filter(k => k.startsWith('tq_')).forEach(k => localStorage.removeItem(k));
+      location.reload();
+    } else {
+      secretResetTimer = setTimeout(() => { secretResetClicks = 0; }, 2500);
+    }
+  });
 })();
 </script>
 
