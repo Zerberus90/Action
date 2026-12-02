@@ -383,6 +383,7 @@
 
         <button class="btn" id="revealBtn">⚡ Tagesquest aufdecken</button>
         <button class="btn btn-complete" id="doneBtn" style="display: none;">Quest abschließen</button>
+        <button class="btn extra-btn" id="extraQuestBtn" style="display:none;">➕ Noch eine Aufgabe</button>
 
         <div class="status-box" id="statusInfo">
             Klicke auf den Button, um deine heutige Challenge zu starten.
@@ -719,6 +720,7 @@
     const questAttribution = document.getElementById('questAttribution');
     const revealBtn = document.getElementById('revealBtn');
     const doneBtn = document.getElementById('doneBtn');
+    const extraQuestBtn = document.getElementById('extraQuestBtn');
     const jokerBtn = document.getElementById('jokerBtn');
     const statusInfo = document.getElementById('statusInfo');
 
@@ -739,6 +741,7 @@
     let todaysQuest = localStorage.getItem('tq_today_v3') || "";
     let isCompleted = localStorage.getItem('tq_completed_v3') === "true";
     let isSecretActive = localStorage.getItem('tq_is_secret_v3') === "true";
+    let isExtraQuestActive = localStorage.getItem('tq_extra_active_v1') === "true";
     // Der Joker ist pro Tag einmal verfügbar. Das 10-fach-Easteregg lädt ihn wieder auf.
     let jokerAvailable = localStorage.getItem('tq_joker_available_v1') !== "false";
 
@@ -796,6 +799,8 @@
         todaysQuest = "";
         isCompleted = false;
         isSecretActive = false;
+        isExtraQuestActive = false;
+        localStorage.setItem('tq_extra_active_v1', "false");
         localStorage.setItem('tq_date_v3', todayKey);
         localStorage.removeItem('tq_today_v3');
         localStorage.setItem('tq_completed_v3', "false");
@@ -816,6 +821,21 @@
         dateBadge.textContent = (isSecretActive && todaysQuest) ? "🌟 Legendäre Geheim-Quest" : formattedToday;
 
         questAttribution.style.display = todaysQuest ? "block" : "none";
+        if (isExtraQuestActive) {
+            questDisplay.className = "quest-text";
+            questDisplay.textContent = todaysQuest;
+            revealBtn.style.display = "none";
+            doneBtn.style.display = "block";
+            doneBtn.textContent = "Zusatzaufgabe abschließen";
+            extraQuestBtn.style.display = "none";
+            jokerBtn.style.display = "none";
+            statusInfo.className = "status-box";
+            statusInfo.textContent = "✨ Zusatzaufgabe aktiv – wenn du fertig bist, kannst du sie abschließen.";
+            return;
+        }
+        doneBtn.textContent = "Quest abschließen";
+        jokerBtn.style.display = "";
+        extraQuestBtn.style.display = isCompleted ? "block" : "none";
         if (!todaysQuest) {
             questDisplay.className = "quest-mystery";
             questDisplay.textContent = "Deine heutige Aufgabe wartet auf dich.";
@@ -1014,6 +1034,15 @@
         updateUI();
     });
 
+    // Nach der abgeschlossenen Tagesquest können freiwillig weitere Aufgaben gezogen werden.
+    extraQuestBtn.addEventListener('click', () => {
+        if (!isCompleted || isExtraQuestActive) return;
+        drawNewQuest(true);
+        isExtraQuestActive = true;
+        localStorage.setItem('tq_extra_active_v1', 'true');
+        updateUI();
+    });
+
     // Joker: einmal pro Tag nutzbar. Nach Verbrauch bleibt er als Easteregg-Ziel
     // anklickbar; 10 schnelle Klicks laden ihn wieder auf, ziehen aber noch keine Quest.
     let jokerTapCount = 0;
@@ -1124,6 +1153,21 @@
   document.addEventListener('click', e=>{ if(e.target.closest('button')){ game.buttonCount++; save(); syncGame(); } }, true);
 
   function completeCurrentQuest(){
+    if (isExtraQuestActive) {
+      if (!todaysQuest) return;
+      isExtraQuestActive = false;
+      localStorage.setItem('tq_extra_active_v1', 'false');
+      game.extraToday = (game.extraToday || 0) + 1;
+      completedQuestLog.push({date:todayKey,category:'extra',text:todaysQuest,extra:true});
+      localStorage.setItem('tq_completed_log_v1',JSON.stringify(completedQuestLog));
+      const earned = 10 * game.bonusMultiplier;
+      game.xp += earned;
+      game.bonusMultiplier = 1;
+      updateUI(); updateProgressUI(); syncGame();
+      showEvent(`🎉 Zusatzaufgabe geschafft! +${earned} XP.`);
+      launchConfetti();
+      return;
+    }
     if(!todaysQuest || isCompleted) return;
     isCompleted=true; localStorage.setItem('tq_completed_v3','true');
     const category=isSecretActive?'secret':'all';
