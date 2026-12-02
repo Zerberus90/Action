@@ -1,1714 +1,1209 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Tagesquest</title>
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tagesquest">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#1e2022">
-<link rel="apple-touch-icon" id="appleTouchIcon">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234a6b48'/%3E%3Ctext x='50%25' y='54%25' font-size='260' text-anchor='middle' dominant-baseline='middle'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
-<link rel="manifest" id="appManifest">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tagesquest</title>
 
-<style>
-:root {
-    --primary:#4a6b48;
-    --primary-hover:#3b5739;
-    --badge-bg:#e7efe6;
-    --bg:#1e2022;
-    --card:#ffffff;
-    --text:#1e293b;
-    --muted:#64748b;
-    --border:#e2e8f0;
-    --done-bg:#e7efe6;
-    --done-text:#2f4d2d;
-    --gold:#d97706;
-    --gold-bg:#fef3c7;
-}
-* {
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-    -webkit-user-select:none;
-    user-select:none;
-    -webkit-touch-callout:none;
-    -webkit-tap-highlight-color:transparent;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-}
-body {
-    touch-action:manipulation;
-    background-color:var(--bg);
-    color:var(--text);
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    padding:env(safe-area-inset-top,1.5rem) 1.5rem env(safe-area-inset-bottom,1.5rem) 1.5rem;
-    min-height:100vh;
-    min-height:100dvh;
-    overflow-x:hidden;
-}
-#confettiCanvas {
-    position:fixed;
-    top:0;
-    left:0;
-    width:100%;
-    height:100%;
-    pointer-events:none;
-    z-index:999;
-}
-.container {
-    width:100%;
-    max-width:480px;
-    position:relative;
-    z-index:1;
-}
-header {
-    text-align:center;
-    margin-bottom:1.5rem;
-}
-header h1 {
-    font-size:1.85rem;
-    font-weight:800;
-    letter-spacing:-.025em;
-    color:#f1f5f9;
-    user-select:none;
-    cursor:default;
-    display:inline-block;
-    transition:transform .1s ease;
-}
-header h1:active { transform:scale(.96); }
-header p {
-    color:#94a3b8;
-    font-size:.95rem;
-    margin-top:.25rem;
-}
-.card {
-    position:relative;
-    background:var(--card);
-    border-radius:20px;
-    padding:2.25rem 1.75rem 1.75rem;
-    box-shadow:0 20px 35px -10px rgba(0,0,0,.35);
-    border:2px solid transparent;
-    text-align:center;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:1.35rem;
-    transition:border-color .3s ease,box-shadow .3s ease;
-}
-.card.legendary {
-    border-color:#f59e0b;
-    box-shadow:0 20px 45px -10px rgba(245,158,11,.3);
-}
-.category-switch {
-    position:absolute;
-    top:1rem;
-    left:1rem;
-    display:flex;
-    gap:.35rem;
-    z-index:5;
-}
-.btn-cat {
-    width:38px;
-    height:38px;
-    border-radius:50%;
-    background:#f8fafc;
-    border:1px solid var(--border);
-    font-size:1.15rem;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    opacity:.5;
-    transition:all .15s ease;
-}
-.btn-cat:hover { opacity:.85; transform:scale(1.06); }
-.btn-cat.active {
-    opacity:1;
-    background:var(--badge-bg);
-    border-color:var(--primary);
-    box-shadow:0 2px 6px rgba(74,107,72,.2);
-    transform:scale(1.06);
-}
-.btn-joker {
-    position:absolute;
-    top:1rem;
-    right:1rem;
-    width:40px;
-    height:40px;
-    border-radius:50%;
-    background:#f8fafc;
-    border:1px solid var(--border);
-    font-size:1.25rem;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    transition:all .15s ease;
-}
-.btn-joker:hover:not(:disabled) {
-    background:#fef3c7;
-    border-color:#f59e0b;
-    transform:scale(1.08);
-}
-.btn-joker:active:not(:disabled) { transform:scale(.95); }
-.btn-joker:disabled { opacity:.3; cursor:default; }
-.badge {
-    background:var(--badge-bg);
-    color:var(--primary);
-    font-size:.8rem;
-    font-weight:700;
-    text-transform:uppercase;
-    padding:.4rem .9rem;
-    border-radius:999px;
-    letter-spacing:.05em;
-    margin-top:.5rem;
-    transition:all .3s ease;
-}
-.badge.legendary { background:var(--gold-bg); color:var(--gold); }
-.quest-box {
-    min-height:10rem;
-    height:10rem;
-    width:100%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:.5rem;
-    overflow:auto;
-}
-.quest-text,.quest-mystery {
-    max-width:100%;
-    text-align:center;
-    overflow-wrap:anywhere;
-}
-.quest-text { font-size:1.5rem; font-weight:700; line-height:1.35; }
-.quest-mystery { font-size:1.2rem; color:var(--muted); font-weight:500; }
-.btn {
-    background:var(--primary);
-    color:white;
-    border:none;
-    border-radius:12px;
-    padding:1rem 1.5rem;
-    font-size:1.05rem;
-    font-weight:600;
-    cursor:pointer;
-    transition:all .2s ease;
-    width:100%;
-}
-.btn:hover:not(:disabled) { background:var(--primary-hover); transform:translateY(-2px); }
-.btn-complete { background:#3d6b47; }
-.btn-complete:hover { background:#2f5437; }
-.status-box {
-    width:100%;
-    font-size:.9rem;
-    padding:.75rem 1rem;
-    border-radius:12px;
-    background:#f1f5f9;
-    color:var(--muted);
-    line-height:1.4;
-    text-align:center;
-}
-.status-box.completed {
-    background:var(--done-bg);
-    color:var(--done-text);
-    font-weight:600;
-}
-.progress-panel {
-    width:100%;
-    display:none;
-    gap:.85rem;
-    text-align:left;
-    background:#f8fafc;
-    border:1px solid var(--border);
-    border-radius:14px;
-    padding:1rem;
-}
-.progress-panel.open { display:grid; animation:reveal .25s ease-out; }
-.progress-heading { font-weight:800; color:var(--primary); }
-.stats-grid {
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:.6rem;
-}
-.stat-tile {
-    background:white;
-    border:1px solid var(--border);
-    border-radius:10px;
-    padding:.7rem;
-}
-.stat-number { display:block; font-size:1.35rem; font-weight:800; color:var(--primary); }
-.stat-label { display:block; color:var(--muted); font-size:.75rem; margin-top:.15rem; }
-.achievement-list { display:grid; gap:.45rem; }
-.achievement {
-    display:flex;
-    align-items:center;
-    gap:.55rem;
-    padding:.5rem .6rem;
-    border-radius:9px;
-    background:white;
-    border:1px solid var(--border);
-    font-size:.85rem;
-}
-.achievement.locked { opacity:.42; filter:grayscale(1); }
-.panel-actions { display:flex; gap:.5rem; }
-.btn-small {
-    border:1px solid var(--border);
-    background:white;
-    color:var(--muted);
-    border-radius:9px;
-    padding:.55rem .75rem;
-    font-size:.82rem;
-    cursor:pointer;
-}
-.quiet-reset {
-    align-self:flex-end;
-    border:0;
-    background:transparent;
-    color:#94a3b8;
-    opacity:.28;
-    font-size:.72rem;
-    padding:.25rem .4rem;
-    cursor:pointer;
-}
-.quiet-reset:active { opacity:.8; }
-@keyframes reveal {
-    0% { transform:scale(.92); opacity:0; }
-    100% { transform:scale(1); opacity:1; }
-}
-.animate-reveal { animation:reveal .35s cubic-bezier(.16,1,.3,1); }
-.animate-success { animation:successPop .55s cubic-bezier(.2,1.4,.4,1); }
-@keyframes successPop {
-    0% { transform:scale(1); }
-    35% { transform:scale(1.055) rotate(-1deg); }
-    65% { transform:scale(.985) rotate(1deg); }
-    100% { transform:scale(1); }
-}
-.extra-btn { background:#64748b; }
-.unicorn-entry {
-    position:fixed;
-    right:12px;
-    bottom:18px;
-    z-index:20;
-    border:0;
-    border-radius:50%;
-    width:54px;
-    height:54px;
-    font-size:1.7rem;
-    background:#fff;
-    box-shadow:0 4px 18px #0005;
-    cursor:pointer;
-}
-.unicorn-panel {
-    display:none;
-    position:fixed;
-    right:12px;
-    bottom:82px;
-    z-index:21;
-    width:min(310px,calc(100vw - 24px));
-    background:#fff;
-    color:#1e293b;
-    border-radius:18px;
-    padding:1rem;
-    box-shadow:0 12px 35px #0006;
-    text-align:center;
-}
-.unicorn-panel.open { display:grid; gap:.7rem; animation:reveal .25s ease-out; }
-.unicorn-face { font-size:3.5rem; display:block; }
-.unicorn-actions { display:grid; grid-template-columns:repeat(3,1fr); gap:.4rem; }
-.unicorn-actions button {
-    border:1px solid var(--border);
-    background:#f8fafc;
-    border-radius:10px;
-    padding:.6rem .2rem;
-    font-size:.8rem;
-    cursor:pointer;
-}
-.event-toast {
-    display:none;
-    position:fixed;
-    z-index:30;
-    top:18px;
-    left:50%;
-    transform:translateX(-50%);
-    width:min(340px,calc(100vw - 28px));
-    background:#fff7d6;
-    color:#713f12;
-    border:1px solid #fbbf24;
-    border-radius:15px;
-    padding:1rem;
-    text-align:center;
-    box-shadow:0 8px 28px #0005;
-}
-.event-toast.show { display:block; animation:reveal .35s ease-out; }
-.meta-line { color:#64748b; font-size:.82rem; text-align:center; }
-.quest-attribution {
-    color:#84908a;
-    font-size:.68rem;
-    text-align:center;
-    margin-top:-.55rem;
-    letter-spacing:.02em;
-}
-.backup-row { display:flex; flex-wrap:wrap; gap:.45rem; }
-.unicorn-bounce { animation:unicornBounce .65s ease; }
-@keyframes unicornBounce {
-    0%,100% { transform:translateY(0) rotate(0); }
-    35% { transform:translateY(-15px) rotate(-8deg); }
-    70% { transform:translateY(-4px) rotate(8deg); }
-}
-@media (prefers-reduced-motion:reduce) {
-    *,*::before,*::after {
-        animation-duration:.01ms !important;
-        transition-duration:.01ms !important;
-    }
-}
-</style>
+    <!-- Web-App Einstellungen für iOS & Android -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Tagesquest">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1e2022">
+
+    <!-- Eingebettetes Moosgrün-Icon für den Homescreen -->
+    <link rel="apple-touch-icon" id="appleTouchIcon">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234a6b48'/%3E%3Ctext x='50%25' y='54%25' font-size='260' text-anchor='middle' dominant-baseline='middle'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
+    <link rel="manifest" id="appManifest">
+
+    <style>
+        :root {
+            --primary: #4a6b48;
+            --primary-hover: #3b5739;
+            --badge-bg: #e7efe6;
+            --bg: #1e2022;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --done-bg: #e7efe6;
+            --done-text: #2f4d2d;
+            --gold: #d97706;
+            --gold-bg: #fef3c7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            touch-action: manipulation;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: env(safe-area-inset-top, 1.5rem) 1.5rem env(safe-area-inset-bottom, 1.5rem) 1.5rem;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        header h1 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: #f1f5f9;
+            user-select: none;
+            cursor: default;
+            display: inline-block;
+            transition: transform 0.1s ease;
+        }
+
+        header h1:active {
+            transform: scale(0.96);
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            margin-top: 0.25rem;
+        }
+
+        .card {
+            position: relative;
+            background: var(--card);
+            border-radius: 20px;
+            padding: 2.25rem 1.75rem 1.75rem 1.75rem;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.35);
+            border: 2px solid transparent;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.35rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card.legendary {
+            border-color: #f59e0b;
+            box-shadow: 0 20px 45px -10px rgba(245, 158, 11, 0.3);
+        }
+
+        /* Kategorie-Switch oben links */
+        .category-switch {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            display: flex;
+            gap: 0.35rem;
+        }
+
+        .btn-cat {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: #f8fafc;
+            border: 1px solid var(--border);
+            font-size: 1.15rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.5;
+            transition: all 0.15s ease;
+        }
+
+        .btn-cat:hover {
+            opacity: 0.85;
+            transform: scale(1.06);
+        }
+
+        .btn-cat.active {
+            opacity: 1;
+            background-color: var(--badge-bg);
+            border-color: var(--primary);
+            box-shadow: 0 2px 6px rgba(74, 107, 72, 0.2);
+            transform: scale(1.06);
+        }
+
+        /* Joker oben rechts */
+        .btn-joker {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #f8fafc;
+            border: 1px solid var(--border);
+            font-size: 1.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .btn-joker:hover:not(:disabled) {
+            background-color: #fef3c7;
+            border-color: #f59e0b;
+            transform: scale(1.08);
+        }
+
+        .btn-joker:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .btn-joker:disabled {
+            opacity: 0.3;
+            cursor: default;
+        }
+
+        .btn-joker.spent {
+            opacity: 0.3;
+            cursor: pointer;
+            filter: grayscale(1);
+        }
+
+        .badge {
+            background: var(--badge-bg);
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            letter-spacing: 0.05em;
+            margin-top: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .badge.legendary {
+            background: var(--gold-bg);
+            color: var(--gold);
+        }
+
+        .quest-box {
+            min-height: 6.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem;
+        }
+
+        .quest-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .quest-mystery {
+            font-size: 1.2rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-complete {
+            background-color: #3d6b47;
+        }
+
+        .btn-complete:hover {
+            background-color: #2f5437;
+        }
+
+        .status-box {
+            width: 100%;
+            font-size: 0.9rem;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            background: #f1f5f9;
+            color: var(--muted);
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .status-box.completed {
+            background: var(--done-bg);
+            color: var(--done-text);
+            font-weight: 600;
+        }
+
+        .progress-panel {
+            width: 100%;
+            display: none;
+            gap: 0.85rem;
+            text-align: left;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1rem;
+        }
+        .progress-panel.open { display: grid; animation: reveal 0.25s ease-out; }
+        .progress-heading { font-weight: 800; color: var(--primary); }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.6rem;
+        }
+        .stat-tile {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.7rem;
+        }
+        .stat-number { display: block; font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+        .stat-label { display: block; color: var(--muted); font-size: 0.75rem; margin-top: 0.15rem; }
+        .achievement-list { display: grid; gap: 0.45rem; }
+        .achievement {
+            display: flex; align-items: center; gap: 0.55rem;
+            padding: 0.5rem 0.6rem; border-radius: 9px;
+            background: white; border: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+        .achievement.locked { opacity: 0.42; filter: grayscale(1); }
+        .panel-actions { display: flex; gap: 0.5rem; }
+        .btn-small {
+            border: 1px solid var(--border); background: white; color: var(--muted);
+            border-radius: 9px; padding: 0.55rem 0.75rem; font-size: 0.82rem; cursor: pointer;
+        }
+        .quiet-reset {
+            align-self: flex-end; border: 0; background: transparent; color: #94a3b8;
+            opacity: 0.28; font-size: 0.72rem; padding: 0.25rem 0.4rem; cursor: pointer;
+        }
+        .quiet-reset:active { opacity: 0.8; }
+        @keyframes reveal {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-reveal { animation: reveal 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+        .animate-success { animation: successPop 0.55s cubic-bezier(.2,1.4,.4,1); }
+        @keyframes successPop {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.055) rotate(-1deg); }
+            65% { transform: scale(0.985) rotate(1deg); }
+            100% { transform: scale(1); }
+        }
+
+        .quest-box { min-height: 10rem; height: 10rem; width: 100%; overflow: auto; }
+        .quest-text, .quest-mystery { max-width: 100%; text-align: center; overflow-wrap: anywhere; }
+        .extra-btn { background:#64748b; }
+        .unicorn-entry { position:fixed; right:12px; bottom:18px; z-index:20; border:0; border-radius:50%; width:54px; height:54px; font-size:1.7rem; background:#fff; box-shadow:0 4px 18px #0005; cursor:pointer; }
+        .unicorn-panel { display:none; position:fixed; right:12px; bottom:82px; z-index:21; width:min(310px, calc(100vw - 24px)); background:#fff; color:#1e293b; border-radius:18px; padding:1rem; box-shadow:0 12px 35px #0006; text-align:center; }
+        .unicorn-panel.open { display:grid; gap:.7rem; animation:reveal .25s ease-out; }
+        .unicorn-face { font-size:3.5rem; display:block; }
+        .unicorn-actions { display:grid; grid-template-columns:repeat(3,1fr); gap:.4rem; }
+        .unicorn-actions button { border:1px solid var(--border); background:#f8fafc; border-radius:10px; padding:.6rem .2rem; font-size:.8rem; cursor:pointer; }
+        .event-toast { display:none; position:fixed; z-index:30; top:18px; left:50%; transform:translateX(-50%); width:min(340px, calc(100vw - 28px)); background:#fff7d6; color:#713f12; border:1px solid #fbbf24; border-radius:15px; padding:1rem; text-align:center; box-shadow:0 8px 28px #0005; }
+        .event-toast.show { display:block; animation:reveal .35s ease-out; }
+        .meta-line { color:#64748b; font-size:.82rem; text-align:center; }
+        .quest-attribution { color:#84908a; font-size:.68rem; text-align:center; margin-top:-.55rem; letter-spacing:.02em; }
+        .backup-row { display:flex; flex-wrap:wrap; gap:.45rem; }
+        .unicorn-bounce { animation:unicornBounce .65s ease; }
+        @keyframes unicornBounce { 0%,100%{transform:translateY(0) rotate(0)} 35%{transform:translateY(-15px) rotate(-8deg)} 70%{transform:translateY(-4px) rotate(8deg)} }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+    </style>
 </head>
 <body>
 
 <canvas id="confettiCanvas"></canvas>
 
 <div class="container">
-<header>
-    <h1 id="appTitle">✨ Tagesquest</h1>
-    <p>Ein Tag. Eine Aufgabe. Ein kleines Abenteuer.</p>
-</header>
+    <header>
+        <h1 id="appTitle">✨ Tagesquest</h1>
+        <p>Ein Tag. Eine Aufgabe. Ein kleines Abenteuer.</p>
+    </header>
 
-<div class="card" id="questCard">
-    <button class="btn-joker" id="jokerBtn" disabled title="Neue Aufgabe anfordern" aria-label="Neue Aufgabe anfordern">🔄</button>
-    <span class="badge" id="dateBadge">Heute</span>
+    <div class="card" id="questCard">
+        <button class="btn-joker" id="jokerBtn" disabled title="Neue Aufgabe anfordern" aria-label="Neue Aufgabe anfordern">🔄</button>
+        
+        <span class="badge" id="dateBadge">Heute</span>
 
-    <div class="quest-box">
-        <div class="quest-mystery" id="questDisplay">Deine heutige Aufgabe wartet auf dich.</div>
+        <div class="quest-box">
+            <div class="quest-mystery" id="questDisplay">
+                Deine heutige Aufgabe wartet auf dich.
+            </div>
+        </div>
+        <div id="questAttribution" class="quest-attribution" style="display:none;">eingesendet von K.</div>
+
+        <button class="btn" id="revealBtn">⚡ Tagesquest aufdecken</button>
+        <button class="btn btn-complete" id="doneBtn" style="display: none;">Quest abschließen</button>
+
+        <div class="status-box" id="statusInfo">
+            Klicke auf den Button, um deine heutige Challenge zu starten.
+        </div>
+        <button class="btn-small" id="statsToggle" type="button">📊 Fortschritt & Erfolge</button>
+        <section class="progress-panel" id="progressPanel" aria-live="polite">
+            <div class="progress-heading">Dein Abenteuer bisher</div>
+            <div class="stats-grid">
+                <div class="stat-tile"><span class="stat-number" id="statTotal">0</span><span class="stat-label">Quests erledigt</span></div>
+                <div class="stat-tile"><span class="stat-number" id="statStreak">0 🔥</span><span class="stat-label">Aktuelle Serie</span></div>
+                <div class="stat-tile"><span class="stat-number" id="statBest">0</span><span class="stat-label">Längste Serie</span></div>
+            </div>
+            <div class="progress-heading">Freigeschaltete Erfolge</div>
+            <div class="achievement-list" id="achievementList"></div>
+            <div class="panel-actions">
+                <button class="btn-small" id="closeStats" type="button">Schließen</button>
+            </div>
+        </section>
+
+        <div class="meta-line" id="gameMeta">✨ 0 XP · Level 1 · 🛡️ 1 Schild</div>
+        <div class="meta-line" id="buttonCounter">🔘 0 Button-Klicks</div>
+        <div class="progress-panel" id="gamePanel" style="display:grid;">
+            <div class="progress-heading">Dein Belohnungsstand</div>
+            <div class="stats-grid">
+                <div class="stat-tile"><span class="stat-number" id="statXP">0</span><span class="stat-label">XP</span></div>
+                <div class="stat-tile"><span class="stat-number" id="statLevel">1</span><span class="stat-label">Level</span></div>
+                <div class="stat-tile"><span class="stat-number" id="statShields">1</span><span class="stat-label">Streakschutz</span></div>
+            </div>
+            <div class="progress-heading">🎁 Freischaltungen</div>
+            <div id="rewardStatus" class="meta-line">Sammle XP und schalte Titel frei.</div>
+            <div class="progress-heading">💾 Datensicherung</div>
+            <div class="backup-row"><button class="btn-small" id="exportBackup">Backup exportieren</button><button class="btn-small" id="importBackup">Backup importieren</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div>
+        </div>
+
+        <button class="quiet-reset" id="resetBtn" type="button" title="Fortschritt zurücksetzen" aria-label="Fortschritt zurücksetzen">↻</button>
     </div>
-
-    <div id="questAttribution" class="quest-attribution" style="display:none;">eingesendet von K.</div>
-
-    <button class="btn" id="revealBtn">⚡ Tagesquest aufdecken</button>
-    <button class="btn btn-complete" id="doneBtn" style="display:none;">Quest abschließen</button>
-
-    <div class="status-box" id="statusInfo">Klicke auf den Button, um deine heutige Challenge zu starten.</div>
-
-    <button class="btn-small" id="statsToggle" type="button">📊 Fortschritt & Erfolge</button>
-
-    <section class="progress-panel" id="progressPanel" aria-live="polite">
-        <div class="progress-heading">Dein Abenteuer bisher</div>
-        <div class="stats-grid">
-            <div class="stat-tile"><span class="stat-number" id="statTotal">0</span><span class="stat-label">Quests erledigt</span></div>
-            <div class="stat-tile"><span class="stat-number" id="statStreak">0 🔥</span><span class="stat-label">Aktuelle Serie</span></div>
-            <div class="stat-tile"><span class="stat-number" id="statBest">0</span><span class="stat-label">Längste Serie</span></div>
-        </div>
-        <div class="progress-heading">Freigeschaltete Erfolge</div>
-        <div class="achievement-list" id="achievementList"></div>
-        <div class="panel-actions"><button class="btn-small" id="closeStats" type="button">Schließen</button></div>
-    </section>
-
-    <button class="btn extra-btn" id="extraQuestBtn" type="button" style="display:none;">➕ Noch eine Quest</button>
-
-    <div class="meta-line" id="gameMeta">✨ 0 XP · Level 1 · 🛡️ 1 Schild</div>
-    <div class="meta-line" id="buttonCounter">🔘 0 Button-Klicks</div>
-
-    <div class="progress-panel" id="gamePanel" style="display:grid;">
-        <div class="progress-heading">Dein Belohnungsstand</div>
-        <div class="stats-grid">
-            <div class="stat-tile"><span class="stat-number" id="statXP">0</span><span class="stat-label">XP</span></div>
-            <div class="stat-tile"><span class="stat-number" id="statLevel">1</span><span class="stat-label">Level</span></div>
-            <div class="stat-tile"><span class="stat-number" id="statShields">1</span><span class="stat-label">Streakschutz</span></div>
-            <div class="stat-tile"><span class="stat-number" id="statExtra">0</span><span class="stat-label">Zusatzquests heute</span></div>
-        </div>
-        <div class="progress-heading">🎁 Freischaltungen</div>
-        <div id="rewardStatus" class="meta-line">Sammle XP und schalte Titel frei.</div>
-        <div class="progress-heading">💾 Datensicherung</div>
-        <div class="backup-row">
-            <button class="btn-small" id="exportBackup">Backup exportieren</button>
-            <button class="btn-small" id="importBackup">Backup importieren</button>
-            <input id="backupFile" type="file" accept="application/json,.json" hidden>
-        </div>
-    </div>
-
-    <button class="quiet-reset" id="resetBtn" type="button" title="Fortschritt zurücksetzen" aria-label="Fortschritt zurücksetzen">↻</button>
 </div>
-</div>
-
 <button class="unicorn-entry" id="unicornToggle" aria-label="Quest-Einhorn öffnen">🦄</button>
-
 <section class="unicorn-panel" id="unicornPanel">
-    <span class="unicorn-face" id="unicornFace">🦄</span>
-    <strong>Dein Quest-Einhorn</strong>
-    <div id="unicornMood" class="meta-line">Schön, dass du da bist!</div>
-    <div class="meta-line" id="unicornXP">Deine XP: 0</div>
-    <div class="unicorn-actions">
-        <button data-treat="coffee">☕ Kaffee<br>15 XP</button>
-        <button data-treat="snack">🍎 Snack<br>25 XP</button>
-        <button data-treat="toy">🧸 Spielzeug<br>40 XP</button>
-    </div>
-    <button class="btn-small" id="closeUnicorn">Schließen</button>
+  <span class="unicorn-face" id="unicornFace">🦄</span>
+  <strong>Dein Quest-Einhorn</strong>
+  <div id="unicornMood" class="meta-line">Schön, dass du da bist!</div>
+  <div class="meta-line" id="unicornXP">Deine XP: 0</div>
+  <div class="unicorn-actions">
+    <button data-treat="coffee">☕ Kaffee<br>15 XP</button>
+    <button data-treat="snack">🍎 Snack<br>25 XP</button>
+    <button data-treat="toy">🧸 Spielzeug<br>40 XP</button>
+  </div>
+  <button class="btn-small" id="closeUnicorn">Schließen</button>
 </section>
-
 <div class="event-toast" id="eventToast" role="status"></div>
 
 <script>
-document.addEventListener('selectstart',event=>event.preventDefault());
-document.addEventListener('contextmenu',event=>event.preventDefault());
+    // Auswahl und iOS-Kontextmenü in der App unterbinden.
+    document.addEventListener('selectstart', event => event.preventDefault());
+    document.addEventListener('contextmenu', event => event.preventDefault());
 
-// PWA / HOMESCREEN-ICON
-(function setupPWA(){
-    const iconCanvas=document.createElement('canvas');
-    iconCanvas.width=512;
-    iconCanvas.height=512;
-    const ictx=iconCanvas.getContext('2d');
-    ictx.fillStyle='#4a6b48';
-    ictx.fillRect(0,0,512,512);
-    ictx.font='250px sans-serif';
-    ictx.textAlign='center';
-    ictx.textBaseline='middle';
-    ictx.fillText('⚡',256,275);
+    // =========================================================================
+    // PWA / HOMESCREEN-ICON & MANIFEST AUTOMATISCH ERZEUGEN
+    // =========================================================================
+    (function setupPWA() {
+        // Hochauflösendes PNG-Icon per Canvas für iOS Apple-Touch-Icon zeichnen
+        const iconCanvas = document.createElement('canvas');
+        iconCanvas.width = 512;
+        iconCanvas.height = 512;
+        const ictx = iconCanvas.getContext('2d');
+        ictx.fillStyle = '#4a6b48';
+        ictx.fillRect(0, 0, 512, 512);
+        ictx.font = '250px sans-serif';
+        ictx.textAlign = 'center';
+        ictx.textBaseline = 'middle';
+        ictx.fillText('⚡', 256, 275);
 
-    const pngDataUrl=iconCanvas.toDataURL('image/png');
-    document.getElementById('appleTouchIcon').href=pngDataUrl;
+        const pngDataUrl = iconCanvas.toDataURL('image/png');
+        document.getElementById('appleTouchIcon').href = pngDataUrl;
 
-    const manifest={
-        name:"Tagesquest",
-        short_name:"Tagesquest",
-        description:"Ein Tag. Eine Aufgabe. Ein kleines Abenteuer.",
-        start_url:".",
-        display:"standalone",
-        background_color:"#1e2022",
-        theme_color:"#1e2022",
-        icons:[{
-            src:pngDataUrl,
-            sizes:"512x512",
-            type:"image/png"
-        }]
-    };
-    const blob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
-    document.getElementById('appManifest').href=URL.createObjectURL(blob);
-})();
+        // Web-App-Manifest für Android & Chrome generieren
+        const manifest = {
+            name: "Tagesquest",
+            short_name: "Tagesquest",
+            description: "Ein Tag. Eine Aufgabe. Ein kleines Abenteuer.",
+            start_url: ".",
+            display: "standalone",
+            background_color: "#1e2022",
+            theme_color: "#1e2022",
+            icons: new Array({
+                src: pngDataUrl,
+                sizes: "512x512",
+                type: "image/png"
+            })
+        };
+        const blob = new Blob(new Array(JSON.stringify(manifest)), { type: 'application/manifest+json' });
+        document.getElementById('appManifest').href = URL.createObjectURL(blob);
+    })();
 
-// ============================================================
-// ALLTAGSAUFGABEN
-// ============================================================
-const aufgabenListe = [
-"Geh heute einen Weg, den du noch nie genommen hast.",
-"Besuche einen Ort in deiner Umgebung, an dem du noch nie warst.",
-"Fahr mit Bus oder Bahn bis zu einer Haltestelle, die du nicht kennst.",
-"Such dir einen Aussichtspunkt und genieße dort zehn Minuten die Aussicht.",
-"Besuche einen kleinen Laden, an dem du sonst immer vorbeiläufst.",
-"Erkunde eine Straße, die du bisher nie entlanggegangen bist.",
-"Suche einen verlassen wirkenden, aber öffentlich zugänglichen Ort mit interessanter Geschichte.",
-"Mach einen Spaziergang, ohne vorher eine Route festzulegen.",
-"Besuche einen Wochenmarkt.",
-"Finde einen Ort, an dem du den Sonnenuntergang beobachten kannst.",
-"Entdecke ein interessantes Gebäude in deiner Umgebung.",
-"Besuche einen Park, in dem du noch nie warst.",
-"Geh heute bewusst einen Umweg nach Hause.",
-"Suche einen kleinen Geheimtipp in deiner Region.",
-"Erkunde einen Nachbarort zu Fuß.",
-"Finde einen Platz, an dem du die Umgebung aus einer neuen Perspektive siehst.",
-"Besuche einen Aussichtsturm.",
-"Entdecke ein öffentlich zugängliches Museum oder eine Ausstellung.",
-"Mach einen kleinen Ausflug, ohne jeden Schritt durchzuplanen.",
-"Suche dir einen Ort aus und verbringe dort mindestens 30 Minuten.",
-"Sprich heute eine fremde Person freundlich an.",
-"Mach einem fremden Menschen ein ehrliches Kompliment.",
-"Frag jemanden nach einer persönlichen Empfehlung.",
-"Beginne ein Gespräch mit jemandem, den du normalerweise nur grüßt.",
-"Lade jemanden spontan auf einen Kaffee ein.",
-"Bitte eine fremde Person, ein Foto von dir zu machen.",
-"Frag jemanden nach seinem schönsten Reiseerlebnis.",
-"Unterhalte dich heute mit jemandem, den du noch nicht gut kennst.",
-"Mach jemandem eine kleine Freude, ohne etwas dafür zu erwarten.",
-"Ruf jemanden an, statt nur eine Nachricht zu schreiben.",
-"Frag jemanden, ob er Lust auf eine gemeinsame Unternehmung hat.",
-"Sag jemandem, dass du dich über den Kontakt mit ihm freust.",
-"Stell bei einem Gespräch bewusst eine Frage, die über Smalltalk hinausgeht.",
-"Frag einen Bekannten nach einem gemeinsamen Hobby.",
-"Sprich jemanden auf etwas an, das dir positiv an ihm aufgefallen ist.",
-"Geh zu einer Veranstaltung und komm mit mindestens einer Person ins Gespräch.",
-"Setz dich in einem Café an einen Gemeinschaftstisch, wenn es einen gibt.",
-"Frag jemanden nach einem Tipp für einen schönen Ort in der Gegend.",
-"Melde dich bei einer Person, die du schon länger nicht gesprochen hast.",
-"Mach den ersten Schritt und schlage ein Treffen vor.",
-"Fotografiere heute etwas, das andere wahrscheinlich übersehen.",
-"Mach ein Foto ausschließlich in Schwarz-Weiß.",
-"Fotografiere eine Spiegelung.",
-"Mach ein Bild aus der Froschperspektive.",
-"Fotografiere etwas, das aussieht wie ein Gesicht.",
-"Erstelle ein Foto, das wie ein Filmplakat wirkt.",
-"Finde drei Dinge in derselben Farbe und fotografiere sie.",
-"Fotografiere einen Gegenstand aus einer ungewöhnlichen Perspektive.",
-"Mach ein Foto, das deinen heutigen Gemütszustand ausdrückt.",
-"Fotografiere Licht und Schatten.",
-"Erstelle eine kleine Fotostory aus drei Bildern.",
-"Fotografiere etwas Altes und etwas Neues nebeneinander.",
-"Suche das schönste Detail in deiner Wohnung und fotografiere es.",
-"Mach ein Foto, auf dem die Natur im Mittelpunkt steht.",
-"Fotografiere etwas, das du normalerweise hässlich findest.",
-"Gestalte ein neues Hintergrundbild für dein Handy.",
-"Zeichne etwas, ohne den Stift abzusetzen.",
-"Erstelle eine Collage aus fünf Bildern.",
-"Fotografiere deinen heutigen Kaffee wie in einer Werbeanzeige.",
-"Mach ein Foto, das den Titel ‚Ein ganz normaler Tag‘ verdient.",
-"Probiere einen Kaffee, den du noch nie bestellt hast.",
-"Besuche ein Café, in dem du noch nie warst.",
-"Bestelle heute ein Gericht, das du normalerweise nicht wählen würdest.",
-"Koche etwas mit drei Zutaten, die du noch zu Hause hast.",
-"Probiere ein Lebensmittel aus einem anderen Land.",
-"Bereite dir ein besonders schönes Frühstück zu.",
-"Teste eine neue Kaffeezubereitung.",
-"Besuche einen Bäcker, bei dem du noch nie eingekauft hast.",
-"Kaufe eine unbekannte Frucht und probiere sie.",
-"Koche ein Gericht aus einem Land, das du gerne besuchen möchtest.",
-"Bereite dir ein Abendessen zu, das du noch nie gekocht hast.",
-"Mach eine kleine Blindverkostung mit drei Getränken.",
-"Finde heraus, woher dein Lieblingskaffee stammt.",
-"Geh alleine essen und genieße es bewusst.",
-"Probiere ein neues Gewürz beim Kochen.",
-"Mach aus deinem gewöhnlichen Kaffee ein kleines Café-Erlebnis.",
-"Bereite jemand anderem eine kleine Leckerei zu.",
-"Suche ein regionales Spezialitätengericht und probiere es.",
-"Erstelle deine eigene kleine Getränkekreation.",
-"Iss heute etwas, das du als Kind besonders gerne mochtest.",
-"Lass eine Münze entscheiden, ob du an einer sicheren Kreuzung links oder rechts gehst.",
-"Fahr spontan in einen Nachbarort.",
-"Geh heute ohne Kopfhörer spazieren.",
-"Besuche einen Ort, den du nur von Bildern kennst.",
-"Such dir eine Veranstaltung für heute oder diese Woche.",
-"Geh spontan ins Kino.",
-"Besuche einen Flohmarkt und finde etwas Interessantes.",
-"Steig an einer unbekannten Haltestelle aus und erkunde die Umgebung.",
-"Verbringe eine Stunde draußen, ohne ständig auf dein Handy zu schauen.",
-"Geh bei Sonnenaufgang nach draußen.",
-"Mach einen Spaziergang im Regen, wenn es sicher und angenehm ist.",
-"Suche einen Ort, an dem du Sterne beobachten kannst.",
-"Mach einen Tagesausflug mit einem vorher unbekannten Ziel.",
-"Geh in einen Buchladen und stöbere mindestens 20 Minuten.",
-"Besuche einen Ort, den du als Tourist in deiner eigenen Region erkunden würdest.",
-"Suche ein neues Ausflugsziel für das nächste Wochenende.",
-"Probiere eine Freizeitaktivität aus, die du noch nie gemacht hast.",
-"Geh heute einfach mal ohne konkretes Ziel aus dem Haus.",
-"Besuche einen Ort, an dem du schon lange nicht mehr warst.",
-"Erlebe eine Stunde lang bewusst etwas außerhalb deiner gewohnten Routine.",
-"Lerne fünf Wörter in einer fremden Sprache.",
-"Finde heraus, wie ein Alltagsgegenstand funktioniert.",
-"Lies einen Artikel über ein Thema, von dem du keine Ahnung hast.",
-"Schau dir eine Dokumentation über ein unbekanntes Land an.",
-"Lerne eine interessante Tatsache über deine Heimatstadt.",
-"Suche die Geschichte deines Vornamens.",
-"Finde heraus, was an deinem Geburtstag in der Welt passiert ist.",
-"Lerne einen einfachen Zaubertrick.",
-"Löse ein Rätsel, das dich wirklich fordert.",
-"Finde heraus, wie dein Lieblingsessen ursprünglich entstanden ist.",
-"Höre einen Podcast über ein völlig neues Thema.",
-"Lerne etwas über den Sternenhimmel.",
-"Suche ein ungewöhnliches Tier und lerne drei Fakten darüber.",
-"Informiere dich über eine historische Persönlichkeit.",
-"Lerne eine neue Tastenkombination, die dir den Alltag erleichtert.",
-"Finde heraus, wie viel dein täglicher Kaffee eigentlich kostet.",
-"Schau dir ein Video über eine Fähigkeit an, die du gerne lernen würdest.",
-"Lies die ersten 20 Seiten eines Buches, das du noch nicht kennst.",
-"Suche ein interessantes Wort und finde seine Herkunft heraus.",
-"Lerne etwas, das vollkommen unnütz, aber faszinierend ist.",
-"Räume eine Schublade auf, die du lange ignoriert hast.",
-"Sortiere 20 Fotos auf deinem Handy aus.",
-"Verändere eine kleine Ecke deiner Wohnung.",
-"Repariere einen Gegenstand, den du schon länger ignorierst.",
-"Entferne fünf Dinge, die du nicht mehr brauchst.",
-"Erstelle eine neue Playlist für einen bestimmten Anlass.",
-"Organisiere deinen Arbeitsplatz neu.",
-"Mache einen Bereich deiner Wohnung besonders gemütlich.",
-"Schreibe eine Postkarte an jemanden.",
-"Bereite etwas für deinen morgigen Tag vor.",
-"Sortiere deinen Kleiderschrank und finde drei vergessene Kleidungsstücke.",
-"Probiere eine neue Aufräummethode aus.",
-"Reinige einen Gegenstand, den du selten beachtest.",
-"Gestalte deinen Handybildschirm neu.",
-"Erstelle eine Liste mit zehn Dingen, die du dieses Jahr noch erleben möchtest.",
-"Koche ein Gericht, ohne ein Rezept zu verwenden.",
-"Suche ein altes Foto und erinnere dich an die Geschichte dahinter.",
-"Mache einen Abend lang einen bewussten digitalen Feierabend.",
-"Schreibe eine Nachricht an dein zukünftiges Ich.",
-"Schaffe dir einen neuen Lieblingsplatz in deiner Wohnung.",
-"Geh heute mindestens 30 Minuten spazieren.",
-"Probiere eine neue Dehnübung aus.",
-"Fahre eine Strecke mit dem Fahrrad, die du noch nicht kennst.",
-"Tanze drei Songs lang, ohne Pause.",
-"Geh eine Treppe hoch, statt den Aufzug zu nehmen.",
-"Probiere eine kurze Yoga-Einheit aus.",
-"Mach zehn Minuten lang eine Sportart, die du selten machst.",
-"Geh schwimmen.",
-"Probiere eine neue Badminton-Übung aus.",
-"Mach einen Spaziergang mit einem kleinen Höhenunterschied.",
-"Lerne eine einfache Tanzbewegung.",
-"Probiere eine Gleichgewichtsübung aus.",
-"Geh eine Runde spazieren und zähle dabei keine Schritte.",
-"Teste eine neue Outdoor-Aktivität.",
-"Mach eine kleine Bewegungs-Challenge mit einem Freund.",
-"Geh heute bewusst zu Fuß zu einem Ziel, das du sonst mit dem Auto erreichst.",
-"Probiere einen Fitnesskurs für Anfänger aus.",
-"Mache eine kurze Einheit mit deinem eigenen Körpergewicht.",
-"Verbringe 20 Minuten an der frischen Luft.",
-"Finde eine neue Bewegungsroutine, die dir Spaß macht.",
-"Sag heute ehrlich deine Meinung zu einem Thema.",
-"Bitte jemanden um Hilfe, obwohl du es lieber alleine machen würdest.",
-"Sag Nein zu einer Sache, die du eigentlich nicht möchtest.",
-"Sprich ein Thema an, das du schon länger vor dir herschiebst.",
-"Melde dich für etwas an, bei dem du Anfänger bist.",
-"Zeig jemandem etwas, das du selbst geschaffen hast.",
-"Trau dich, eine Frage zu stellen, die du dich sonst nicht fragen würdest.",
-"Verbringe einen Nachmittag alleine an einem öffentlichen Ort.",
-"Mach etwas, bei dem du nicht sofort gut sein wirst.",
-"Sprich eine Einladung aus, obwohl du nicht weißt, ob sie angenommen wird.",
-"Erledige eine Aufgabe, die du schon seit Wochen aufschiebst.",
-"Probiere etwas aus, bei dem du Angst hast, dich zu blamieren.",
-"Erzähle jemandem von einem persönlichen Ziel.",
-"Bitte um konstruktives Feedback zu etwas, das du gemacht hast.",
-"Mach heute den ersten Schritt bei einem Vorhaben, das du lange aufschiebst.",
-"Verbringe bewusst Zeit ohne Ablenkung mit deinen eigenen Gedanken.",
-"Sag jemandem, was du an ihm wirklich schätzt.",
-"Verlasse deine gewohnte Komfortzone und besuche eine neue Gruppe oder Veranstaltung.",
-"Entscheide dich heute bewusst gegen eine Gewohnheit, die dir nicht guttut.",
-"Tu etwas, worauf du stolz sein möchtest, auch wenn es niemand mitbekommt.",
-"Gib deinem heutigen Kaffee eine Bewertung wie ein Restaurantkritiker.",
-"Erfinde eine Hintergrundgeschichte für einen Gegenstand in deiner Wohnung.",
-"Erstelle eine Playlist für den Soundtrack deines Lebens.",
-"Suche das ungewöhnlichste Produkt in einem Geschäft.",
-"Sprich fünf Minuten lang mit deinem Haustier, als würde es dich verstehen.",
-"Erfinde einen Namen für den heutigen Tag.",
-"Mach ein Selbstporträt mit einem völlig ungewöhnlichen Gegenstand.",
-"Versuche, einen Gegenstand mit deiner nicht dominanten Hand zu zeichnen.",
-"Erstelle eine Rangliste deiner fünf liebsten Snacks.",
-"Suche einen Gegenstand, der dich an deine Kindheit erinnert.",
-"Mach eine spontane Karaoke-Runde.",
-"Erstelle eine völlig übertriebene Werbeanzeige für einen Gegenstand aus deiner Wohnung.",
-"Verbringe zehn Minuten damit, Wolkenfiguren zu suchen.",
-"Erfinde einen neuen Feiertag und lege fest, wie man ihn feiert.",
-"Suche ein Lied aus dem Jahr deiner Geburt und höre es komplett.",
-"Fotografiere einen Gegenstand so, dass er wie ein Luxusprodukt aussieht.",
-"Erstelle eine Mini-Bucket-List mit fünf verrückten Erlebnissen.",
-"Lass jemanden eine kleine Aufgabe für dich aussuchen.",
-"Versuche, einen Tag lang möglichst viele Dinge mit deiner nicht dominanten Hand zu erledigen.",
-"Mach heute etwas völlig Ungeplantes, das du normalerweise nicht tun würdest."
+    // =========================================================================
+    // GEMEINSAMER AUFGABENPOOL: 200 Quests ohne Indoor-/Outdoor-Trennung. Kennzeichnung: „eingesendet von K.“.
+    // Die Geheimquest-Funktion greift ebenfalls auf diesen Pool zurück.
+    // =========================================================================
+    const aufgabenListe = [
+        "[draußen] Geh heute einen Weg, den du noch nie genommen hast.",
+        "[draußen] Besuche einen Ort in deiner Umgebung, an dem du noch nie warst.",
+        "[draußen] Fahr mit Bus oder Bahn bis zu einer Haltestelle, die du nicht kennst.",
+        "[draußen] Such dir einen Aussichtspunkt und genieße dort zehn Minuten die Aussicht.",
+        "[draußen] Besuche einen kleinen Laden, an dem du sonst immer vorbeiläufst.",
+        "[draußen] Erkunde eine Straße, die du bisher nie entlanggegangen bist.",
+        "[draußen] Suche einen verlassen wirkenden, aber öffentlich zugänglichen Ort mit interessanter Geschichte.",
+        "[draußen] Mach einen Spaziergang, ohne vorher eine Route festzulegen.",
+        "[draußen] Besuche einen Wochenmarkt.",
+        "[draußen] Finde einen Ort, an dem du den Sonnenuntergang beobachten kannst.",
+        "[draußen] Entdecke ein interessantes Gebäude in deiner Umgebung.",
+        "[draußen] Besuche einen Park, in dem du noch nie warst.",
+        "[draußen] Geh heute bewusst einen Umweg nach Hause.",
+        "[draußen] Suche einen kleinen Geheimtipp in deiner Region.",
+        "[draußen] Erkunde einen Nachbarort zu Fuß.",
+        "[draußen] Finde einen Platz, an dem du die Umgebung aus einer neuen Perspektive siehst.",
+        "[draußen] Besuche einen Aussichtsturm.",
+        "[draußen] Entdecke ein öffentlich zugängliches Museum oder eine Ausstellung.",
+        "[draußen] Mach einen kleinen Ausflug, ohne jeden Schritt durchzuplanen.",
+        "[draußen] Suche dir einen Ort aus und verbringe dort mindestens 30 Minuten.",
+        "[draußen] Sprich heute eine fremde Person freundlich an.",
+        "[draußen] Mach einem fremden Menschen ein ehrliches Kompliment.",
+        "[draußen] Frag jemanden nach einer persönlichen Empfehlung.",
+        "[draußen] Beginne ein Gespräch mit jemandem, den du normalerweise nur grüßt.",
+        "[draußen] Lade jemanden spontan auf einen Kaffee ein.",
+        "[draußen] Bitte eine fremde Person, ein Foto von dir zu machen.",
+        "[draußen] Frag jemanden nach seinem schönsten Reiseerlebnis.",
+        "[draußen] Unterhalte dich heute mit jemandem, den du noch nicht gut kennst.",
+        "[draußen] Mach jemandem eine kleine Freude, ohne etwas dafür zu erwarten.",
+        "[draußen] Ruf jemanden an, statt nur eine Nachricht zu schreiben.",
+        "[draußen] Frag jemanden, ob er Lust auf eine gemeinsame Unternehmung hat.",
+        "[draußen] Sag jemandem, dass du dich über den Kontakt mit ihm freust.",
+        "[draußen] Stell bei einem Gespräch bewusst eine Frage, die über Smalltalk hinausgeht.",
+        "[draußen] Frag einen Bekannten nach einem gemeinsamen Hobby.",
+        "[draußen] Sprich jemanden auf etwas an, das dir positiv an ihm aufgefallen ist.",
+        "[draußen] Geh zu einer Veranstaltung und komm mit mindestens einer Person ins Gespräch.",
+        "[draußen] Setz dich in einem Café an einen Gemeinschaftstisch, wenn es einen gibt.",
+        "[draußen] Frag jemanden nach einem Tipp für einen schönen Ort in der Gegend.",
+        "[draußen] Melde dich bei einer Person, die du schon länger nicht gesprochen hast.",
+        "[draußen] Mach den ersten Schritt und schlage ein Treffen vor.",
+        "[drinnen] Fotografiere heute etwas, das andere wahrscheinlich übersehen.",
+        "[drinnen] Mach ein Foto ausschließlich in Schwarz-Weiß.",
+        "[drinnen] Fotografiere eine Spiegelung.",
+        "[drinnen] Mach ein Bild aus der Froschperspektive.",
+        "[drinnen] Fotografiere etwas, das aussieht wie ein Gesicht.",
+        "[drinnen] Erstelle ein Foto, das wie ein Filmplakat wirkt.",
+        "[drinnen] Finde drei Dinge in derselben Farbe und fotografiere sie.",
+        "[drinnen] Fotografiere einen Gegenstand aus einer ungewöhnlichen Perspektive.",
+        "[drinnen] Mach ein Foto, das deinen heutigen Gemütszustand ausdrückt.",
+        "[drinnen] Fotografiere Licht und Schatten.",
+        "[drinnen] Erstelle eine kleine Fotostory aus drei Bildern.",
+        "[drinnen] Fotografiere etwas Altes und etwas Neues nebeneinander.",
+        "[drinnen] Suche das schönste Detail in deiner Wohnung und fotografiere es.",
+        "[drinnen] Mach ein Foto, auf dem die Natur im Mittelpunkt steht.",
+        "[drinnen] Fotografiere etwas, das du normalerweise hässlich findest.",
+        "[drinnen] Gestalte ein neues Hintergrundbild für dein Handy.",
+        "[drinnen] Zeichne etwas, ohne den Stift abzusetzen.",
+        "[drinnen] Erstelle eine Collage aus fünf Bildern.",
+        "[drinnen] Fotografiere deinen heutigen Kaffee wie in einer Werbeanzeige.",
+        "[drinnen] Mach ein Foto, das den Titel ‚Ein ganz normaler Tag‘ verdient.",
+        "[drinnen] Probiere einen Kaffee, den du noch nie bestellt hast.",
+        "[drinnen] Besuche ein Café, in dem du noch nie warst.",
+        "[drinnen] Bestelle heute ein Gericht, das du normalerweise nicht wählen würdest.",
+        "[drinnen] Koche etwas mit drei Zutaten, die du noch zu Hause hast.",
+        "[drinnen] Probiere ein Lebensmittel aus einem anderen Land.",
+        "[drinnen] Bereite dir ein besonders schönes Frühstück zu.",
+        "[drinnen] Teste eine neue Kaffeezubereitung.",
+        "[drinnen] Besuche einen Bäcker, bei dem du noch nie eingekauft hast.",
+        "[drinnen] Kaufe eine unbekannte Frucht und probiere sie.",
+        "[drinnen] Koche ein Gericht aus einem Land, das du gerne besuchen möchtest.",
+        "[drinnen] Bereite dir ein Abendessen zu, das du noch nie gekocht hast.",
+        "[drinnen] Mach eine kleine Blindverkostung mit drei Getränken.",
+        "[drinnen] Finde heraus, woher dein Lieblingskaffee stammt.",
+        "[drinnen] Geh alleine essen und genieße es bewusst.",
+        "[drinnen] Probiere ein neues Gewürz beim Kochen.",
+        "[drinnen] Mach aus deinem gewöhnlichen Kaffee ein kleines Café-Erlebnis.",
+        "[drinnen] Bereite jemand anderem eine kleine Leckerei zu.",
+        "[drinnen] Suche ein regionales Spezialitätengericht und probiere es.",
+        "[drinnen] Erstelle deine eigene kleine Getränkekreation.",
+        "[drinnen] Iss heute etwas, das du als Kind besonders gerne mochtest.",
+        "[draußen] Lass eine Münze entscheiden, ob du an einer sicheren Kreuzung links oder rechts gehst.",
+        "[draußen] Fahr spontan in einen Nachbarort.",
+        "[draußen] Geh heute ohne Kopfhörer spazieren.",
+        "[draußen] Besuche einen Ort, den du nur von Bildern kennst.",
+        "[draußen] Such dir eine Veranstaltung für heute oder diese Woche.",
+        "[draußen] Geh spontan ins Kino.",
+        "[draußen] Besuche einen Flohmarkt und finde etwas Interessantes.",
+        "[draußen] Steig an einer unbekannten Haltestelle aus und erkunde die Umgebung.",
+        "[draußen] Verbringe eine Stunde draußen, ohne ständig auf dein Handy zu schauen.",
+        "[draußen] Geh bei Sonnenaufgang nach draußen.",
+        "[draußen] Mach einen Spaziergang im Regen, wenn es sicher und angenehm ist.",
+        "[draußen] Suche einen Ort, an dem du Sterne beobachten kannst.",
+        "[draußen] Mach einen Tagesausflug mit einem vorher unbekannten Ziel.",
+        "[draußen] Geh in einen Buchladen und stöbere mindestens 20 Minuten.",
+        "[draußen] Besuche einen Ort, den du als Tourist in deiner eigenen Region erkunden würdest.",
+        "[draußen] Suche ein neues Ausflugsziel für das nächste Wochenende.",
+        "[draußen] Probiere eine Freizeitaktivität aus, die du noch nie gemacht hast.",
+        "[draußen] Geh heute einfach mal ohne konkretes Ziel aus dem Haus.",
+        "[draußen] Besuche einen Ort, an dem du schon lange nicht mehr warst.",
+        "[draußen] Erlebe eine Stunde lang bewusst etwas außerhalb deiner gewohnten Routine.",
+        "[drinnen] Lerne fünf Wörter in einer fremden Sprache.",
+        "[drinnen] Finde heraus, wie ein Alltagsgegenstand funktioniert.",
+        "[drinnen] Lies einen Artikel über ein Thema, von dem du keine Ahnung hast.",
+        "[drinnen] Schau dir eine Dokumentation über ein unbekanntes Land an.",
+        "[drinnen] Lerne eine interessante Tatsache über deine Heimatstadt.",
+        "[drinnen] Suche die Geschichte deines Vornamens.",
+        "[drinnen] Finde heraus, was an deinem Geburtstag in der Welt passiert ist.",
+        "[drinnen] Lerne einen einfachen Zaubertrick.",
+        "[drinnen] Löse ein Rätsel, das dich wirklich fordert.",
+        "[drinnen] Finde heraus, wie dein Lieblingsessen ursprünglich entstanden ist.",
+        "[drinnen] Höre einen Podcast über ein völlig neues Thema.",
+        "[drinnen] Lerne etwas über den Sternenhimmel.",
+        "[drinnen] Suche ein ungewöhnliches Tier und lerne drei Fakten darüber.",
+        "[drinnen] Informiere dich über eine historische Persönlichkeit.",
+        "[drinnen] Lerne eine neue Tastenkombination, die dir den Alltag erleichtert.",
+        "[drinnen] Finde heraus, wie viel dein täglicher Kaffee eigentlich kostet.",
+        "[drinnen] Schau dir ein Video über eine Fähigkeit an, die du gerne lernen würdest.",
+        "[drinnen] Lies die ersten 20 Seiten eines Buches, das du noch nicht kennst.",
+        "[drinnen] Suche ein interessantes Wort und finde seine Herkunft heraus.",
+        "[drinnen] Lerne etwas, das vollkommen unnütz, aber faszinierend ist.",
+        "[drinnen] Räume eine Schublade auf, die du lange ignoriert hast.",
+        "[drinnen] Sortiere 20 Fotos auf deinem Handy aus.",
+        "[drinnen] Verändere eine kleine Ecke deiner Wohnung.",
+        "[drinnen] Repariere einen Gegenstand, den du schon länger ignorierst.",
+        "[drinnen] Entferne fünf Dinge, die du nicht mehr brauchst.",
+        "[drinnen] Erstelle eine neue Playlist für einen bestimmten Anlass.",
+        "[drinnen] Organisiere deinen Arbeitsplatz neu.",
+        "[drinnen] Mache einen Bereich deiner Wohnung besonders gemütlich.",
+        "[drinnen] Schreibe eine Postkarte an jemanden.",
+        "[drinnen] Bereite etwas für deinen morgigen Tag vor.",
+        "[drinnen] Sortiere deinen Kleiderschrank und finde drei vergessene Kleidungsstücke.",
+        "[drinnen] Probiere eine neue Aufräummethode aus.",
+        "[drinnen] Reinige einen Gegenstand, den du selten beachtest.",
+        "[drinnen] Gestalte deinen Handybildschirm neu.",
+        "[drinnen] Erstelle eine Liste mit zehn Dingen, die du dieses Jahr noch erleben möchtest.",
+        "[drinnen] Koche ein Gericht, ohne ein Rezept zu verwenden.",
+        "[drinnen] Suche ein altes Foto und erinnere dich an die Geschichte dahinter.",
+        "[drinnen] Mache einen Abend lang einen bewussten digitalen Feierabend.",
+        "[drinnen] Schreibe eine Nachricht an dein zukünftiges Ich.",
+        "[drinnen] Schaffe dir einen neuen Lieblingsplatz in deiner Wohnung.",
+        "[draußen] Geh heute mindestens 30 Minuten spazieren.",
+        "[draußen] Probiere eine neue Dehnübung aus.",
+        "[draußen] Fahre eine Strecke mit dem Fahrrad, die du noch nicht kennst.",
+        "[draußen] Tanze drei Songs lang, ohne Pause.",
+        "[draußen] Geh eine Treppe hoch, statt den Aufzug zu nehmen.",
+        "[draußen] Probiere eine kurze Yoga-Einheit aus.",
+        "[draußen] Mach zehn Minuten lang eine Sportart, die du selten machst.",
+        "[draußen] Geh schwimmen.",
+        "[draußen] Probiere eine neue Badminton-Übung aus.",
+        "[draußen] Mach einen Spaziergang mit einem kleinen Höhenunterschied.",
+        "[draußen] Lerne eine einfache Tanzbewegung.",
+        "[draußen] Probiere eine Gleichgewichtsübung aus.",
+        "[draußen] Geh eine Runde spazieren und zähle dabei keine Schritte.",
+        "[draußen] Teste eine neue Outdoor-Aktivität.",
+        "[draußen] Mach eine kleine Bewegungs-Challenge mit einem Freund.",
+        "[draußen] Geh heute bewusst zu Fuß zu einem Ziel, das du sonst mit dem Auto erreichst.",
+        "[draußen] Probiere einen Fitnesskurs für Anfänger aus.",
+        "[draußen] Mache eine kurze Einheit mit deinem eigenen Körpergewicht.",
+        "[draußen] Verbringe 20 Minuten an der frischen Luft.",
+        "[draußen] Finde eine neue Bewegungsroutine, die dir Spaß macht.",
+        "[drinnen] Sag heute ehrlich deine Meinung zu einem Thema.",
+        "[drinnen] Bitte jemanden um Hilfe, obwohl du es lieber alleine machen würdest.",
+        "[drinnen] Sag Nein zu einer Sache, die du eigentlich nicht möchtest.",
+        "[drinnen] Sprich ein Thema an, das du schon länger vor dir herschiebst.",
+        "[drinnen] Melde dich für etwas an, bei dem du Anfänger bist.",
+        "[drinnen] Zeig jemandem etwas, das du selbst geschaffen hast.",
+        "[drinnen] Trau dich, eine Frage zu stellen, die du dich sonst nicht fragen würdest.",
+        "[drinnen] Verbringe einen Nachmittag alleine an einem öffentlichen Ort.",
+        "[drinnen] Mach etwas, bei dem du nicht sofort gut sein wirst.",
+        "[drinnen] Sprich eine Einladung aus, obwohl du nicht weißt, ob sie angenommen wird.",
+        "[drinnen] Erledige eine Aufgabe, die du schon seit Wochen aufschiebst.",
+        "[drinnen] Probiere etwas aus, bei dem du Angst hast, dich zu blamieren.",
+        "[drinnen] Erzähle jemandem von einem persönlichen Ziel.",
+        "[drinnen] Bitte um konstruktives Feedback zu etwas, das du gemacht hast.",
+        "[drinnen] Mach heute den ersten Schritt bei einem Vorhaben, das du lange aufschiebst.",
+        "[drinnen] Verbringe bewusst Zeit ohne Ablenkung mit deinen eigenen Gedanken.",
+        "[drinnen] Sag jemandem, was du an ihm wirklich schätzt.",
+        "[drinnen] Verlasse deine gewohnte Komfortzone und besuche eine neue Gruppe oder Veranstaltung.",
+        "[drinnen] Entscheide dich heute bewusst gegen eine Gewohnheit, die dir nicht guttut.",
+        "[drinnen] Tu etwas, worauf du stolz sein möchtest, auch wenn es niemand mitbekommt.",
+        "[drinnen] Gib deinem heutigen Kaffee eine Bewertung wie ein Restaurantkritiker.",
+        "[drinnen] Erfinde eine Hintergrundgeschichte für einen Gegenstand in deiner Wohnung.",
+        "[drinnen] Erstelle eine Playlist für den Soundtrack deines Lebens.",
+        "[drinnen] Suche das ungewöhnlichste Produkt in einem Geschäft.",
+        "[drinnen] Sprich fünf Minuten lang mit deinem Haustier, als würde es dich verstehen.",
+        "[drinnen] Erfinde einen Namen für den heutigen Tag.",
+        "[drinnen] Mach ein Selbstporträt mit einem völlig ungewöhnlichen Gegenstand.",
+        "[drinnen] Versuche, einen Gegenstand mit deiner nicht dominanten Hand zu zeichnen.",
+        "[drinnen] Erstelle eine Rangliste deiner fünf liebsten Snacks.",
+        "[drinnen] Suche einen Gegenstand, der dich an deine Kindheit erinnert.",
+        "[drinnen] Mach eine spontane Karaoke-Runde.",
+        "[drinnen] Erstelle eine völlig übertriebene Werbeanzeige für einen Gegenstand aus deiner Wohnung.",
+        "[drinnen] Verbringe zehn Minuten damit, Wolkenfiguren zu suchen.",
+        "[drinnen] Erfinde einen neuen Feiertag und lege fest, wie man ihn feiert.",
+        "[drinnen] Suche ein Lied aus dem Jahr deiner Geburt und höre es komplett.",
+        "[drinnen] Fotografiere einen Gegenstand so, dass er wie ein Luxusprodukt aussieht.",
+        "[drinnen] Erstelle eine Mini-Bucket-List mit fünf verrückten Erlebnissen.",
+        "[drinnen] Lass jemanden eine kleine Aufgabe für dich aussuchen.",
+        "[drinnen] Versuche, einen Tag lang möglichst viele Dinge mit deiner nicht dominanten Hand zu erledigen.",
+        "[drinnen] Mach heute etwas völlig Ungeplantes, das du normalerweise nicht tun würdest."
 ];
 
-// ============================================================
-// REISEAUFGABEN
-// ============================================================
-const REISE_AUFGABEN = [
-"Entdecke in deinem aktuellen Ort eine Straße, die du bisher noch nicht entlanggelaufen bist.",
-"Besuche einen kleinen Laden, der dir beim Vorbeigehen aufgefallen ist.",
-"Finde einen schönen Platz und beobachte dort zehn Minuten das Leben um dich herum.",
-"Probiere ein Getränk, das typisch für deine aktuelle Reiseregion ist.",
-"Bestelle in einem Restaurant ein Gericht, dessen Namen du noch nicht kennst.",
-"Frage jemanden vor Ort nach seinem persönlichen Lieblingsplatz in der Stadt.",
-"Fahre mit einem öffentlichen Verkehrsmittel bis zu einer Haltestelle, die du noch nicht kennst.",
-"Steige an einer interessanten Haltestelle aus und erkunde die Umgebung.",
-"Finde ein Café, das du nur durch Zufall entdeckt hast.",
-"Verbringe mindestens 20 Minuten in einem Café und beobachte das Treiben.",
-"Probiere ein lokales Frühstück, das du zu Hause normalerweise nicht essen würdest.",
-"Besuche einen Markt und entdecke drei Lebensmittel, die du nicht kennst.",
-"Kaufe eine kleine lokale Spezialität und probiere sie.",
-"Finde heraus, welches Gericht in deiner aktuellen Region besonders typisch ist.",
-"Suche einen Ort, an dem Einheimische gerne ihren Feierabend verbringen.",
-"Entdecke ein Gebäude mit einer interessanten Fassade.",
-"Besuche einen öffentlich zugänglichen Park oder Garten.",
-"Finde einen Aussichtspunkt und genieße die Aussicht ohne Handy.",
-"Gehe eine Runde durch die Stadt, ohne ein konkretes Ziel zu haben.",
-"Entdecke einen Ort abseits der bekanntesten Sehenswürdigkeiten.",
-"Frage in deiner Unterkunft nach einem Geheimtipp für die Umgebung.",
-"Unterhalte dich mit jemandem, der ebenfalls gerade unterwegs ist.",
-"Setze dich in einem Hostel oder Gemeinschaftsbereich zu anderen Reisenden.",
-"Frage einen anderen Reisenden nach seinem bisherigen Lieblingsmoment der Reise.",
-"Erzähle jemandem von einem schönen Erlebnis deiner bisherigen Reise.",
-"Lerne jemanden kennen, der aus einem anderen Land kommt.",
-"Frage jemanden nach einem Gericht, das du unbedingt probieren solltest.",
-"Besuche eine Veranstaltung, die während deines Aufenthalts stattfindet.",
-"Gehe zu einem öffentlichen Platz und beobachte das Alltagsleben.",
-"Finde heraus, wo Menschen vor Ort gerne ihren Kaffee trinken.",
-"Bestelle einen Kaffee in einem Café, das du noch nicht kennst.",
-"Probiere eine andere Kaffeezubereitung als gewöhnlich.",
-"Bewerte deinen heutigen Kaffee wie ein professioneller Kaffeetester.",
-"Finde ein Café mit einer besonders schönen Aussicht.",
-"Trinke deinen Kaffee heute an einem ungewöhnlichen Ort.",
-"Probiere ein lokales Gebäck zum Kaffee.",
-"Besuche eine Bäckerei, die du zufällig entdeckt hast.",
-"Finde heraus, was Menschen in deiner Umgebung typischerweise zum Frühstück essen.",
-"Probiere eine Süßigkeit, die du noch nie gesehen hast.",
-"Entdecke ein Getränk aus der Region und probiere es.",
-"Besuche einen kleinen Imbiss, an dem viele Einheimische essen.",
-"Probiere Streetfood, das du bisher noch nicht kennst.",
-"Bestelle heute etwas, ohne vorher ein Foto des Gerichts anzuschauen.",
-"Finde ein Restaurant, das nicht direkt an der Haupttouristenstraße liegt.",
-"Probiere ein Gericht, das du nicht aussprechen kannst.",
-"Besuche einen lokalen Markt und iss dort eine Kleinigkeit.",
-"Finde heraus, welche Zutaten in einem lokalen Gericht stecken.",
-"Probiere eine Frucht, die du aus deiner Heimat nicht kennst.",
-"Suche dir ein Gericht aus, das du später zu Hause nachkochen möchtest.",
-"Genieße eine Mahlzeit heute ganz ohne Ablenkung durch dein Handy.",
-"Fotografiere ein typisches Gericht deiner aktuellen Reiseregion.",
-"Fotografiere eine Straßenszene, die den Charakter deines Aufenthalts einfängt.",
-"Finde ein besonders schönes Detail an einem Gebäude.",
-"Fotografiere eine Tür, die dir besonders gut gefällt.",
-"Fange eine interessante Spiegelung in einem Schaufenster ein.",
-"Fotografiere einen Ort aus einer ungewöhnlichen Perspektive.",
-"Erstelle drei Fotos, die zusammen eine kleine Reisegeschichte erzählen.",
-"Fotografiere einen Moment des lokalen Alltags.",
-"Finde ein Motiv, das du als Postkarte verschicken würdest.",
-"Fotografiere ein Verkehrsmittel, das es bei dir zu Hause nicht gibt.",
-"Halte einen schönen Moment fest, ohne ihn anschließend sofort zu teilen.",
-"Fotografiere eine interessante Farbzusammenstellung in deiner Umgebung.",
-"Finde ein besonders altes Gebäude und fotografiere ein Detail davon.",
-"Erstelle ein Schwarz-Weiß-Foto von deinem aktuellen Aufenthaltsort.",
-"Fotografiere deinen heutigen Kaffee an einem schönen Platz.",
-"Finde ein Motiv, das du erst auf den zweiten Blick bemerkst.",
-"Fotografiere einen Ort, der für dich die Stimmung deiner Reise ausdrückt.",
-"Mach ein Foto von deinem heutigen Lieblingsmoment.",
-"Finde ein schönes Motiv in einer ganz gewöhnlichen Alltagssituation.",
-"Erstelle ein Foto, das wie ein Filmstill aus einem Reisefilm wirkt.",
-"Besuche einen Bahnhof oder Busbahnhof und beobachte das Kommen und Gehen.",
-"Fahre eine kurze Strecke mit einem Verkehrsmittel, das du noch nicht ausprobiert hast.",
-"Nutze heute einmal bewusst den öffentlichen Nahverkehr statt eines Taxis.",
-"Finde heraus, wie Einheimische in deiner Region typischerweise unterwegs sind.",
-"Gehe eine Strecke zu Fuß, die du sonst mit dem Bus fahren würdest.",
-"Finde eine Haltestelle mit einem besonders schönen Blick auf die Umgebung.",
-"Entdecke einen neuen Weg zurück zu deiner Unterkunft.",
-"Fahre mit einer Fähre, falls es an deinem Aufenthaltsort eine gibt.",
-"Probiere eine lokale Form des öffentlichen Nahverkehrs aus.",
-"Beobachte eine Weile das Treiben an einem belebten Verkehrsknotenpunkt.",
-"Finde heraus, wie viel eine typische kurze Fahrt vor Ort kostet.",
-"Nutze eine Fahrkarte oder ein Ticketsystem, das du bisher nicht kanntest.",
-"Entdecke eine kleine Gasse, die du bisher übersehen hast.",
-"Finde einen Ort, an dem du den Sonnenuntergang beobachten kannst.",
-"Besuche einen Platz, an dem sich Menschen vor Ort gerne treffen.",
-"Erkunde ein Viertel, das du bisher noch nicht besucht hast.",
-"Suche einen ruhigen Ort mitten in einer belebten Stadt.",
-"Entdecke einen öffentlichen Innenhof oder eine Passage.",
-"Besuche eine Kirche, einen Tempel oder ein anderes öffentlich zugängliches Gotteshaus respektvoll.",
-"Finde ein Denkmal und lies heraus, woran es erinnert.",
-"Besuche ein kleines Museum oder eine lokale Ausstellung.",
-"Entdecke ein Kunstwerk im öffentlichen Raum.",
-"Finde heraus, welche Geschichte hinter einem bekannten Gebäude steckt.",
-"Besuche einen Aussichtspunkt, den du bisher nur aus der Ferne gesehen hast.",
-"Erkunde einen Park, den du noch nicht kennst.",
-"Verbringe eine halbe Stunde an einem Ort, an dem du dich wohlfühlst.",
-"Finde einen Platz, an dem du einfach sitzen und die Umgebung genießen kannst.",
-"Besuche einen lokalen Wochenmarkt, falls gerade einer stattfindet.",
-"Entdecke einen kleinen Buchladen in deiner Umgebung.",
-"Finde einen Laden, der Produkte aus deiner Reiseregion verkauft.",
-"Besuche einen Ort, an dem du die lokale Architektur besonders gut erkennen kannst.",
-"Finde einen schönen Weg entlang eines Flusses, Kanals oder einer Küste.",
-"Gehe an einem öffentlichen Strand oder Ufer spazieren, falls es einen gibt.",
-"Suche einen Ort, an dem du die Natur in deiner Reiseregion erleben kannst.",
-"Entdecke einen kleinen Park abseits der bekannten Wege.",
-"Finde einen Platz, an dem du den Geräuschen deiner Umgebung lauschen kannst.",
-"Besuche einen botanischen Garten oder eine öffentliche Grünanlage, falls vorhanden.",
-"Finde einen Ort, an dem du den Sternenhimmel sehen kannst, sofern es sicher möglich ist.",
-"Gehe heute eine Strecke durch die Natur, die du noch nicht kennst.",
-"Entdecke eine lokale Pflanze oder einen Baum, den du noch nie gesehen hast.",
-"Finde heraus, welches Tier typisch für deine aktuelle Region ist.",
-"Verbringe zehn Minuten an einem ruhigen Ort in der Natur.",
-"Suche dir einen schönen Platz für eine kleine Pause im Freien.",
-"Finde heraus, wie die Menschen vor Ort ihren Alltag verbringen.",
-"Frage jemanden freundlich nach einer Empfehlung für den Abend.",
-"Lerne drei Wörter in der Sprache deines aktuellen Aufenthaltsortes.",
-"Benutze heute ein neu gelerntes Wort in einem echten Gespräch.",
-"Bitte jemanden, dir ein Wort in seiner Sprache beizubringen.",
-"Frage nach der richtigen Aussprache eines lokalen Ortsnamens.",
-"Beobachte, wie Menschen sich vor Ort begrüßen.",
-"Entdecke eine lokale Umgangsform oder kleine Alltagstradition.",
-"Finde heraus, welche Begrüßung in deiner Reiseregion üblich ist.",
-"Frage jemanden nach einer typischen Freizeitbeschäftigung vor Ort.",
-"Lerne eine kleine kulturelle Besonderheit deiner Reiseregion kennen.",
-"Finde heraus, was in deiner Umgebung als höflich gilt.",
-"Unterhalte dich mit jemandem über seinen Alltag vor Ort.",
-"Frage einen Reisenden, wohin er als Nächstes unterwegs ist.",
-"Teile einen Reisetipp mit jemandem, den du unterwegs kennenlernst.",
-"Verbringe eine Zeit lang in einem Gemeinschaftsbereich deiner Unterkunft.",
-"Spiele ein Gesellschaftsspiel mit anderen Reisenden, falls sich die Gelegenheit ergibt.",
-"Frage jemanden, ob er Lust hat, gemeinsam etwas essen zu gehen.",
-"Schlage spontan einen Kaffee mit jemandem aus deiner Unterkunft vor.",
-"Unterhalte dich mit jemandem, ohne direkt nach dem nächsten Reiseziel zu fragen.",
-"Finde heraus, woher eine Person kommt, die du unterwegs kennenlernst.",
-"Frage jemanden nach seinem schönsten Reiseerlebnis.",
-"Erzähle jemandem von einem Ort, der dich auf deiner Reise überrascht hat.",
-"Besuche einen öffentlichen Treffpunkt und komm mit jemandem ins Gespräch, wenn es sich ergibt.",
-"Finde eine Gelegenheit, jemandem vor Ort ehrlich Danke zu sagen.",
-"Frage nach einer lokalen Empfehlung und probiere sie aus.",
-"Besuche eine öffentliche Veranstaltung, bei der du neue Menschen treffen kannst.",
-"Verbringe einen Abend in einem Gemeinschaftsbereich deiner Unterkunft.",
-"Frage jemanden, ob er dir ein lokales Lieblingsgericht empfehlen kann.",
-"Entdecke eine lokale Tradition, die du bisher nicht kanntest.",
-"Finde heraus, welche Musik in deiner aktuellen Region beliebt ist.",
-"Höre dir ein Lied an, das typisch für deine Reiseregion ist.",
-"Besuche einen Musikladen oder eine Veranstaltung mit lokaler Musik.",
-"Entdecke eine lokale Kunsthandwerksarbeit.",
-"Besuche einen Laden mit handgemachten Produkten aus der Region.",
-"Finde heraus, welche Handwerkskunst in deiner Region verbreitet ist.",
-"Entdecke ein lokales Produkt, das du bisher nicht kanntest.",
-"Finde heraus, welche Geschichte ein lokales Souvenir erzählt.",
-"Besuche einen kleinen Laden, der schon lange vor Ort besteht.",
-"Entdecke eine lokale Spezialität, die nicht als typisches Touristensouvenir verkauft wird.",
-"Finde heraus, welche Feiertage oder Feste in deiner Reiseregion wichtig sind.",
-"Besuche eine öffentliche kulturelle Einrichtung.",
-"Entdecke ein lokales Kunstwerk oder eine kleine Galerie.",
-"Finde heraus, welche Sprache oder Dialekte in deiner Umgebung gesprochen werden.",
-"Beobachte eine lokale Alltagssituation und lerne etwas daraus.",
-"Finde ein typisches Detail der Architektur deiner Reiseregion.",
-"Besuche einen öffentlichen Platz zu einer anderen Tageszeit als bisher.",
-"Erlebe denselben Ort einmal morgens und einmal abends.",
-"Finde einen Ort, an dem du die Geräuschkulisse deiner Reiseregion besonders gut wahrnehmen kannst.",
-"Entdecke eine lokale Besonderheit, die in keinem Reiseführer steht.",
-"Finde heraus, wie die Menschen vor Ort ihren Einkauf erledigen.",
-"Besuche einen Supermarkt und entdecke fünf Produkte, die du nicht kennst.",
-"Vergleiche ein typisches lokales Produkt mit einer Variante aus deiner Heimat.",
-"Kaufe eine kleine regionale Leckerei für später.",
-"Finde heraus, was ein gewöhnlicher Kaffee vor Ort kostet.",
-"Entdecke einen Laden, der lokale Lebensmittel verkauft.",
-"Probiere eine lokale Süßspeise.",
-"Finde ein Getränk, das du während deiner Reise noch einmal trinken möchtest.",
-"Besuche einen Imbiss, der nicht in den üblichen Reiseführern auftaucht.",
-"Entdecke eine regionale Gewürzmischung.",
-"Finde heraus, welches Obst gerade Saison hat.",
-"Probiere ein lokales Gericht zum Mittagessen.",
-"Finde ein Restaurant, in dem die Speisekarte nicht auf deine Sprache übersetzt ist.",
-"Bestelle heute mit ein paar Wörtern in der Landessprache.",
-"Finde heraus, wie Trinkgeld in deiner aktuellen Region gehandhabt wird.",
-"Beobachte, wie ein lokales Gericht zubereitet wird, falls du die Gelegenheit hast.",
-"Probiere eine Zutat, die du bisher noch nie gegessen hast.",
-"Finde ein kleines Restaurant, das du spontan ausprobieren möchtest.",
-"Genieße eine Mahlzeit an einem öffentlichen Platz, wenn es dort erlaubt ist.",
-"Finde heraus, welches Essen Menschen vor Ort zu besonderen Anlässen servieren.",
-"Entdecke einen Ort, an dem du gerne noch einmal zurückkehren würdest.",
-"Schreibe drei Sätze über deinen bisherigen schönsten Reisemoment.",
-"Notiere einen Ort, den du während deines Aufenthalts zufällig entdeckt hast.",
-"Halte fest, was dich an deinem aktuellen Aufenthaltsort überrascht hat.",
-"Schreibe eine Postkarte von deinem aktuellen Aufenthaltsort.",
-"Notiere eine Begegnung, die dir heute in Erinnerung geblieben ist.",
-"Finde einen Moment, in dem du bewusst dein Handy in der Tasche lässt.",
-"Verbringe eine Stunde, ohne ständig deine nächste Station zu überprüfen.",
-"Genieße einen Ort, ohne ihn fotografieren zu müssen.",
-"Setze dich irgendwo hin und lass den Tag für eine Weile einfach passieren.",
-"Finde heraus, was dir an deinem aktuellen Aufenthaltsort besonders gefällt.",
-"Überlege, welchen Ort du einem Freund unbedingt zeigen würdest.",
-"Suche einen Platz, an den du gerne noch einmal zurückkommen möchtest.",
-"Entdecke etwas, das du ohne Zufall wahrscheinlich nie gefunden hättest.",
-"Mach heute eine kleine spontane Unternehmung in deiner direkten Umgebung.",
-"Finde einen schönen Ort für eine kurze Pause zwischen zwei Aktivitäten.",
-"Verbringe zehn Minuten damit, einfach nur das Leben um dich herum zu beobachten.",
-"Entdecke eine Ecke deiner Unterkunft, die du bisher noch nicht genutzt hast.",
-"Unterhalte dich mit dem Personal deiner Unterkunft, wenn es gerade passt.",
-"Finde heraus, wo du in der Nähe deiner Unterkunft günstig und gut essen kannst.",
-"Entdecke einen Gemeinschaftsbereich, den du bisher noch nicht besucht hast.",
-"Frage nach einer sicheren und schönen Strecke für einen Spaziergang.",
-"Finde heraus, wo sich in der Nähe deiner Unterkunft ein guter Kaffee finden lässt.",
-"Entdecke einen kleinen Laden in Laufweite deiner Unterkunft.",
-"Finde einen ruhigen Platz, an dem du deine Reiseeindrücke sortieren kannst.",
-"Verbringe einen entspannten Abend in deiner Unterkunft und lerne andere Reisende kennen, wenn sich die Gelegenheit ergibt.",
-"Finde heraus, welche Sehenswürdigkeit du von deiner Unterkunft aus zu Fuß erreichen kannst.",
-"Entdecke einen Ort, an dem du den Morgen besonders gerne verbringen würdest.",
-"Finde einen schönen Platz für deinen nächsten Sonnenaufgang, sofern es sicher möglich ist.",
-"Erkunde die unmittelbare Umgebung deiner Unterkunft in einer anderen Richtung.",
-"Finde heraus, wo die nächste öffentliche Grünfläche liegt.",
-"Entdecke eine kleine Besonderheit in deiner Unterkunft oder deren Umgebung.",
-"Finde einen Ort, an dem du eine Weile lesen oder schreiben kannst.",
-"Probiere eine lokale Freizeitaktivität aus, die spontan möglich ist.",
-"Besuche einen öffentlichen Sport- oder Bewegungsplatz, wenn einer in der Nähe ist.",
-"Gehe eine Runde spazieren und achte bewusst auf die Geräusche der Stadt.",
-"Finde einen Ort, an dem du das geschäftige Treiben aus etwas Abstand beobachten kannst.",
-"Entdecke eine schöne Aussicht, die du bisher übersehen hast.",
-"Finde heraus, wo sich einheimische Familien gerne aufhalten.",
-"Besuche einen öffentlichen Platz, an dem du bisher nur vorbeigegangen bist.",
-"Entdecke eine kleine Besonderheit deiner aktuellen Reiseregion und erzähle jemandem davon.",
-"Finde einen Ort, der sich ganz anders anfühlt als deine Heimat.",
-"Erlebe heute eine kleine Sache zum ersten Mal in deinem Leben.",
-"Mach etwas Spontanes, das innerhalb deiner sicheren Möglichkeiten liegt.",
-"Finde einen Ort, an dem du gerne einen ganzen Nachmittag verbringen würdest.",
-"Entdecke einen schönen Weg zurück zu einem Ort, den du bereits kennst.",
-"Finde heraus, welche Aussicht die Menschen vor Ort besonders schätzen.",
-"Probiere heute eine kleine lokale Gewohnheit aus, die du beobachtet hast.",
-"Finde eine Sache, die du an deinem aktuellen Aufenthaltsort vermissen wirst.",
-"Halte deinen heutigen Lieblingsmoment in einem kurzen Satz fest.",
-"Entdecke einen Ort, den du bisher nur aus der Ferne gesehen hast.",
-"Finde eine kleine Überraschung in deiner unmittelbaren Umgebung.",
-"Genieße heute bewusst einen Moment, in dem du einfach nur unterwegs bist."
-];
+    // Geheimquests verwenden denselben Pool: keine separaten Alt-Aufgaben mehr.
+    const geheimeQuests = aufgabenListe;
 
-// ============================================================
-// AUFGABENPOOL UND KATEGORIE
-// ============================================================
+    // Ein gemeinsamer Aufgabenpool: frühere Indoor-/Outdoor-Markierungen werden ignoriert.
+    const parsedTasks = Array.from(new Set(aufgabenListe.map(t => t.trim()).filter(t => t.length > 0)))
+        .map(raw => ({ category: "all", text: raw.replace(/^\[(?:drinnen|draußen|draussen)\]\s*/i, "").trim() }));
 
-const parsedTasks = Array.from(new Set(
-    aufgabenListe.map(t=>t.trim()).filter(t=>t.length>0)
-)).map(text=>({category:"alltag",text}));
-
-const geheimeQuests=aufgabenListe;
-const secretPool=parsedTasks.map(t=>t.text);
-
-let aktuelleKategorie=localStorage.getItem('tq_category_v4')||'alltag';
-
-function getFilteredTasks(){
-    if(aktuelleKategorie==='reisen'){
-        return REISE_AUFGABEN.map(text=>({category:'reisen',text}));
-    }
-    return parsedTasks;
-}
-
-function getTodayKey(){
-    const now=new Date();
-    return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-}
-
-const todayKey=getTodayKey();
-const formattedToday=new Date().toLocaleDateString('de-DE',{
-    weekday:'long',
-    day:'numeric',
-    month:'long'
-});
-
-const appTitle=document.getElementById('appTitle');
-const questCard=document.getElementById('questCard');
-const dateBadge=document.getElementById('dateBadge');
-const questDisplay=document.getElementById('questDisplay');
-const questAttribution=document.getElementById('questAttribution');
-const revealBtn=document.getElementById('revealBtn');
-const doneBtn=document.getElementById('doneBtn');
-const jokerBtn=document.getElementById('jokerBtn');
-const statusInfo=document.getElementById('statusInfo');
-
-// Gespeicherte Aufgaben und Historie laden
-let drawnHistory=[];
-try {
-    const storedHistory=JSON.parse(localStorage.getItem('tq_history_v3'));
-    if(Array.isArray(storedHistory)) drawnHistory=storedHistory;
-} catch(e) { drawnHistory=[]; }
-
-let secretHistory=[];
-try {
-    const storedSecrets=JSON.parse(localStorage.getItem('tq_secrets_v3'));
-    if(Array.isArray(storedSecrets)) secretHistory=storedSecrets;
-} catch(e) { secretHistory=[]; }
-
-let savedDate=localStorage.getItem('tq_date_v3')||"";
-let todaysQuest=localStorage.getItem('tq_today_v3')||"";
-let isCompleted=localStorage.getItem('tq_completed_v3')==="true";
-let isSecretActive=localStorage.getItem('tq_is_secret_v3')==="true";
-
-// Fortschritt
-let completedDays=[];
-let completedQuestLog=[];
-try {
-    const days=JSON.parse(localStorage.getItem('tq_completed_days_v1')||"[]");
-    if(Array.isArray(days)) completedDays=[...new Set(days)];
-} catch(e) { completedDays=[]; }
-
-try {
-    const log=JSON.parse(localStorage.getItem('tq_completed_log_v1')||"[]");
-    if(Array.isArray(log)) completedQuestLog=log;
-} catch(e) { completedQuestLog=[]; }
-
-function dateOffset(dateString,offset){
-    const d=new Date(dateString+"T12:00:00");
-    d.setDate(d.getDate()+offset);
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-}
-
-function getCurrentStreak(){
-    let cursor=completedDays.includes(todayKey)?todayKey:dateOffset(todayKey,-1);
-    let count=0;
-    while(completedDays.includes(cursor)){
-        count++;
-        cursor=dateOffset(cursor,-1);
-    }
-    return count;
-}
-
-function getBestStreak(){
-    const sorted=[...completedDays].sort();
-    let best=0,run=0,previous="";
-    for(const day of sorted){
-        run=previous&&dateOffset(previous,1)===day?run+1:1;
-        best=Math.max(best,run);
-        previous=day;
-    }
-    return best;
-}
-
-function updateProgressUI(){
-    const total=completedDays.length;
-    document.getElementById('statTotal').textContent=total;
-    document.getElementById('statStreak').textContent=getCurrentStreak()+" 🔥";
-    document.getElementById('statBest').textContent=getBestStreak();
-
-    const achievements=[
-        ["🌱","Erster Schritt","1 Quest abgeschlossen",total>=1],
-        ["⭐","Dranbleiber","5 Quests abgeschlossen",total>=5],
-        ["🏅","Quest-Profi","10 Quests abgeschlossen",total>=10],
-        ["🔥","Eine Woche","7 Tage in Folge",getBestStreak()>=7]
-    ];
-
-    document.getElementById('achievementList').innerHTML=achievements.map(a=>
-        `<div class="achievement ${a[3]?'':'locked'}"><span>${a[0]}</span><span><strong>${a[1]}</strong><br><small>${a[2]}</small></span><span style="margin-left:auto">${a[3]?'✓':'🔒'}</span></div>`
-    ).join('');
-}
-
-// WICHTIG: Eine gespeicherte Reisequest darf nicht gelöscht werden.
-// Sie wird anhand der gespeicherten Kategorie wiedererkannt.
-const gespeicherteKategorieBeimStart=localStorage.getItem('tq_active_category_v4');
-
-if(
-    localStorage.getItem('tq_today_v3') &&
-    !parsedTasks.some(t=>t.text===localStorage.getItem('tq_today_v3')) &&
-    gespeicherteKategorieBeimStart!=='reisen'
-){
-    localStorage.removeItem('tq_today_v3');
-    localStorage.setItem('tq_completed_v3','false');
-    localStorage.setItem('tq_is_secret_v3','false');
-}
-
-if(savedDate!==todayKey){
-    todaysQuest="";
-    isCompleted=false;
-    isSecretActive=false;
-    localStorage.setItem('tq_date_v3',todayKey);
-    localStorage.removeItem('tq_today_v3');
-    localStorage.setItem('tq_completed_v3',"false");
-    localStorage.setItem('tq_is_secret_v3',"false");
-}
-
-// Wenn eine aktive Quest gespeichert ist, deren Kategorie übernehmen.
-if(
-    todaysQuest &&
-    !isCompleted &&
-    gespeicherteKategorieBeimStart
-){
-    aktuelleKategorie=gespeicherteKategorieBeimStart;
-    localStorage.setItem('tq_category_v4',aktuelleKategorie);
-}
-
-function updateUI(){
-    const poolSize=getFilteredTasks().length;
-
-    questCard.classList.toggle('legendary',isSecretActive&&Boolean(todaysQuest));
-    dateBadge.classList.toggle('legendary',isSecretActive&&Boolean(todaysQuest));
-    dateBadge.textContent=(isSecretActive&&todaysQuest)?"🌟 Legendäre Geheim-Quest":formattedToday;
-
-    questAttribution.style.display=todaysQuest?"block":"none";
-
-    if(!todaysQuest){
-        questDisplay.className="quest-mystery";
-        questDisplay.textContent="Deine heutige Aufgabe wartet auf dich.";
-        revealBtn.style.display="block";
-        doneBtn.style.display="none";
-        jokerBtn.disabled=true;
-        statusInfo.className="status-box";
-        statusInfo.textContent="Klicke auf den Button, um deine heutige Challenge zu starten.";
-    } else if(!isCompleted){
-        questDisplay.className="quest-text";
-        void questDisplay.offsetWidth;
-        questDisplay.classList.add("animate-reveal");
-        questDisplay.textContent=todaysQuest;
-
-        revealBtn.style.display="none";
-        doneBtn.style.display="block";
-        jokerBtn.disabled=poolSize<=1;
-
-        statusInfo.className="status-box";
-        statusInfo.textContent=isSecretActive
-            ?"Geheimnis gelüftet! Viel Spaß mit deiner Spezial-Quest."
-            :"Quest aktiv! Viel Spaß bei der Umsetzung.";
-    } else {
-        questDisplay.className="quest-text";
-        questDisplay.textContent=todaysQuest;
-        revealBtn.style.display="none";
-        doneBtn.style.display="none";
-        jokerBtn.disabled=poolSize<=1;
-        statusInfo.className="status-box completed";
-        statusInfo.textContent="🎉 Tagesquest abgeschlossen! Komm morgen für die nächste Aufgabe wieder.";
+    const secretPool = parsedTasks.map(t => t.text);
+    // Alte gespeicherte Aufgaben werden beim Poolwechsel verworfen. Fortschritt und XP bleiben erhalten.
+    if (localStorage.getItem('tq_today_v3') && !parsedTasks.some(t => t.text === localStorage.getItem('tq_today_v3'))) {
+        localStorage.removeItem('tq_today_v3');
+        localStorage.setItem('tq_completed_v3', 'false');
+        localStorage.setItem('tq_is_secret_v3', 'false');
     }
 
-    updateCategoryButtons();
-}
-
-function drawNewQuest(excludeCurrent=false){
-    isSecretActive=false;
-    localStorage.setItem('tq_is_secret_v3',"false");
-
-    const pool=getFilteredTasks();
-    if(pool.length===0){
-        questDisplay.textContent="Keine Aufgaben im Code hinterlegt.";
-        return;
+    function getTodayKey() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     }
 
-    let available=pool.filter(t=>
-        !drawnHistory.includes(t.text)&&(!excludeCurrent||t.text!==todaysQuest)
-    );
+    const todayKey = getTodayKey();
+    const formattedToday = new Date().toLocaleDateString('de-DE', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long'
+    });
 
-    if(available.length===0){
-        const poolTexts=pool.map(p=>p.text);
-        drawnHistory=drawnHistory.filter(h=>!poolTexts.includes(h));
-        available=pool.filter(t=>!excludeCurrent||t.text!==todaysQuest);
-        if(available.length===0) available=pool.slice();
+    const appTitle = document.getElementById('appTitle');
+    const questCard = document.getElementById('questCard');
+    const dateBadge = document.getElementById('dateBadge');
+    const questDisplay = document.getElementById('questDisplay');
+    const questAttribution = document.getElementById('questAttribution');
+    const revealBtn = document.getElementById('revealBtn');
+    const doneBtn = document.getElementById('doneBtn');
+    const jokerBtn = document.getElementById('jokerBtn');
+    const statusInfo = document.getElementById('statusInfo');
+
+    // Speicherstand laden
+    let drawnHistory = new Array();
+    try {
+        const storedHistory = JSON.parse(localStorage.getItem('tq_history_v3'));
+        if (Array.isArray(storedHistory)) drawnHistory = storedHistory;
+    } catch (e) { drawnHistory = new Array(); }
+
+    let secretHistory = new Array();
+    try {
+        const storedSecrets = JSON.parse(localStorage.getItem('tq_secrets_v3'));
+        if (Array.isArray(storedSecrets)) secretHistory = storedSecrets;
+    } catch (e) { secretHistory = new Array(); }
+
+    let savedDate = localStorage.getItem('tq_date_v3') || "";
+    let todaysQuest = localStorage.getItem('tq_today_v3') || "";
+    let isCompleted = localStorage.getItem('tq_completed_v3') === "true";
+    let isSecretActive = localStorage.getItem('tq_is_secret_v3') === "true";
+    // Der Joker ist pro Tag einmal verfügbar. Das 10-fach-Easteregg lädt ihn wieder auf.
+    let jokerAvailable = localStorage.getItem('tq_joker_available_v1') !== "false";
+
+    // Fortschritt: abgeschlossene Tage und Quest-Kategorien werden lokal gespeichert.
+    let completedDays = [];
+    let completedQuestLog = [];
+    try {
+        const days = JSON.parse(localStorage.getItem('tq_completed_days_v1') || "[]");
+        if (Array.isArray(days)) completedDays = [...new Set(days)];
+    } catch (e) { completedDays = []; }
+    try {
+        const log = JSON.parse(localStorage.getItem('tq_completed_log_v1') || "[]");
+        if (Array.isArray(log)) completedQuestLog = log;
+    } catch (e) { completedQuestLog = []; }
+
+    function dateOffset(dateString, offset) {
+        const d = new Date(dateString + "T12:00:00");
+        d.setDate(d.getDate() + offset);
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function getCurrentStreak() {
+        let cursor = completedDays.includes(todayKey) ? todayKey : dateOffset(todayKey, -1);
+        let count = 0;
+        while (completedDays.includes(cursor)) { count++; cursor = dateOffset(cursor, -1); }
+        return count;
+    }
+    function getBestStreak() {
+        const sorted = [...completedDays].sort();
+        let best = 0, run = 0, previous = "";
+        for (const day of sorted) {
+            run = previous && dateOffset(previous, 1) === day ? run + 1 : 1;
+            best = Math.max(best, run);
+            previous = day;
+        }
+        return best;
+    }
+    function updateProgressUI() {
+        const total = completedDays.length;
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statStreak').textContent = getCurrentStreak() + " 🔥";
+        document.getElementById('statBest').textContent = getBestStreak();
+
+        const achievements = [
+            ["🌱", "Erster Schritt", "1 Quest abgeschlossen", total >= 1],
+            ["⭐", "Dranbleiber", "5 Quests abgeschlossen", total >= 5],
+            ["🏅", "Quest-Profi", "10 Quests abgeschlossen", total >= 10],
+            ["🔥", "Eine Woche", "7 Tage in Folge", getBestStreak() >= 7],
+        ];
+        document.getElementById('achievementList').innerHTML = achievements.map(a =>
+            `<div class="achievement ${a[3] ? '' : 'locked'}"><span>${a[0]}</span><span><strong>${a[1]}</strong><br><small>${a[2]}</small></span><span style="margin-left:auto">${a[3] ? '✓' : '🔒'}</span></div>`
+        ).join('');
     }
 
-    const randomIndex=Math.floor(Math.random()*available.length);
-    todaysQuest=available[randomIndex].text;
-    drawnHistory.push(todaysQuest);
-
-    localStorage.setItem('tq_date_v3',todayKey);
-    localStorage.setItem('tq_today_v3',todaysQuest);
-    localStorage.setItem('tq_history_v3',JSON.stringify(drawnHistory));
-    localStorage.setItem('tq_active_category_v4',aktuelleKategorie);
-}
-
-function triggerSecretQuest(){
-    const pool=getFilteredTasks();
-    if(!pool.length) return;
-
-    if(todaysQuest&&!isCompleted&&!isSecretActive){
-        drawnHistory=drawnHistory.filter(t=>t!==todaysQuest);
-        localStorage.setItem('tq_history_v3',JSON.stringify(drawnHistory));
+    if (savedDate !== todayKey) {
+        todaysQuest = "";
+        isCompleted = false;
+        isSecretActive = false;
+        localStorage.setItem('tq_date_v3', todayKey);
+        localStorage.removeItem('tq_today_v3');
+        localStorage.setItem('tq_completed_v3', "false");
+        localStorage.setItem('tq_is_secret_v3', "false");
+        jokerAvailable = true;
+        localStorage.setItem('tq_joker_available_v1', "true");
     }
 
-    const poolTexts=pool.map(t=>t.text);
-    let available=poolTexts.filter(t=>!secretHistory.includes(t)&&t!==todaysQuest);
-
-    if(!available.length){
-        secretHistory=[];
-        available=poolTexts.filter(t=>t!==todaysQuest);
-        if(!available.length) available=poolTexts;
+    function getFilteredTasks() {
+        return parsedTasks;
     }
 
-    todaysQuest=available[Math.floor(Math.random()*available.length)];
-    secretHistory.push(todaysQuest);
+    function updateUI() {
+        const poolSize = getFilteredTasks().length;
 
-    isSecretActive=true;
-    isCompleted=false;
+        questCard.classList.toggle('legendary', isSecretActive && Boolean(todaysQuest));
+        dateBadge.classList.toggle('legendary', isSecretActive && Boolean(todaysQuest));
+        dateBadge.textContent = (isSecretActive && todaysQuest) ? "🌟 Legendäre Geheim-Quest" : formattedToday;
 
-    localStorage.setItem('tq_date_v3',todayKey);
-    localStorage.setItem('tq_today_v3',todaysQuest);
-    localStorage.setItem('tq_is_secret_v3',"true");
-    localStorage.setItem('tq_completed_v3',"false");
-    localStorage.setItem('tq_secrets_v3',JSON.stringify(secretHistory));
-    localStorage.setItem('tq_active_category_v4',aktuelleKategorie);
+        questAttribution.style.display = todaysQuest ? "block" : "none";
+        if (!todaysQuest) {
+            questDisplay.className = "quest-mystery";
+            questDisplay.textContent = "Deine heutige Aufgabe wartet auf dich.";
+            revealBtn.style.display = "block";
+            doneBtn.style.display = "none";
+            jokerBtn.disabled = true;
+            jokerBtn.classList.remove('spent');
+            statusInfo.className = "status-box";
+            statusInfo.textContent = "Klicke auf den Button, um deine heutige Challenge zu starten.";
+        } else if (!isCompleted) {
+            questDisplay.className = "quest-text";
+            void questDisplay.offsetWidth;
+            questDisplay.classList.add("animate-reveal");
+            questDisplay.textContent = todaysQuest;
 
-    launchConfetti();
-    updateUI();
-}
+            revealBtn.style.display = "none";
+            doneBtn.style.display = "block";
+            jokerBtn.disabled = false;
+            jokerBtn.classList.toggle('spent', !jokerAvailable);
+            jokerBtn.title = jokerAvailable ? "Joker einmal benutzen" : "Joker verbraucht – 10-mal schnell tippen zum Aufladen";
+            jokerBtn.setAttribute('aria-label', jokerBtn.title);
 
-// KONFETTI
-const canvas=document.getElementById('confettiCanvas');
-const ctx=canvas.getContext('2d');
-let particles=[];
-let animationId=null;
+            statusInfo.className = "status-box";
+            statusInfo.textContent = isSecretActive 
+                ? "Geheimnis gelüftet! Viel Spaß mit deiner Spezial-Quest." 
+                : "Quest aktiv! Viel Spaß bei der Umsetzung.";
+        } else {
+            questDisplay.className = "quest-text";
+            questDisplay.textContent = todaysQuest;
+            revealBtn.style.display = "none";
+            doneBtn.style.display = "none";
+            jokerBtn.disabled = false;
+            jokerBtn.classList.toggle('spent', !jokerAvailable);
+            jokerBtn.title = jokerAvailable ? "Joker einmal benutzen" : "Joker verbraucht – 10-mal schnell tippen zum Aufladen";
+            jokerBtn.setAttribute('aria-label', jokerBtn.title);
 
-function launchConfetti(){
-    canvas.width=window.innerWidth;
-    canvas.height=window.innerHeight;
-    particles=[];
-    const colors=['#4a6b48','#84a98c','#f59e0b','#fbbf24','#ffffff','#10b981'];
-
-    for(let i=0;i<110;i++){
-        particles.push({
-            x:canvas.width/2+(Math.random()-.5)*140,
-            y:canvas.height/2-60,
-            vx:(Math.random()-.5)*14,
-            vy:(Math.random()-.8)*14-4,
-            size:Math.random()*7+4,
-            color:colors[Math.floor(Math.random()*colors.length)],
-            rotation:Math.random()*360,
-            vRot:(Math.random()-.5)*12,
-            alpha:1
-        });
-    }
-
-    if(animationId) cancelAnimationFrame(animationId);
-    animateConfetti();
-}
-
-function animateConfetti(){
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    let activeParticles=0;
-
-    for(let i=0;i<particles.length;i++){
-        const p=particles[i];
-        p.x+=p.vx;
-        p.y+=p.vy;
-        p.vy+=.35;
-        p.vx*=.98;
-        p.rotation+=p.vRot;
-        p.alpha-=.008;
-
-        if(p.alpha>0&&p.y<canvas.height+20){
-            activeParticles++;
-            ctx.save();
-            ctx.globalAlpha=Math.max(0,p.alpha);
-            ctx.translate(p.x,p.y);
-            ctx.rotate(p.rotation*Math.PI/180);
-            ctx.fillStyle=p.color;
-            ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.6);
-            ctx.restore();
+            statusInfo.className = "status-box completed";
+            statusInfo.textContent = jokerAvailable
+                ? "🎉 Quest abgeschlossen! Dein Joker ist heute noch verfügbar."
+                : "🎉 Quest abgeschlossen! Komm morgen für deine nächste Tagesquest wieder.";
         }
     }
 
-    if(activeParticles>0){
-        animationId=requestAnimationFrame(animateConfetti);
-    } else {
-        ctx.clearRect(0,0,canvas.width,canvas.height);
-    }
-}
+    function drawNewQuest(excludeCurrent = false) {
+        isSecretActive = false;
+        localStorage.setItem('tq_is_secret_v3', "false");
 
-// GEHEIMQUEST: 5x auf Titel tippen
-let tapCount=0;
-let tapTimer=null;
-
-appTitle.addEventListener('click',()=>{
-    tapCount++;
-    clearTimeout(tapTimer);
-    if(tapCount>=5){
-        tapCount=0;
-        triggerSecretQuest();
-    } else {
-        tapTimer=setTimeout(()=>{tapCount=0;},1200);
-    }
-});
-
-// KATEGORIE-SCHALTER
-const categorySwitch=document.createElement('div');
-categorySwitch.className='category-switch';
-categorySwitch.innerHTML=`
-    <button class="btn-cat" id="categoryAlltag" type="button" title="Alltag" aria-label="Alltag auswählen">🏠</button>
-    <button class="btn-cat" id="categoryReisen" type="button" title="Reisen" aria-label="Reisen auswählen">✈️</button>
-`;
-questCard.insertBefore(categorySwitch,dateBadge);
-
-function updateCategoryButtons(){
-    const all=document.getElementById('categoryAlltag');
-    const travel=document.getElementById('categoryReisen');
-    if(!all||!travel) return;
-    all.classList.toggle('active',aktuelleKategorie==='alltag');
-    travel.classList.toggle('active',aktuelleKategorie==='reisen');
-}
-
-function selectCategory(category){
-    if(category!=='alltag'&&category!=='reisen') return;
-    if(aktuelleKategorie===category) return;
-
-    aktuelleKategorie=category;
-    localStorage.setItem('tq_category_v4',category);
-
-    if(todaysQuest&&!isCompleted){
-        drawnHistory=drawnHistory.filter(t=>t!==todaysQuest);
-        localStorage.setItem('tq_history_v3',JSON.stringify(drawnHistory));
-
-        isSecretActive=false;
-        localStorage.setItem('tq_is_secret_v3','false');
-
-        drawNewQuest(true);
-    }
-
-    updateCategoryButtons();
-    updateUI();
-}
-
-document.getElementById('categoryAlltag').addEventListener('click',()=>selectCategory('alltag'));
-document.getElementById('categoryReisen').addEventListener('click',()=>selectCategory('reisen'));
-
-// NORMALE BUTTON-EVENTS
-localStorage.removeItem("tq_cat_v3");
-
-revealBtn.addEventListener('click',()=>{
-    drawNewQuest(false);
-    updateUI();
-});
-
-jokerBtn.addEventListener('click',()=>{
-    if(jokerBtn.disabled) return;
-
-    if(!isCompleted&&!isSecretActive){
-        drawnHistory=drawnHistory.filter(t=>t!==todaysQuest);
-    }
-
-    isCompleted=false;
-    localStorage.setItem('tq_completed_v3',"false");
-    drawNewQuest(true);
-    updateUI();
-});
-
-// Fortschritt ein-/ausblenden
-const progressPanel=document.getElementById('progressPanel');
-
-document.getElementById('statsToggle').addEventListener('click',()=>{
-    progressPanel.classList.toggle('open');
-    updateProgressUI();
-});
-
-document.getElementById('closeStats').addEventListener('click',()=>{
-    progressPanel.classList.remove('open');
-});
-
-// Reset-Button
-document.getElementById('resetBtn').addEventListener('click',()=>{
-    if(!confirm('Wirklich alle Tagesquest-Fortschritte und Erfolge zurücksetzen? Deine Aufgabenliste bleibt erhalten.')) return;
-    [
-        'tq_history_v3','tq_secrets_v3','tq_date_v3','tq_today_v3',
-        'tq_completed_v3','tq_is_secret_v3','tq_completed_days_v1',
-        'tq_completed_log_v1','tq_category_v4','tq_active_category_v4'
-    ].forEach(key=>localStorage.removeItem(key));
-    location.reload();
-});
-
-// ============================================================
-// SPIEL- UND BELOHNUNGSSYSTEM
-// ============================================================
-
-(()=>{
-    const $=id=>document.getElementById(id);
-    const KEY='tq_game_v2';
-
-    const load=()=>{
-        try { return JSON.parse(localStorage.getItem(KEY)||'{}'); }
-        catch { return {}; }
-    };
-
-    let game=Object.assign({
-        xp:0,
-        buttonCount:0,
-        shields:1,
-        lastShieldMilestone:0,
-        extraToday:0,
-        extraDate:'',
-        bonusMultiplier:1,
-        title:'Quest-Neuling',
-        unicorn:{coffee:0,snack:0,toy:0},
-        protectedThrough:''
-    },load());
-
-    game.unicorn=Object.assign({coffee:0,snack:0,toy:0},game.unicorn||{});
-    game.shields=Math.max(0,Math.min(2,Number(game.shields)||0));
-
-    const save=()=>localStorage.setItem(KEY,JSON.stringify(game));
-    const today=()=>getTodayKey();
-    const level=()=>Math.floor(game.xp/100)+1;
-    const totalQuests=()=>completedQuestLog.filter(q=>q.category!=='protected').length;
-
-    const showEvent=msg=>{
-        const el=$('eventToast');
-        el.textContent=msg;
-        el.classList.add('show');
-        setTimeout(()=>el.classList.remove('show'),6500);
-    };
-
-    const syncGame=()=>{
-        if(game.extraDate!==today()){
-            game.extraDate=today();
-            game.extraToday=0;
+        const pool = getFilteredTasks();
+        if (pool.length === 0) {
+            questDisplay.textContent = "Keine Aufgaben im Code hinterlegt.";
+            return;
         }
 
-        $('gameMeta').textContent=`✨ ${game.xp} XP · Level ${level()} · 🛡️ ${game.shields} Schild${game.shields===1?'':'er'}`;
-        $('buttonCounter').textContent=`🔘 ${game.buttonCount.toLocaleString('de-DE')} Button-Klicks`;
-        $('statXP').textContent=game.xp;
-        $('statLevel').textContent=level();
-        $('statShields').textContent=game.shields;
-        $('statExtra').textContent=game.extraToday;
-        $('unicornXP').textContent=`Deine XP: ${game.xp}`;
+        let available = pool.filter(t => !drawnHistory.includes(t.text) && (!excludeCurrent || t.text !== todaysQuest));
 
-        const unlocked=level()>=6?'Quest-Legende':level()>=4?'Abenteuer-Profi':level()>=2?'Mutiger Entdecker':'Quest-Neuling';
-        game.title=unlocked;
-        $('rewardStatus').textContent=`Aktueller Titel: ${unlocked}. Nächster Titel ab ${Math.ceil(game.xp/100)*100} XP.`;
-        save();
-    };
-
-    function applyStreakProtection(){
-        const days=[...completedDays].sort();
-        if(!days.length) return;
-
-        let cursor=dateOffset(game.protectedThrough||days[days.length-1],1);
-        const todayKeyNow=todayKey;
-
-        while(cursor<todayKeyNow){
-            if(!completedDays.includes(cursor)&&game.shields>0){
-                completedDays.push(cursor);
-                completedQuestLog.push({
-                    date:cursor,
-                    category:'protected',
-                    text:'Streakschutz genutzt'
-                });
-                game.shields--;
-            }
-            cursor=dateOffset(cursor,1);
+        if (available.length === 0) {
+            const poolTexts = pool.map(p => p.text);
+            drawnHistory = drawnHistory.filter(h => !poolTexts.includes(h));
+            available = pool.filter(t => !excludeCurrent || t.text !== todaysQuest);
+            if (available.length === 0) available = pool.slice();
         }
 
-        game.protectedThrough=todayKeyNow;
-        localStorage.setItem('tq_completed_days_v1',JSON.stringify(completedDays));
-        localStorage.setItem('tq_completed_log_v1',JSON.stringify(completedQuestLog));
-        save();
+        const randomIndex = Math.floor(Math.random() * available.length);
+        todaysQuest = available[randomIndex].text;
+        drawnHistory.push(todaysQuest);
+
+        localStorage.setItem('tq_date_v3', todayKey);
+        localStorage.setItem('tq_today_v3', todaysQuest);
+        localStorage.setItem('tq_history_v3', JSON.stringify(drawnHistory));
     }
 
-    applyStreakProtection();
+    function triggerSecretQuest() {
+        if (secretPool.length === 0) return;
 
-    // Buttonklicks zählen
-    document.addEventListener('click',e=>{
-        if(e.target.closest('button')){
-            game.buttonCount++;
-            save();
-            syncGame();
-        }
-    },true);
-
-    const extraBtn=$('extraQuestBtn');
-
-    function completeCurrentQuest(){
-        if(!todaysQuest||isCompleted) return;
-
-        isCompleted=true;
-        localStorage.setItem('tq_completed_v3','true');
-
-        const category=isSecretActive?'secret':aktuelleKategorie;
-        completedQuestLog.push({
-            date:todayKey,
-            category,
-            text:todaysQuest,
-            extra:game.extraToday>0
-        });
-
-        if(!completedDays.includes(todayKey)) completedDays.push(todayKey);
-
-        localStorage.setItem('tq_completed_days_v1',JSON.stringify(completedDays));
-        localStorage.setItem('tq_completed_log_v1',JSON.stringify(completedQuestLog));
-
-        const earned=20*game.bonusMultiplier;
-        game.xp+=earned;
-        game.bonusMultiplier=1;
-
-        const milestone=Math.floor(totalQuests()/7);
-        if(milestone>game.lastShieldMilestone){
-            game.shields=Math.min(2,game.shields+(milestone-game.lastShieldMilestone));
-            game.lastShieldMilestone=milestone;
-            showEvent('🛡️ Du hast einen Streakschutz verdient!');
+        if (todaysQuest && !isCompleted && !isSecretActive) {
+            drawnHistory = drawnHistory.filter(t => t !== todaysQuest);
+            localStorage.setItem('tq_history_v3', JSON.stringify(drawnHistory));
         }
 
-        updateUI();
-        updateProgressUI();
+        let availableSecrets = secretPool.filter(s => !secretHistory.includes(s) && s !== todaysQuest);
+        if (availableSecrets.length === 0) {
+            secretHistory = new Array();
+            availableSecrets = secretPool.filter(s => s !== todaysQuest);
+            if (availableSecrets.length === 0) availableSecrets = secretPool.slice();
+        }
 
-        questCard.classList.remove('animate-success');
-        void questCard.offsetWidth;
-        questCard.classList.add('animate-success');
+        const randomIndex = Math.floor(Math.random() * availableSecrets.length);
+        todaysQuest = availableSecrets[randomIndex];
+        secretHistory.push(todaysQuest);
+
+        isSecretActive = true;
+        isCompleted = false;
+
+        localStorage.setItem('tq_date_v3', todayKey);
+        localStorage.setItem('tq_today_v3', todaysQuest);
+        localStorage.setItem('tq_is_secret_v3', "true");
+        localStorage.setItem('tq_completed_v3', "false");
+        localStorage.setItem('tq_secrets_v3', JSON.stringify(secretHistory));
 
         launchConfetti();
-
-        statusInfo.textContent=`Quest geschafft! +${earned} XP. Stark gemacht!`;
-        statusInfo.className='status-box completed';
-        extraBtn.style.display='block';
-        syncGame();
-    }
-
-    doneBtn.addEventListener('click',e=>{
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        completeCurrentQuest();
-    },true);
-
-    $('revealBtn').addEventListener('click',()=>{
-        extraBtn.style.display='none';
-    },true);
-
-    extraBtn.addEventListener('click',()=>{
-        if(!isCompleted) return;
-
-        game.extraToday++;
-        drawNewQuest(false);
-
-        isCompleted=false;
-        isSecretActive=false;
-
-        localStorage.setItem('tq_completed_v3','false');
-        localStorage.setItem('tq_is_secret_v3','false');
-
-        extraBtn.style.display='none';
         updateUI();
-        syncGame();
-
-        statusInfo.textContent='Zusatzquest gezogen – jede weitere zählt für XP, Statistik und Erfolge!';
-    });
-
-    // Positive Überraschung: maximal ein Ereignis pro 12 Stunden
-    const lastEvent=Number(localStorage.getItem('tq_last_surprise_v1')||0);
-
-    if(Date.now()-lastEvent>12*60*60*1000&&Math.random()<.34){
-        localStorage.setItem('tq_last_surprise_v1',String(Date.now()));
-
-        const events=[
-            ()=>{
-                game.bonusMultiplier=2;
-                showEvent('🍀 Glückstag! Deine nächste abgeschlossene Quest bringt doppelte XP.');
-            },
-            ()=>{
-                game.xp+=15;
-                showEvent('✨ Kleine Sternschnuppe! 15 Bonus-XP für dich.');
-            },
-            ()=>{
-                showEvent('🌈 Gute-Laune-Moment! Heute darfst du eine Quest ganz frei auswählen.');
-            },
-            ()=>{
-                game.xp+=10;
-                showEvent('🎁 Überraschungsfund! 10 Bonus-XP sind in deinem Abenteuerbeutel.');
-            }
-        ];
-
-        events[Math.floor(Math.random()*events.length)]();
     }
 
-    // Einhorn
-    const panel=$('unicornPanel');
+    // =========================================================================
+    // KONFETTI-ANIMATION
+    // =========================================================================
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = new Array();
+    let animationId = null;
 
-    $('unicornToggle').addEventListener('click',()=>panel.classList.toggle('open'));
-    $('closeUnicorn').addEventListener('click',()=>panel.classList.remove('open'));
+    function launchConfetti() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        particles = new Array();
+        const colors = new Array('#4a6b48', '#84a98c', '#f59e0b', '#fbbf24', '#ffffff', '#10b981');
 
-    document.querySelectorAll('[data-treat]').forEach(btn=>{
-        btn.addEventListener('click',()=>{
-            const kind=btn.dataset.treat;
-            const prices={coffee:15,snack:25,toy:40};
-
-            if(game.xp<prices[kind]){
-                $('unicornMood').textContent=`Dafür fehlen noch ${prices[kind]-game.xp} XP. Kein Stress – verdien sie dir in deinem Tempo.`;
-                return;
-            }
-
-            game.xp-=prices[kind];
-            game.unicorn[kind]=(game.unicorn[kind]||0)+1;
-
-            $('unicornFace').textContent=kind==='coffee'?'🦄☕':kind==='snack'?'🦄🍎':'🦄🧸';
-            $('unicornMood').textContent=kind==='toy'
-                ?'Das Einhorn spielt vergnügt mit seinem neuen Spielzeug!'
-                :kind==='coffee'
-                    ?'Mmmh, eine kleine Kaffeepause!'
-                    :'Knusper-knusper – das hat geschmeckt!';
-
-            $('unicornFace').classList.remove('unicorn-bounce');
-            void $('unicornFace').offsetWidth;
-            $('unicornFace').classList.add('unicorn-bounce');
-
-            syncGame();
-        });
-    });
-
-    // BACKUP EXPORT
-    $('exportBackup').addEventListener('click',()=>{
-        const data={
-            app:'Tagesquest',
-            version:2,
-            createdAt:new Date().toISOString(),
-            storage:{}
-        };
-
-        for(let i=0;i<localStorage.length;i++){
-            const k=localStorage.key(i);
-            if(k&&k.startsWith('tq_')) data.storage[k]=localStorage.getItem(k);
+        for (let i = 0; i < 110; i++) {
+            particles.push({
+                x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+                y: canvas.height / 2 - 60,
+                vx: (Math.random() - 0.5) * 14,
+                vy: (Math.random() - 0.8) * 14 - 4,
+                size: Math.random() * 7 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rotation: Math.random() * 360,
+                vRot: (Math.random() - 0.5) * 12,
+                alpha: 1
+            });
         }
 
-        const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-        const url=URL.createObjectURL(blob);
-        const a=document.createElement('a');
+        if (animationId) cancelAnimationFrame(animationId);
+        animateConfetti();
+    }
 
-        a.href=url;
-        a.download=`tagesquest_backup_${today()}.json`;
-        a.click();
+    function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let activeParticles = 0;
 
-        URL.revokeObjectURL(url);
-        showEvent('💾 Backup wurde erstellt. Bewahre die JSON-Datei gut auf!');
-    });
+        for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.35;
+            p.vx *= 0.98;
+            p.rotation += p.vRot;
+            p.alpha -= 0.008;
 
-    $('importBackup').addEventListener('click',()=>$('backupFile').click());
-
-    $('backupFile').addEventListener('change',async e=>{
-        const file=e.target.files[0];
-        if(!file) return;
-
-        try {
-            const data=JSON.parse(await file.text());
-
-            if(data.app!=='Tagesquest'||!data.storage||typeof data.storage!=='object'){
-                throw new Error('Ungültiges Backup');
+            if (p.alpha > 0 && p.y < canvas.height + 20) {
+                activeParticles++;
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
             }
+        }
 
-            if(!confirm('Dieses Backup ersetzt deinen aktuellen Tagesquest-Spielstand. Vorher am besten ein Backup exportieren. Wirklich fortfahren?')) return;
+        if (activeParticles > 0) {
+            animationId = requestAnimationFrame(animateConfetti);
+        } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    }
 
-            Object.keys(localStorage)
-                .filter(k=>k.startsWith('tq_'))
-                .forEach(k=>localStorage.removeItem(k));
+    // =========================================================================
+    // EASTER EGG: 5x SCHNELL AUF DEN TITEL TIPPEN
+    // =========================================================================
+    let tapCount = 0;
+    let tapTimer = null;
 
-            for(const [k,v] of Object.entries(data.storage)){
-                if(k.startsWith('tq_')&&typeof v==='string'){
-                    localStorage.setItem(k,v);
-                }
-            }
+    appTitle.addEventListener('click', () => {
+        tapCount++;
+        clearTimeout(tapTimer);
 
-            alert('Backup wiederhergestellt. Die App wird neu geladen.');
-            location.reload();
-        } catch(err) {
-            alert('Das Backup konnte nicht gelesen werden. Bitte eine gültige Tagesquest-JSON-Datei auswählen.');
-        } finally {
-            e.target.value='';
+        if (tapCount >= 5) {
+            tapCount = 0;
+            triggerSecretQuest();
+        } else {
+            tapTimer = setTimeout(() => {
+                tapCount = 0;
+            }, 1200);
         }
     });
 
-    // Erfolge und Statistik zählen jede Quest.
-    const oldUpdate=updateProgressUI;
+    // =========================================================================
+    // NORMALE BUTTON-EVENTS
+    // =========================================================================
+    localStorage.removeItem("tq_cat_v3"); // alte Indoor-/Outdoor-Auswahl endgültig deaktivieren
 
-    updateProgressUI=function(){
-        oldUpdate();
+    revealBtn.addEventListener('click', () => {
+        if (todaysQuest) return; // Pro Tag nur eine reguläre Tagesquest aufdecken.
+        drawNewQuest(false);
+        updateUI();
+    });
 
-        const total=completedQuestLog.filter(q=>q.category!=='protected').length;
-        $('statTotal').textContent=total;
+    // Joker: einmal pro Tag nutzbar. Nach Verbrauch bleibt er als Easteregg-Ziel
+    // anklickbar; 10 schnelle Klicks laden ihn wieder auf, ziehen aber noch keine Quest.
+    let jokerTapCount = 0;
+    let jokerTapTimer = null;
+    jokerBtn.addEventListener('click', () => {
+        if (jokerBtn.disabled || !todaysQuest) return;
 
-        const achievementList=$('achievementList');
-
-        const extras=[
-            ['🦄','Einhornfreund','Erstes Einhorn-Leckerli',Object.values(game.unicorn).some(v=>v>0)],
-            ['🚀','Quest-Marathon','10 Quests insgesamt',total>=10],
-            ['🌟','Abenteuerlustig','25 Quests insgesamt',total>=25]
-        ];
-
-        extras.forEach(a=>{
-            const existing=[...achievementList.querySelectorAll('strong')].some(el=>el.textContent===a[1]);
-            if(!existing){
-                const d=document.createElement('div');
-                d.className='achievement '+(a[3]?'':'locked');
-                d.innerHTML=`<span>${a[0]}</span><span><strong>${a[1]}</strong><br><small>${a[2]}</small></span><span style="margin-left:auto">${a[3]?'✓':'🔒'}</span>`;
-                achievementList.appendChild(d);
+        if (!jokerAvailable) {
+            jokerTapCount++;
+            clearTimeout(jokerTapTimer);
+            if (jokerTapCount >= 10) {
+                jokerTapCount = 0;
+                jokerAvailable = true;
+                localStorage.setItem('tq_joker_available_v1', "true");
+                jokerBtn.classList.remove('spent');
+                jokerBtn.title = "Joker wieder aufgeladen – einmal tippen für eine neue Aufgabe";
+                jokerBtn.setAttribute('aria-label', jokerBtn.title);
+                launchConfetti();
+                updateUI();
+                statusInfo.className = "status-box";
+                statusInfo.textContent = "✨ Easteregg entdeckt! Dein Joker ist wieder aufgeladen. Tippe ihn an, um eine neue Aufgabe zu ziehen.";
+            } else {
+                jokerTapTimer = setTimeout(() => { jokerTapCount = 0; }, 2500);
             }
-        });
-    };
+            return;
+        }
 
-    syncGame();
-    updateProgressUI();
+        if (!isCompleted && !isSecretActive) {
+            drawnHistory = drawnHistory.filter(t => t !== todaysQuest);
+        }
 
-    if(isCompleted) extraBtn.style.display='block';
+        jokerAvailable = false;
+        localStorage.setItem('tq_joker_available_v1', "false");
+        isCompleted = false;
+        localStorage.setItem('tq_completed_v3', "false");
 
-    // Vollständiger Reset inklusive neuer Kategorie-Einstellungen
-    $('resetBtn').addEventListener('click',e=>{
-        e.preventDefault();
-        e.stopImmediatePropagation();
+        drawNewQuest(true);
+        updateUI();
+    });
 
-        if(!confirm('Wirklich den kompletten Fortschritt inklusive XP, Einhorn, Klickzähler und Streakschutz zurücksetzen?')) return;
+    // Der Abschluss wird durch das Erweiterungsmodul am Ende verwaltet.
 
-        Object.keys(localStorage)
-            .filter(k=>k.startsWith('tq_'))
-            .forEach(k=>localStorage.removeItem(k));
+    // Fortschritt ein-/ausblenden.
+    const progressPanel = document.getElementById('progressPanel');
+    document.getElementById('statsToggle').addEventListener('click', () => {
+        progressPanel.classList.toggle('open');
+        updateProgressUI();
+    });
+    document.getElementById('closeStats').addEventListener('click', () => progressPanel.classList.remove('open'));
 
+    // Dezent versteckter Reset mit Sicherheitsabfrage.
+    document.getElementById('resetBtn').addEventListener('click', () => {
+        if (!confirm('Wirklich alle Tagesquest-Fortschritte und Erfolge zurücksetzen? Deine Aufgabenliste bleibt erhalten.')) return;
+        [
+            'tq_history_v3', 'tq_secrets_v3', 'tq_date_v3', 'tq_today_v3',
+            'tq_completed_v3', 'tq_is_secret_v3', 'tq_completed_days_v1',
+            'tq_completed_log_v1', 'tq_joker_available_v1'
+        ].forEach(key => localStorage.removeItem(key));
         location.reload();
-    },true);
-})();
+    });
 
-updateCategoryButtons();
-updateProgressUI();
-updateUI();
+    updateProgressUI();
+    updateUI();
 </script>
+
 
 <script>
-document.addEventListener("selectstart",event=>event.preventDefault());
+(() => {
+  const $ = id => document.getElementById(id);
+  const KEY = 'tq_game_v2';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+  let game = Object.assign({xp:0, buttonCount:0, shields:1, lastShieldMilestone:0, extraToday:0, extraDate:'', bonusMultiplier:1, title:'Quest-Neuling', unicorn:{coffee:0,snack:0,toy:0}, protectedThrough:''}, load());
+  game.unicorn = Object.assign({coffee:0,snack:0,toy:0}, game.unicorn || {});
+  game.shields = Math.max(0, Math.min(2, Number(game.shields) || 0));
+  const save = () => localStorage.setItem(KEY, JSON.stringify(game));
+  const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  const level = () => Math.floor(game.xp / 100) + 1;
+  const totalQuests = () => completedQuestLog.length;
+  const showEvent = (msg) => { const el=$('eventToast'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),6500); };
+  const syncGame = () => {
+    if (game.extraDate !== today()) { game.extraDate=today(); game.extraToday=0; }
+    $('gameMeta').textContent = `✨ ${game.xp} XP · Level ${level()} · 🛡️ ${game.shields} Schild${game.shields===1?'':'er'}`;
+    $('buttonCounter').textContent = `🔘 ${game.buttonCount.toLocaleString('de-DE')} Button-Klicks`;
+    $('statXP').textContent=game.xp; $('statLevel').textContent=level(); $('statShields').textContent=game.shields;
+    $('unicornXP').textContent=`Deine XP: ${game.xp}`;
+    const unlocked = level()>=6 ? 'Quest-Legende' : level()>=4 ? 'Abenteuer-Profi' : level()>=2 ? 'Mutiger Entdecker' : 'Quest-Neuling';
+    game.title=unlocked;
+    $('rewardStatus').textContent=`Aktueller Titel: ${unlocked}. Nächster Titel ab ${Math.ceil(game.xp/100)*100} XP.`;
+    save();
+  };
+  // Fehlende Tage mit maximal zwei gespeicherten Schutzschilden abfedern.
+  function applyStreakProtection(){
+    const days=[...completedDays].sort(); if(!days.length) return;
+    let cursor=dateOffset(game.protectedThrough || days[days.length-1],1), todayKeyNow=todayKey, changed=false;
+    while(cursor < todayKeyNow){
+      if(!completedDays.includes(cursor) && game.shields>0){
+        completedDays.push(cursor); completedQuestLog.push({date:cursor,category:'protected',text:'Streakschutz genutzt'}); game.shields--; changed=true;
+      }
+      cursor=dateOffset(cursor,1);
+    }
+    game.protectedThrough=todayKeyNow;
+    localStorage.setItem('tq_completed_days_v1',JSON.stringify(completedDays));
+    localStorage.setItem('tq_completed_log_v1',JSON.stringify(completedQuestLog));
+    save();
+  }
+  applyStreakProtection();
+  // Jeder Buttonklick zählt dauerhaft – auch Reset und die Bedienelemente des Einhorns.
+  document.addEventListener('click', e=>{ if(e.target.closest('button')){ game.buttonCount++; save(); syncGame(); } }, true);
+
+  function completeCurrentQuest(){
+    if(!todaysQuest || isCompleted) return;
+    isCompleted=true; localStorage.setItem('tq_completed_v3','true');
+    const category=isSecretActive?'secret':'all';
+    completedQuestLog.push({date:todayKey,category,text:todaysQuest,extra:game.extraToday>0});
+    if(!completedDays.includes(todayKey)){ completedDays.push(todayKey); }
+    localStorage.setItem('tq_completed_days_v1',JSON.stringify(completedDays));
+    localStorage.setItem('tq_completed_log_v1',JSON.stringify(completedQuestLog));
+    const earned=20*game.bonusMultiplier; game.xp+=earned; game.bonusMultiplier=1;
+    const milestone=Math.floor(totalQuests()/7);
+    if(milestone>game.lastShieldMilestone){ game.shields=Math.min(2,game.shields+(milestone-game.lastShieldMilestone)); game.lastShieldMilestone=milestone; showEvent('🛡️ Du hast einen Streakschutz verdient!'); }
+    updateUI(); updateProgressUI();
+    questCard.classList.remove('animate-success'); void questCard.offsetWidth; questCard.classList.add('animate-success'); launchConfetti();
+    statusInfo.textContent=`Quest geschafft! +${earned} XP. Stark gemacht!`;
+    statusInfo.className='status-box completed'; syncGame();
+  }
+  doneBtn.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();completeCurrentQuest();},true);
+
+  // Positive Überraschung: maximal ein Ereignis pro 12 Stunden, auch vor der ersten Quest.
+  const lastEvent=Number(localStorage.getItem('tq_last_surprise_v1')||0);
+  if(Date.now()-lastEvent > 12*60*60*1000 && Math.random()<0.34){
+    localStorage.setItem('tq_last_surprise_v1',String(Date.now()));
+    const events=[
+      ()=>{game.bonusMultiplier=2;showEvent('🍀 Glückstag! Deine nächste abgeschlossene Quest bringt doppelte XP.');},
+      ()=>{game.xp+=15;showEvent('✨ Kleine Sternschnuppe! 15 Bonus-XP für dich.');},
+      ()=>{showEvent('🌈 Gute-Laune-Moment! Heute darfst du deine Quest auf deine eigene Art angehen.');},
+      ()=>{game.xp+=10;showEvent('🎁 Überraschungsfund! 10 Bonus-XP sind in deinem Abenteuerbeutel.');}
+    ]; events[Math.floor(Math.random()*events.length)]();
+  }
+
+  // Einhorn: XP werden beim Füttern/Spielen tatsächlich abgezogen.
+  const panel=$('unicornPanel'); $('unicornToggle').addEventListener('click',()=>panel.classList.toggle('open')); $('closeUnicorn').addEventListener('click',()=>panel.classList.remove('open'));
+  document.querySelectorAll('[data-treat]').forEach(btn=>btn.addEventListener('click',()=>{
+    const kind=btn.dataset.treat, prices={coffee:15,snack:25,toy:40}, labels={coffee:'Kaffee',snack:'Snack',toy:'Spielzeug'};
+    if(game.xp<prices[kind]){ $('unicornMood').textContent=`Dafür fehlen noch ${prices[kind]-game.xp} XP. Kein Stress – verdien sie dir in deinem Tempo.`; return; }
+    game.xp-=prices[kind]; game.unicorn[kind]=(game.unicorn[kind]||0)+1;
+    $('unicornFace').textContent=kind==='coffee'?'🦄☕':kind==='snack'?'🦄🍎':'🦄🧸';
+    $('unicornMood').textContent=kind==='toy'?'Das Einhorn spielt vergnügt mit seinem neuen Spielzeug!':kind==='coffee'?'Mmmh, eine kleine Kaffeepause!':'Knusper-knusper – das hat geschmeckt!';
+    $('unicornFace').classList.remove('unicorn-bounce'); void $('unicornFace').offsetWidth; $('unicornFace').classList.add('unicorn-bounce');
+    syncGame();
+  }));
+
+  // Vollständiges Backup aller Tagesquest-Schlüssel inkl. Erweiterungsdaten.
+  $('exportBackup').addEventListener('click',()=>{
+    const data={app:'Tagesquest',version:2,createdAt:new Date().toISOString(),storage:{}};
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('tq_'))data.storage[k]=localStorage.getItem(k);}
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=`tagesquest_backup_${today()}.json`;a.click();URL.revokeObjectURL(url);showEvent('💾 Backup wurde erstellt. Bewahre die JSON-Datei gut auf!');
+  });
+  $('importBackup').addEventListener('click',()=>$('backupFile').click());
+  $('backupFile').addEventListener('change',async e=>{
+    const file=e.target.files[0]; if(!file)return;
+    try{const data=JSON.parse(await file.text());if(data.app!=='Tagesquest'||!data.storage||typeof data.storage!=='object')throw new Error('Ungültiges Backup');
+      if(!confirm('Dieses Backup ersetzt deinen aktuellen Tagesquest-Spielstand. Vorher am besten ein Backup exportieren. Wirklich fortfahren?'))return;
+      Object.keys(localStorage).filter(k=>k.startsWith('tq_')).forEach(k=>localStorage.removeItem(k));
+      for(const [k,v] of Object.entries(data.storage)){if(k.startsWith('tq_')&&typeof v==='string')localStorage.setItem(k,v);}
+      alert('Backup wiederhergestellt. Die App wird neu geladen.');location.reload();
+    }catch(err){alert('Das Backup konnte nicht gelesen werden. Bitte eine gültige Tagesquest-JSON-Datei auswählen.');}finally{e.target.value='';}
+  });
+
+  // Erfolge/Statistik zählen jede Quest – nicht nur einen Kalendertag.
+  const oldUpdate=updateProgressUI;
+  updateProgressUI=function(){
+    oldUpdate();
+    const total=completedQuestLog.filter(q=>q.category!=='protected').length;
+    $('statTotal').textContent=total;
+    const achievementList=$('achievementList');
+    const extras=[['🦄','Einhornfreund','Erstes Einhorn-Leckerli',Object.values(game.unicorn).some(v=>v>0)],['🚀','Quest-Marathon','10 Quests insgesamt',total>=10],['🌟','Abenteuerlustig','25 Quests insgesamt',total>=25]];
+    extras.forEach(a=>{if(!achievementList.textContent.includes(a[1])){const d=document.createElement('div');d.className='achievement '+(a[3]?'':'locked');d.innerHTML=`<span>${a[0]}</span><span><strong>${a[1]}</strong><br><small>${a[2]}</small></span><span style="margin-left:auto">${a[3]?'✓':'🔒'}</span>`;achievementList.appendChild(d);}});
+  };
+  syncGame(); updateProgressUI();
+  // Reset löscht auch alle neu hinzugekommenen Spielsysteme.
+  $('resetBtn').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();if(!confirm('Wirklich den kompletten Fortschritt inklusive XP, Einhorn, Klickzähler und Streakschutz zurücksetzen?'))return;
+    Object.keys(localStorage).filter(k=>k.startsWith('tq_')).forEach(k=>localStorage.removeItem(k));location.reload();},true);
+})();
 </script>
+
+    <script>
+        // Verhindert Textauswahl auch in Safari/iOS durch Auswahl-Gesten.
+        document.addEventListener("selectstart", event => event.preventDefault());
+    </script>
 </body>
 </html>
+
