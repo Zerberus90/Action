@@ -372,7 +372,7 @@
 
 <div class="container">
     <header>
-        <h1 id="appTitle">✨ Tagesquest</h1>
+        <h1 id="appTitle">✨ Reisequest</h1>
         <p>Ein Tag. Eine Aufgabe. Ein kleines Abenteuer.</p>
     </header>
 
@@ -391,7 +391,7 @@
         </div>
         <div id="questAttribution" class="quest-attribution" style="display:none;"></div>
 
-        <button class="btn" id="revealBtn">⚡ Tagesquest aufdecken</button>
+        <button class="btn" id="revealBtn">⚡ Tagesaufgabe aufdecken</button>
         <button class="btn btn-complete" id="doneBtn" style="display: none;">Quest abschließen</button>
         <button class="btn extra-btn" id="extraQuestBtn" style="display:none;">➕ Noch eine weitere Aufgabe</button>
 
@@ -490,133 +490,220 @@
     })();
 
     // =========================================================================
-    // REISE- UND UNTERWEGS-POOL: 120 neue Quests rund ums Entdecken, Ausflüge und Reisen.
+    // REISE- UND UNTERWEGS-POOL: 200 Quests rund ums Entdecken, Ausflüge und Reisen.
     // Die Geheimquest-Funktion greift ebenfalls auf diesen Pool zurück.
     // =========================================================================
     const aufgabenListe = [
-        "Nimm heute einen Bus oder Zug in einen Ort, den du noch nicht kennst.",
-        "Steig eine Haltestelle früher aus und erkunde den Rest zu Fuß.",
-        "Such dir für den nächsten freien Tag ein Ziel aus, das du in einer Stunde erreichen kannst.",
-        "Fahr mit dem Zug bis zum nächsten Bahnhof, an dem du noch nie ausgestiegen bist.",
-        "Erkunde einen Bahnhof oder Busbahnhof, den du bisher nur vom Umsteigen kennst.",
-        "Plane eine kleine Rundfahrt mit öffentlichen Verkehrsmitteln – ohne ein bestimmtes Ziel.",
-        "Suche eine Zugverbindung zu einem spontanen Tagesausflug.",
-        "Fahre in einen Nachbarort und finde dort dein persönliches Highlight.",
-        "Wähle auf einer Karte einen Ort in deiner Nähe aus und besuche ihn.",
-        "Mach einen Umweg über eine Straße, die du noch nicht kennst.",
-        "Folge bei einem Spaziergang zehn Minuten lang einer Richtung, die du selten einschlägst.",
-        "Suche einen Aussichtspunkt und bleib dort, bis du drei interessante Details entdeckt hast.",
-        "Besuche einen Ort in deiner Region, den du sonst nur Gästen zeigen würdest.",
-        "Entdecke einen kleinen Ort abseits deiner üblichen Wege.",
-        "Finde einen öffentlichen Ort mit einer besonders schönen Aussicht.",
-        "Besuche einen Park oder eine Grünanlage in einem anderen Stadtteil.",
-        "Erkunde eine Altstadtgasse, durch die du bisher immer nur durchgelaufen bist.",
-        "Suche ein interessantes Gebäude und finde heraus, wofür es genutzt wird.",
-        "Besuche einen Aussichtsturm oder einen erhöhten Platz in deiner Umgebung.",
-        "Finde einen ruhigen Platz am Wasser und verbringe dort zehn Minuten.",
-        "Mach einen Spaziergang entlang eines Flusses, Bachs oder Kanals.",
-        "Suche einen Wanderweg, den du noch nicht ausprobiert hast.",
-        "Geh eine kurze Runde durch einen Wald, den du noch nicht kennst.",
-        "Finde einen Ort, an dem du den Sonnenuntergang beobachten kannst.",
-        "Geh früh genug los, um den Sonnenaufgang draußen zu erleben.",
-        "Mach einen kleinen Ausflug ohne feste Route und entscheide unterwegs weiter.",
-        "Lass an einer sicheren Kreuzung eine Münze entscheiden, in welche Richtung du gehst.",
-        "Besuche einen Wochenmarkt in einem Ort, den du selten besuchst.",
-        "Stöbere auf einem Flohmarkt und entdecke etwas mit einer Geschichte.",
-        "Geh in einen Buchladen in einer anderen Gegend und stöbere zehn Minuten.",
-        "Besuche ein kleines Museum oder eine Ausstellung in deiner Region.",
-        "Suche ein lokales Denkmal und lies nach, woran es erinnert.",
-        "Entdecke eine Sehenswürdigkeit in deiner Nähe, die du bisher ignoriert hast.",
-        "Finde einen Ort mit einer ungewöhnlichen oder kuriosen Geschichte.",
-        "Besuche einen botanischen Garten oder einen öffentlichen Naturgarten.",
-        "Finde einen schönen Platz für eine kurze Pause während eines Ausflugs.",
-        "Geh in ein Café, das du auf einer Reise oder in deiner Region noch nicht kennst.",
-        "Bestelle in einem Café ein Getränk, das du noch nie probiert hast.",
-        "Setz dich in einem Café ans Fenster und beobachte zehn Minuten das Treiben draußen.",
-        "Probiere unterwegs eine regionale Spezialität.",
-        "Kaufe dir bei einem Ausflug einen Snack aus einem Laden, den du noch nicht kennst.",
-        "Suche einen Imbiss oder Bäcker, der für den Ort typisch ist.",
-        "Gönn dir unterwegs eine Kaffeepause an einem neuen Ort.",
-        "Finde ein Restaurant mit regionaler Küche und merke es dir für später.",
-        "Frag vor Ort nach einer Essens- oder Café-Empfehlung.",
-        "Kaufe eine kleine lokale Spezialität als Erinnerung an deinen Ausflug.",
-        "Suche unterwegs einen Laden mit Produkten aus der Region.",
-        "Probiere auf Reisen ein Gericht, dessen Namen du nicht kennst.",
-        "Besuche auf deiner nächsten Reise einen Markt statt eines Souvenirshops.",
-        "Frag jemanden nach seinem Lieblingsort in der Gegend.",
-        "Komm unterwegs mit jemandem ins Gespräch – ganz ohne Gesprächsziel.",
-        "Bitte eine andere Person, ein Foto von dir an einem schönen Ort zu machen.",
-        "Biete jemandem an, ein Foto von ihm oder ihr zu machen.",
-        "Lerne unterwegs den Namen einer Straße oder eines Platzes kennen und finde heraus, woher er kommt.",
-        "Frag in einem Geschäft nach einem Tipp, was man in der Gegend gesehen haben sollte.",
-        "Besuche eine Veranstaltung in deiner Umgebung und bleib mindestens eine halbe Stunde.",
-        "Suche für heute eine kostenlose Veranstaltung und schau dort vorbei.",
-        "Geh spontan in eine Bibliothek in einem anderen Stadtteil.",
-        "Besuche einen Ort, an dem du noch nie allein warst.",
-        "Mach einen Solo-Ausflug und plane nur die Anreise.",
-        "Verbringe eine Stunde an einem öffentlichen Ort, ohne ständig aufs Handy zu schauen.",
-        "Geh heute einen Teil deines Weges bewusst zu Fuß statt mit dem Auto.",
-        "Fahre mit dem Fahrrad eine unbekannte Strecke und entdecke einen neuen Zwischenstopp.",
-        "Suche eine kurze Wanderung mit einem Ziel, das sich lohnt.",
-        "Erkunde einen Naturpfad oder Lehrpfad in deiner Umgebung.",
-        "Besuche einen See und umrunde zumindest einen Teil des Ufers.",
-        "Finde eine Brücke mit einer schönen Aussicht und halte kurz an.",
-        "Suche einen Ort, an dem du Züge, Schiffe oder Flugzeuge beobachten kannst – sicher und öffentlich.",
-        "Besuche einen Hafen oder eine Marina, falls es einen in erreichbarer Nähe gibt.",
-        "Erkunde einen Campingplatz oder Stellplatz als Inspiration für eine spätere Reise.",
-        "Suche einen Aussichtspunkt für einen möglichen nächsten Roadtrip.",
-        "Plane eine Übernachtung an einem Ort, den du noch nicht besucht hast.",
-        "Suche eine Unterkunft für eine spontane Wochenendreise.",
-        "Finde eine Zugverbindung für einen Wochenendtrip und speichere sie.",
-        "Plane eine Reise mit maximal einem Umstieg.",
-        "Suche eine Strecke, die du mit Regionalzügen statt mit dem Auto fahren könntest.",
-        "Wähle ein Reiseziel nur nach einem schönen Foto aus und recherchiere die Anreise.",
-        "Entdecke eine Stadt, die du bisher nur vom Namen kennst.",
-        "Suche einen Ort knapp hinter deiner Landes- oder Bundeslandgrenze für einen Ausflug.",
-        "Besuche einen Ort, den du auf einer früheren Reise nur im Vorbeifahren gesehen hast.",
-        "Schau dir eine alte Urlaubsfoto-Aufnahme an und überlege, wohin du zurückkehren würdest.",
-        "Schreibe dir drei Orte auf, die du auf deiner nächsten Reise entdecken möchtest.",
-        "Lerne fünf nützliche Wörter in der Sprache eines Landes, das du besuchen möchtest.",
-        "Suche eine lokale Gepflogenheit deines nächsten Reiseziels heraus.",
-        "Finde heraus, welches Gericht in deinem nächsten Reiseziel typisch ist.",
-        "Erstelle eine kleine Karte mit drei Orten, die du an deinem nächsten Reiseziel sehen willst.",
-        "Suche eine Reiseoption, bei der du bewusst langsam unterwegs bist.",
-        "Plane einen Tag auf Reisen ohne feste Uhrzeiten.",
-        "Überlege dir ein Reiseziel, das du auch außerhalb der Hauptsaison besuchen könntest.",
-        "Finde einen schönen Zwischenstopp für eine längere Fahrt.",
-        "Erkunde bei deiner nächsten Reise zuerst die Gegend rund um deine Unterkunft.",
-        "Suche einen Spaziergang, der dich vom touristischen Zentrum wegführt.",
-        "Besuche einen weniger bekannten Ort in einer beliebten Urlaubsregion.",
-        "Mach unterwegs drei Fotos von Details, die dir sonst entgangen wären.",
-        "Fotografiere auf einem Ausflug ein typisches Detail des Ortes.",
-        "Halte einen schönen Reisemoment in einer kurzen Notiz fest.",
-        "Sammle unterwegs eine kleine Erinnerung, die in deine Tasche passt – ohne etwas aus der Natur mitzunehmen.",
-        "Suche auf einer Reise einen Ort, an dem Einheimische ihren Alltag verbringen.",
-        "Nimm dir unterwegs zehn Minuten, um einfach nur die Umgebung wahrzunehmen.",
-        "Lass für den nächsten Abstecher eine Empfehlung statt einer Suchmaschine entscheiden.",
-        "Steig bei einer Reise nicht direkt in ein Taxi, sondern prüfe eine sichere ÖPNV-Option.",
-        "Finde einen barrierearmen Spazierweg oder eine gut erreichbare Aussicht in deiner Nähe.",
-        "Suche einen Ausflug, den du bei schlechtem Wetter trotzdem machen kannst.",
-        "Plane einen kleinen Ausflug, bei dem du möglichst wenig Geld ausgibst.",
-        "Fahre zu einem Ziel, das du normalerweise links liegen lässt, und schau es dir an.",
-        "Besuche einen Ort bei Nacht, der öffentlich zugänglich und sicher ist.",
-        "Finde einen Platz, an dem du den Sternenhimmel außerhalb heller Straßen beobachten kannst.",
-        "Mach einen Ausflug mit einem Verkehrsmittel, das du selten nutzt.",
-        "Wähle für den Rückweg eine andere Strecke als für den Hinweg.",
-        "Erkunde einen Ort mit einer kostenlosen Stadtführung oder einem Audioguide.",
-        "Suche eine öffentliche Fähre oder Schifffahrt als mögliches Ausflugserlebnis.",
-        "Finde einen Aussichtspunkt, den du ohne Auto erreichen kannst.",
-        "Entdecke einen neuen Lieblingsplatz für deine nächste Kaffeepause unterwegs.",
-        "Besuche einen Ort, an dem du noch nie länger als fünf Minuten geblieben bist.",
-        "Nimm dir auf deinem nächsten Ausflug Zeit für einen ungeplanten Zwischenstopp."
+        { de: "Nimm heute einen Bus oder Zug in einen Ort, den du noch nicht kennst.", en: "Take a bus or train to a town you do not know yet." },
+        { de: "Steig eine Haltestelle früher aus und erkunde den Rest zu Fuß.", en: "Get off one stop early and explore the rest on foot." },
+        { de: "Such dir für den nächsten freien Tag ein Ziel aus, das du in einer Stunde erreichen kannst.", en: "Choose a destination for your next day off that you can reach within an hour." },
+        { de: "Fahr mit dem Zug bis zum nächsten Bahnhof, an dem du noch nie ausgestiegen bist.", en: "Take the train to the next station where you have never got off." },
+        { de: "Erkunde einen Bahnhof oder Busbahnhof, den du bisher nur vom Umsteigen kennst.", en: "Explore a train or bus station you have only ever used to change connections." },
+        { de: "Plane eine kleine Rundfahrt mit öffentlichen Verkehrsmitteln – ohne ein bestimmtes Ziel.", en: "Plan a little loop using public transport, without choosing a specific destination." },
+        { de: "Suche eine Zugverbindung zu einem spontanen Tagesausflug.", en: "Look up a train connection for a spontaneous day trip." },
+        { de: "Fahre in einen Nachbarort und finde dort dein persönliches Highlight.", en: "Travel to a neighboring town and find your personal highlight there." },
+        { de: "Wähle auf einer Karte einen Ort in deiner Nähe aus und besuche ihn.", en: "Pick a nearby place on a map and go visit it." },
+        { de: "Mach einen Umweg über eine Straße, die du noch nicht kennst.", en: "Take a detour along a street you have never explored." },
+        { de: "Folge bei einem Spaziergang zehn Minuten lang einer Richtung, die du selten einschlägst.", en: "For ten minutes on a walk, follow a direction you rarely take." },
+        { de: "Suche einen Aussichtspunkt und bleib dort, bis du drei interessante Details entdeckt hast.", en: "Find a viewpoint and stay until you have noticed three interesting details." },
+        { de: "Besuche einen Ort in deiner Region, den du sonst nur Gästen zeigen würdest.", en: "Visit a place in your region that you would normally only show to visitors." },
+        { de: "Entdecke einen kleinen Ort abseits deiner üblichen Wege.", en: "Discover a small place away from your usual routes." },
+        { de: "Finde einen öffentlichen Ort mit einer besonders schönen Aussicht.", en: "Find a public place with an especially beautiful view." },
+        { de: "Besuche einen Park oder eine Grünanlage in einem anderen Stadtteil.", en: "Visit a park or green space in a different part of town." },
+        { de: "Erkunde eine Altstadtgasse, durch die du bisher immer nur durchgelaufen bist.", en: "Explore an old-town alley you have always just walked through." },
+        { de: "Suche ein interessantes Gebäude und finde heraus, wofür es genutzt wird.", en: "Find an interesting building and discover what it is used for." },
+        { de: "Besuche einen Aussichtsturm oder einen erhöhten Platz in deiner Umgebung.", en: "Visit an observation tower or an elevated spot nearby." },
+        { de: "Finde einen ruhigen Platz am Wasser und verbringe dort zehn Minuten.", en: "Find a quiet spot by the water and spend ten minutes there." },
+        { de: "Mach einen Spaziergang entlang eines Flusses, Bachs oder Kanals.", en: "Take a walk along a river, stream, or canal." },
+        { de: "Suche einen Wanderweg, den du noch nicht ausprobiert hast.", en: "Find a hiking trail you have not tried before." },
+        { de: "Geh eine kurze Runde durch einen Wald, den du noch nicht kennst.", en: "Take a short walk through a forest you do not know." },
+        { de: "Finde einen Ort, an dem du den Sonnenuntergang beobachten kannst.", en: "Find a place where you can watch the sunset." },
+        { de: "Geh früh genug los, um den Sonnenaufgang draußen zu erleben.", en: "Set off early enough to experience the sunrise outdoors." },
+        { de: "Mach einen kleinen Ausflug ohne feste Route und entscheide unterwegs weiter.", en: "Take a short trip without a fixed route and decide what to do as you go." },
+        { de: "Lass an einer sicheren Kreuzung eine Münze entscheiden, in welche Richtung du gehst.", en: "At a safe intersection, let a coin decide which way you go." },
+        { de: "Besuche einen Wochenmarkt in einem Ort, den du selten besuchst.", en: "Visit a farmers' market in a town you rarely visit." },
+        { de: "Stöbere auf einem Flohmarkt und entdecke etwas mit einer Geschichte.", en: "Browse a flea market and find something with a story behind it." },
+        { de: "Geh in einen Buchladen in einer anderen Gegend und stöbere zehn Minuten.", en: "Visit a bookshop in a different neighborhood and browse for ten minutes." },
+        { de: "Besuche ein kleines Museum oder eine Ausstellung in deiner Region.", en: "Visit a small museum or exhibition in your region." },
+        { de: "Suche ein lokales Denkmal und lies nach, woran es erinnert.", en: "Find a local monument and read what it commemorates." },
+        { de: "Entdecke eine Sehenswürdigkeit in deiner Nähe, die du bisher ignoriert hast.", en: "Discover a local sight you have overlooked until now." },
+        { de: "Finde einen Ort mit einer ungewöhnlichen oder kuriosen Geschichte.", en: "Find a place with an unusual or quirky story." },
+        { de: "Besuche einen botanischen Garten oder einen öffentlichen Naturgarten.", en: "Visit a botanical garden or public nature garden." },
+        { de: "Finde einen schönen Platz für eine kurze Pause während eines Ausflugs.", en: "Find a lovely spot for a short break during an outing." },
+        { de: "Geh in ein Café, das du auf einer Reise oder in deiner Region noch nicht kennst.", en: "Visit a café you have not tried while travelling or in your region." },
+        { de: "Bestelle in einem Café ein Getränk, das du noch nie probiert hast.", en: "Order a drink in a café that you have never tried before." },
+        { de: "Setz dich in einem Café ans Fenster und beobachte zehn Minuten das Treiben draußen.", en: "Sit by the window in a café and watch the world go by for ten minutes." },
+        { de: "Probiere unterwegs eine regionale Spezialität.", en: "Try a regional specialty while you are out." },
+        { de: "Kaufe dir bei einem Ausflug einen Snack aus einem Laden, den du noch nicht kennst.", en: "Buy a snack during an outing from a shop you have never visited." },
+        { de: "Suche einen Imbiss oder Bäcker, der für den Ort typisch ist.", en: "Find a snack bar or bakery that is typical of the area." },
+        { de: "Gönn dir unterwegs eine Kaffeepause an einem neuen Ort.", en: "Treat yourself to a coffee break somewhere new while you are out." },
+        { de: "Finde ein Restaurant mit regionaler Küche und merke es dir für später.", en: "Find a restaurant serving regional food and save it for later." },
+        { de: "Frag vor Ort nach einer Essens- oder Café-Empfehlung.", en: "Ask someone local for a food or café recommendation." },
+        { de: "Kaufe eine kleine lokale Spezialität als Erinnerung an deinen Ausflug.", en: "Buy a small local specialty as a memento of your outing." },
+        { de: "Suche unterwegs einen Laden mit Produkten aus der Region.", en: "Look for a shop selling local products while you are out." },
+        { de: "Probiere auf Reisen ein Gericht, dessen Namen du nicht kennst.", en: "While travelling, try a dish whose name you do not recognize." },
+        { de: "Besuche auf deiner nächsten Reise einen Markt statt eines Souvenirshops.", en: "On your next trip, visit a market instead of a souvenir shop." },
+        { de: "Frag jemanden nach seinem Lieblingsort in der Gegend.", en: "Ask someone about their favorite place in the area." },
+        { de: "Komm unterwegs mit jemandem ins Gespräch – ganz ohne Gesprächsziel.", en: "Strike up a conversation with someone while you are out, with no agenda." },
+        { de: "Bitte eine andere Person, ein Foto von dir an einem schönen Ort zu machen.", en: "Ask someone to take a photo of you at a beautiful spot." },
+        { de: "Biete jemandem an, ein Foto von ihm oder ihr zu machen.", en: "Offer to take a photo for someone else." },
+        { de: "Lerne unterwegs den Namen einer Straße oder eines Platzes kennen und finde heraus, woher er kommt.", en: "Learn the name of a street or square you pass and find out where it comes from." },
+        { de: "Frag in einem Geschäft nach einem Tipp, was man in der Gegend gesehen haben sollte.", en: "Ask in a shop for a tip on what is worth seeing nearby." },
+        { de: "Besuche eine Veranstaltung in deiner Umgebung und bleib mindestens eine halbe Stunde.", en: "Attend a local event and stay for at least half an hour." },
+        { de: "Suche für heute eine kostenlose Veranstaltung und schau dort vorbei.", en: "Find a free event happening today and drop by." },
+        { de: "Geh spontan in eine Bibliothek in einem anderen Stadtteil.", en: "Drop into a library in a different part of town." },
+        { de: "Besuche einen Ort, an dem du noch nie allein warst.", en: "Visit a place where you have never been on your own." },
+        { de: "Mach einen Solo-Ausflug und plane nur die Anreise.", en: "Take a solo day trip and plan only how to get there." },
+        { de: "Verbringe eine Stunde an einem öffentlichen Ort, ohne ständig aufs Handy zu schauen.", en: "Spend an hour in a public place without constantly checking your phone." },
+        { de: "Geh heute einen Teil deines Weges bewusst zu Fuß statt mit dem Auto.", en: "Deliberately walk part of a journey today instead of driving." },
+        { de: "Fahre mit dem Fahrrad eine unbekannte Strecke und entdecke einen neuen Zwischenstopp.", en: "Cycle along an unfamiliar route and discover a new place to stop." },
+        { de: "Suche eine kurze Wanderung mit einem Ziel, das sich lohnt.", en: "Find a short hike with a worthwhile destination." },
+        { de: "Erkunde einen Naturpfad oder Lehrpfad in deiner Umgebung.", en: "Explore a nature trail or educational path nearby." },
+        { de: "Besuche einen See und umrunde zumindest einen Teil des Ufers.", en: "Visit a lake and walk at least part of the shoreline." },
+        { de: "Finde eine Brücke mit einer schönen Aussicht und halte kurz an.", en: "Find a bridge with a nice view and stop for a moment." },
+        { de: "Suche einen Ort, an dem du Züge, Schiffe oder Flugzeuge beobachten kannst – sicher und öffentlich.", en: "Find a safe, public place to watch trains, boats, or planes." },
+        { de: "Besuche einen Hafen oder eine Marina, falls es einen in erreichbarer Nähe gibt.", en: "Visit a harbor or marina if there is one within reach." },
+        { de: "Erkunde einen Campingplatz oder Stellplatz als Inspiration für eine spätere Reise.", en: "Explore a campsite or campervan stop as inspiration for a future trip." },
+        { de: "Suche einen Aussichtspunkt für einen möglichen nächsten Roadtrip.", en: "Find a viewpoint that could be a stop on a future road trip." },
+        { de: "Plane eine Übernachtung an einem Ort, den du noch nicht besucht hast.", en: "Plan an overnight stay somewhere you have never visited." },
+        { de: "Suche eine Unterkunft für eine spontane Wochenendreise.", en: "Look for accommodation for a spontaneous weekend getaway." },
+        { de: "Finde eine Zugverbindung für einen Wochenendtrip und speichere sie.", en: "Find and save a train connection for a weekend trip." },
+        { de: "Plane eine Reise mit maximal einem Umstieg.", en: "Plan a trip with no more than one change of transport." },
+        { de: "Suche eine Strecke, die du mit Regionalzügen statt mit dem Auto fahren könntest.", en: "Find a journey you could make by regional train instead of car." },
+        { de: "Wähle ein Reiseziel nur nach einem schönen Foto aus und recherchiere die Anreise.", en: "Choose a destination based only on a beautiful photo and research how to get there." },
+        { de: "Entdecke eine Stadt, die du bisher nur vom Namen kennst.", en: "Discover a city you have only heard of by name." },
+        { de: "Suche einen Ort knapp hinter deiner Landes- oder Bundeslandgrenze für einen Ausflug.", en: "Find a place just across your state or country border for a day trip." },
+        { de: "Besuche einen Ort, den du auf einer früheren Reise nur im Vorbeifahren gesehen hast.", en: "Visit a place you only saw in passing on an earlier trip." },
+        { de: "Schau dir eine alte Urlaubsfoto-Aufnahme an und überlege, wohin du zurückkehren würdest.", en: "Look at an old travel photo and think about where you would like to return." },
+        { de: "Schreibe dir drei Orte auf, die du auf deiner nächsten Reise entdecken möchtest.", en: "Write down three places you would like to discover on your next trip." },
+        { de: "Lerne fünf nützliche Wörter in der Sprache eines Landes, das du besuchen möchtest.", en: "Learn five useful words in the language of a country you want to visit." },
+        { de: "Suche eine lokale Gepflogenheit deines nächsten Reiseziels heraus.", en: "Look up a local custom at your next destination." },
+        { de: "Finde heraus, welches Gericht in deinem nächsten Reiseziel typisch ist.", en: "Find out which dish is typical of your next destination." },
+        { de: "Erstelle eine kleine Karte mit drei Orten, die du an deinem nächsten Reiseziel sehen willst.", en: "Create a small map with three places you want to see at your next destination." },
+        { de: "Suche eine Reiseoption, bei der du bewusst langsam unterwegs bist.", en: "Find a travel option that lets you deliberately travel slowly." },
+        { de: "Plane einen Tag auf Reisen ohne feste Uhrzeiten.", en: "Plan a day while travelling without fixed times." },
+        { de: "Überlege dir ein Reiseziel, das du auch außerhalb der Hauptsaison besuchen könntest.", en: "Think of a destination you could visit outside peak season." },
+        { de: "Finde einen schönen Zwischenstopp für eine längere Fahrt.", en: "Find a nice stopover for a longer journey." },
+        { de: "Erkunde bei deiner nächsten Reise zuerst die Gegend rund um deine Unterkunft.", en: "On your next trip, explore the area around your accommodation first." },
+        { de: "Suche einen Spaziergang, der dich vom touristischen Zentrum wegführt.", en: "Find a walk that takes you away from the tourist center." },
+        { de: "Besuche einen weniger bekannten Ort in einer beliebten Urlaubsregion.", en: "Visit a lesser-known place in a popular holiday region." },
+        { de: "Mach unterwegs drei Fotos von Details, die dir sonst entgangen wären.", en: "Take three photos of details you would otherwise have missed while out." },
+        { de: "Fotografiere auf einem Ausflug ein typisches Detail des Ortes.", en: "Photograph a detail that captures the character of a place during an outing." },
+        { de: "Halte einen schönen Reisemoment in einer kurzen Notiz fest.", en: "Capture a lovely travel moment in a short note." },
+        { de: "Sammle unterwegs eine kleine Erinnerung, die in deine Tasche passt – ohne etwas aus der Natur mitzunehmen.", en: "Pick up a small keepsake while out that fits in your pocket, without taking anything from nature." },
+        { de: "Suche auf einer Reise einen Ort, an dem Einheimische ihren Alltag verbringen.", en: "On a trip, find a place where local people go about their everyday lives." },
+        { de: "Nimm dir unterwegs zehn Minuten, um einfach nur die Umgebung wahrzunehmen.", en: "Take ten minutes while out to simply notice your surroundings." },
+        { de: "Lass für den nächsten Abstecher eine Empfehlung statt einer Suchmaschine entscheiden.", en: "Let a recommendation, rather than a search engine, decide your next stop." },
+        { de: "Steig bei einer Reise nicht direkt in ein Taxi, sondern prüfe eine sichere ÖPNV-Option.", en: "When travelling, check a safe public transport option before taking a taxi." },
+        { de: "Finde einen barrierearmen Spazierweg oder eine gut erreichbare Aussicht in deiner Nähe.", en: "Find an accessible walking route or an easy-to-reach viewpoint nearby." },
+        { de: "Suche einen Ausflug, den du bei schlechtem Wetter trotzdem machen kannst.", en: "Find an outing you could still enjoy in bad weather." },
+        { de: "Plane einen kleinen Ausflug, bei dem du möglichst wenig Geld ausgibst.", en: "Plan a little outing that costs as little as possible." },
+        { de: "Fahre zu einem Ziel, das du normalerweise links liegen lässt, und schau es dir an.", en: "Travel to a destination you normally pass by and take a look around." },
+        { de: "Besuche einen Ort bei Nacht, der öffentlich zugänglich und sicher ist.", en: "Visit a safe, publicly accessible place at night." },
+        { de: "Finde einen Platz, an dem du den Sternenhimmel außerhalb heller Straßen beobachten kannst.", en: "Find a spot away from bright streets where you can watch the night sky." },
+        { de: "Mach einen Ausflug mit einem Verkehrsmittel, das du selten nutzt.", en: "Take an outing using a form of transport you rarely use." },
+        { de: "Wähle für den Rückweg eine andere Strecke als für den Hinweg.", en: "Choose a different route for the return journey." },
+        { de: "Erkunde einen Ort mit einer kostenlosen Stadtführung oder einem Audioguide.", en: "Explore a place using a free walking tour or audio guide." },
+        { de: "Suche eine öffentliche Fähre oder Schifffahrt als mögliches Ausflugserlebnis.", en: "Look for a public ferry or boat trip as a possible outing." },
+        { de: "Finde einen Aussichtspunkt, den du ohne Auto erreichen kannst.", en: "Find a viewpoint you can reach without a car." },
+        { de: "Entdecke einen neuen Lieblingsplatz für deine nächste Kaffeepause unterwegs.", en: "Discover a new favorite spot for your next coffee break on the go." },
+        { de: "Besuche einen Ort, an dem du noch nie länger als fünf Minuten geblieben bist.", en: "Visit a place where you have never stayed for more than five minutes." },
+        { de: "Nimm dir auf deinem nächsten Ausflug Zeit für einen ungeplanten Zwischenstopp.", en: "Make time for an unplanned stop on your next outing." },
+        { de: "Fahre mit einer Regionalbahn zwei bis drei Stationen und erkunde den Zielort.", en: "Take a regional train for two or three stops and explore the destination." },
+        { de: "Suche dir einen Bahnhof aus, den du noch nicht kennst, und fahre dorthin.", en: "Choose a train station you do not know yet and travel there." },
+        { de: "Steig an einem Umsteigebahnhof aus und schau dir die Umgebung an.", en: "Get off at an interchange station and explore the surrounding area." },
+        { de: "Finde eine Buslinie, mit der du noch nie gefahren bist, und probiere ein Teilstück aus.", en: "Find a bus route you have never taken and try part of it." },
+        { de: "Fahre mit einer Straßenbahn bis zur Endhaltestelle und entdecke die Gegend.", en: "Ride a tram to its final stop and discover the area." },
+        { de: "Suche eine kleine Rundwanderung, die an einem Bahnhof beginnt und endet.", en: "Find a short circular walk that starts and ends at a train station." },
+        { de: "Plane einen Tagesausflug, bei dem du nur öffentliche Verkehrsmittel nutzt.", en: "Plan a day trip using public transport only." },
+        { de: "Finde heraus, wie weit du mit einem Deutschlandticket an einem Tag spontan kommst.", en: "Find out how far you could spontaneously travel in one day with a regional transport pass." },
+        { de: "Wähle einen Zug nicht nach dem Ziel, sondern nach einer interessanten Strecke aus.", en: "Choose a train journey for its interesting route rather than its destination." },
+        { de: "Fahre bis zu einer Haltestelle mit einem ungewöhnlichen oder lustigen Namen.", en: "Travel to a stop with an unusual or funny name." },
+        { de: "Besuche einen kleinen Ort, der auf deiner üblichen Strecke nur ein Name auf dem Schild ist.", en: "Visit a small town that is usually just a name on a sign along your route." },
+        { de: "Suche dir einen Startpunkt und laufe eine Runde, bis du wieder dort ankommst.", en: "Choose a starting point and walk a loop until you return to it." },
+        { de: "Erkunde einen Stadtteil, in dem du bisher kaum unterwegs warst.", en: "Explore a neighborhood where you have hardly spent any time." },
+        { de: "Gehe eine Straße vollständig entlang und entdecke, was sich am Ende befindet.", en: "Walk the full length of a street and discover what is at the end." },
+        { de: "Suche einen öffentlichen Platz, an dem du noch nie länger verweilt hast.", en: "Find a public square where you have never spent much time." },
+        { de: "Finde eine Treppe, einen Weg oder eine Gasse, die dich zu einem neuen Aussichtspunkt führt.", en: "Find a staircase, path, or alley that leads to a new viewpoint." },
+        { de: "Entdecke einen kleinen Park, den du bisher nur vom Vorbeifahren kennst.", en: "Discover a small park you have only ever seen while passing by." },
+        { de: "Suche einen Weg entlang der Stadtgrenze und erkunde ein Stück davon.", en: "Find a path along the edge of town and explore part of it." },
+        { de: "Besuche einen Ort, an dem zwei Flüsse oder Bäche zusammenfließen.", en: "Visit a place where two rivers or streams meet." },
+        { de: "Finde einen Aussichtspunkt, von dem aus du deine Stadt oder Region neu sehen kannst.", en: "Find a viewpoint that lets you see your town or region in a new way." },
+        { de: "Erkunde einen Friedhof als ruhigen, öffentlich zugänglichen Ort und entdecke seine Geschichte.", en: "Explore a cemetery as a peaceful public place and discover its history." },
+        { de: "Besuche eine alte Mühle, Burg oder Ruine in deiner erreichbaren Umgebung.", en: "Visit an old mill, castle, or ruin within reach of where you are." },
+        { de: "Suche eine historische Brücke und finde heraus, wann sie gebaut wurde.", en: "Find a historic bridge and discover when it was built." },
+        { de: "Entdecke einen ungewöhnlichen Laden und stöbere dort ganz ohne Kaufabsicht.", en: "Discover an unusual shop and browse without intending to buy anything." },
+        { de: "Besuche einen Hofladen und schau dir an, welche Produkte aus der Gegend kommen.", en: "Visit a farm shop and see which products come from the local area." },
+        { de: "Finde einen Wochenmarkt, auf dem du bisher noch nie warst.", en: "Find a weekly market you have never visited before." },
+        { de: "Probiere bei einem Ausflug etwas Typisches aus einer Bäckerei vor Ort.", en: "Try something typical from a local bakery during an outing." },
+        { de: "Suche ein kleines Café außerhalb der belebtesten Straßen.", en: "Look for a small café away from the busiest streets." },
+        { de: "Setz dich draußen hin und beobachte zehn Minuten lang das Leben auf einem Platz.", en: "Sit outside and watch life on a public square for ten minutes." },
+        { de: "Finde einen Imbiss, an dem du noch nie gegessen hast, und probiere etwas.", en: "Find a takeaway place where you have never eaten and try something." },
+        { de: "Lass dir in einem Café ein Getränk empfehlen, das du selbst nicht gewählt hättest.", en: "Ask a café to recommend a drink you would not have chosen yourself." },
+        { de: "Kaufe dir unterwegs etwas Kleines für ein Picknick und suche einen schönen Platz.", en: "Pick up a little something for a picnic and find a lovely place to enjoy it." },
+        { de: "Mach eine Kaffeepause an einem Bahnhof, den du sonst nur zum Umsteigen nutzt.", en: "Take a coffee break at a station you normally only use to change trains." },
+        { de: "Suche ein Restaurant mit Blick nach draußen und beobachte die Umgebung.", en: "Find a restaurant with a view outside and watch the surroundings." },
+        { de: "Frag in einer Tourist-Information nach einem Tipp abseits der bekannten Sehenswürdigkeiten.", en: "Ask a tourist information office for a tip away from the well-known sights." },
+        { de: "Bitte jemanden vor Ort um eine Empfehlung für einen kurzen Spaziergang.", en: "Ask someone local to recommend a short walk." },
+        { de: "Frage in einem kleinen Laden, was Besucher in der Gegend oft übersehen.", en: "Ask a small local shop what visitors often overlook in the area." },
+        { de: "Besuche eine öffentliche Veranstaltung, bei der du niemanden kennst.", en: "Attend a public event where you do not know anyone." },
+        { de: "Schau nach, ob es heute eine öffentliche Probe, Führung oder Vorführung gibt.", en: "See whether there is a public rehearsal, tour, or demonstration today." },
+        { de: "Besuche einen Aussichtspunkt zu einer Tageszeit, zu der du normalerweise nicht dort bist.", en: "Visit a viewpoint at a time of day when you would not normally go there." },
+        { de: "Mache einen Spaziergang im Nieselregen und entdecke, wie anders die Umgebung wirkt.", en: "Take a walk in light rain and notice how different the surroundings feel." },
+        { de: "Suche einen Weg, der besonders schön im Herbst oder Frühling sein soll.", en: "Find a path said to be especially beautiful in autumn or spring." },
+        { de: "Entdecke einen Naturort, den du mit dem Bus oder Zug erreichen kannst.", en: "Discover a nature spot you can reach by bus or train." },
+        { de: "Finde einen Rundweg, der höchstens eine Stunde dauert.", en: "Find a circular trail that takes no more than an hour." },
+        { de: "Gehe einen markierten Wanderweg und achte auf seine Wegweiser.", en: "Follow a marked hiking trail and pay attention to its signs." },
+        { de: "Suche einen Aussichtspunkt mit Blick auf eine Bahnstrecke oder ein Tal.", en: "Find a viewpoint overlooking a railway line or a valley." },
+        { de: "Finde einen Platz, an dem du Vögel beobachten kannst, ohne sie zu stören.", en: "Find a place to watch birds without disturbing them." },
+        { de: "Besuche einen Naturlehrpfad und lies mindestens drei Informationstafeln.", en: "Visit a nature trail and read at least three information boards." },
+        { de: "Erkunde einen Weg, der an Schrebergärten oder Kleingärten vorbeiführt.", en: "Explore a path that passes allotment gardens." },
+        { de: "Suche einen öffentlichen Steg oder eine Uferpromenade und geh ein Stück entlang.", en: "Find a public pier or waterfront promenade and walk along it for a while." },
+        { de: "Finde einen Platz, an dem du Boote beobachten kannst.", en: "Find a place where you can watch boats." },
+        { de: "Besuche einen See oder Teich in einer anderen Gemeinde.", en: "Visit a lake or pond in a different municipality." },
+        { de: "Suche einen Waldparkplatz oder Wanderstartpunkt und erkunde einen sicheren Rundweg.", en: "Find a forest car park or trailhead and explore a safe circular route." },
+        { de: "Plane eine kleine Wanderung mit einer Einkehr unterwegs.", en: "Plan a short hike with a stop for food or a drink along the way." },
+        { de: "Finde einen Ort, an dem du den Sonnenaufgang oder Sonnenuntergang am Wasser sehen kannst.", en: "Find a place where you can watch the sunrise or sunset by the water." },
+        { de: "Mach einen Ausflug nur mit einem kleinen Rucksack und dem Nötigsten.", en: "Go on an outing with just a small backpack and the essentials." },
+        { de: "Plane eine Übernachtung in einer Unterkunft, die du normalerweise nicht wählen würdest.", en: "Plan an overnight stay in accommodation you would not normally choose." },
+        { de: "Suche eine Verbindung zu einem Ziel, das du in weniger als zwei Stunden erreichst.", en: "Find a connection to a destination you can reach in under two hours." },
+        { de: "Finde heraus, ob du ein nahegelegenes Ausflugsziel ohne Auto erreichen kannst.", en: "Find out whether you can reach a nearby day-trip destination without a car." },
+        { de: "Plane eine Reise mit einem möglichst ungewöhnlichen Zwischenstopp.", en: "Plan a trip with an unusual stopover." },
+        { de: "Suche einen Nachtzug oder eine längere Zugverbindung als Idee für eine spätere Reise.", en: "Look up a night train or a longer rail journey as an idea for a future trip." },
+        { de: "Vergleiche zwei Wege zu einem Ausflugsziel und wähle den schöneren statt des schnellsten.", en: "Compare two ways to reach a day-trip destination and choose the more scenic one instead of the fastest." },
+        { de: "Finde ein Reiseziel, das du außerhalb der Ferienzeit besuchen könntest.", en: "Find a destination you could visit outside school holiday periods." },
+        { de: "Suche einen Ort, den du mit einer einzigen Zugverbindung erreichen kannst.", en: "Find a place you can reach with a single train connection." },
+        { de: "Plane einen spontanen Halbtagesausflug und lass das Ziel erst unterwegs feststehen.", en: "Plan a spontaneous half-day trip and decide on the destination while you are on the way." },
+        { de: "Schau dir eine Karte an und markiere einen Ort, dessen Namen du noch nie bewusst wahrgenommen hast.", en: "Look at a map and mark a place whose name you have never really noticed." },
+        { de: "Finde eine kleine Stadt, die für etwas Besonderes bekannt ist, und entdecke warum.", en: "Find a small town known for something unusual and discover why." },
+        { de: "Besuche einen Ort aus einem Reiseführer, den du bisher nie ernst genommen hast.", en: "Visit a place from a guidebook you have never taken seriously before." },
+        { de: "Suche eine Sehenswürdigkeit in deiner Region, die keinen Eintritt kostet.", en: "Find a local attraction in your region that has no admission fee." },
+        { de: "Erkunde einen Ort anhand von drei Hinweisschildern oder Informationstafeln.", en: "Explore a place using three signs or information boards as clues." },
+        { de: "Mache ein Foto von einer Tür, einem Fenster oder einem Detail, das den Ort besonders macht.", en: "Take a photo of a door, window, or detail that makes the place distinctive." },
+        { de: "Fotografiere auf deinem Ausflug drei verschiedene Farben, die dir ins Auge fallen.", en: "Photograph three different colors that catch your eye during your outing." },
+        { de: "Schreibe nach deinem Ausflug einen Satz auf, der den Ort für dich beschreibt.", en: "After your outing, write one sentence that describes the place for you." },
+        { de: "Sammle drei Ideen für Orte, die du bei Gelegenheit wieder besuchen möchtest.", en: "Collect three ideas for places you would like to visit again sometime." },
+        { de: "Erstelle eine kleine Liste mit Ausflugszielen, die du spontan erreichen kannst.", en: "Make a short list of day-trip destinations you can reach spontaneously." },
+        { de: "Suche einen Ort, an den du einen Freund oder eine Freundin gerne mitnehmen würdest.", en: "Find a place you would like to take a friend to." },
+        { de: "Entdecke einen Ort, der sich für ein ruhiges Gespräch bei einem Spaziergang eignet.", en: "Discover a place that would be good for a quiet conversation while walking." },
+        { de: "Verbringe zehn Minuten an einem neuen Ort, ohne Musik oder Podcast zu hören.", en: "Spend ten minutes in a new place without listening to music or a podcast." },
+        { de: "Lass für deinen nächsten Zwischenstopp einen Einheimischen entscheiden.", en: "Let a local person choose your next stop." },
+        { de: "Gehe auf Reisen einmal bewusst ohne Kopfhörer durch eine neue Umgebung.", en: "When travelling, deliberately explore a new area once without headphones." },
+        { de: "Finde einen Ort, an dem du eine halbe Stunde lesen oder einfach sitzen kannst.", en: "Find a place where you can read or simply sit for half an hour." },
+        { de: "Mache einen kleinen Umweg, nur weil dir eine Straße oder ein Weg interessant erscheint.", en: "Take a small detour simply because a street or path looks interesting." },
+        { de: "Wähle für einen Ausflug ein Ziel, das du bisher immer auf später verschoben hast.", en: "Choose a destination for an outing that you have kept putting off." },
+        { de: "Suche einen Ort in deiner Nähe, an dem du dich wie auf Kurzurlaub fühlen kannst.", en: "Find a nearby place where you can feel as if you are on a mini holiday." },
+        { de: "Beende deinen nächsten Ausflug an einem anderen Ort als geplant, wenn sich eine gute Gelegenheit ergibt.", en: "End your next outing somewhere different from planned if a good opportunity comes up." }
     ];
 
     // Geheimquests verwenden denselben Pool: keine separaten Alt-Aufgaben mehr.
     const geheimeQuests = aufgabenListe;
 
     // Gemeinsamer Reise- und Unterwegs-Pool.
-    const parsedTasks = Array.from(new Set(aufgabenListe.map(t => t.trim()).filter(t => t.length > 0)))
-        .map(raw => ({ category: "all", text: raw.replace(/^\[(?:drinnen|draußen|draussen)\]\s*/i, "").trim() }));
+    const parsedTasks = Array.from(new Map(aufgabenListe
+        .filter(task => task && typeof task.de === "string" && typeof task.en === "string")
+        .map(task => [task.de.trim(), { category: "all", text: task.de.trim(), en: task.en.trim() }])
+    ).values());
 
     const secretPool = parsedTasks.map(t => t.text);
     // Alte gespeicherte Aufgaben werden beim Poolwechsel verworfen. Fortschritt und XP bleiben erhalten.
@@ -1178,9 +1265,9 @@
 
 <script>
 (() => {
-  const taskEnglish = ["Take a bus or train to a town you do not know yet.", "Get off one stop early and explore the rest on foot.", "Choose a destination for your next day off that you can reach within an hour.", "Take the train to the next station where you have never got off.", "Explore a train or bus station you have only ever used to change connections.", "Plan a little loop using public transport, without choosing a specific destination.", "Look up a train connection for a spontaneous day trip.", "Travel to a neighboring town and find your personal highlight there.", "Pick a nearby place on a map and go visit it.", "Take a detour along a street you have never explored.", "For ten minutes on a walk, follow a direction you rarely take.", "Find a viewpoint and stay until you have noticed three interesting details.", "Visit a place in your region that you would normally only show to visitors.", "Discover a small place away from your usual routes.", "Find a public place with an especially beautiful view.", "Visit a park or green space in a different part of town.", "Explore an old-town alley you have always just walked through.", "Find an interesting building and discover what it is used for.", "Visit an observation tower or an elevated spot nearby.", "Find a quiet spot by the water and spend ten minutes there.", "Take a walk along a river, stream, or canal.", "Find a hiking trail you have not tried before.", "Take a short walk through a forest you do not know.", "Find a place where you can watch the sunset.", "Set off early enough to experience the sunrise outdoors.", "Take a short trip without a fixed route and decide what to do as you go.", "At a safe intersection, let a coin decide which way you go.", "Visit a farmers' market in a town you rarely visit.", "Browse a flea market and find something with a story behind it.", "Visit a bookshop in a different neighborhood and browse for ten minutes.", "Visit a small museum or exhibition in your region.", "Find a local monument and read what it commemorates.", "Discover a local sight you have overlooked until now.", "Find a place with an unusual or quirky story.", "Visit a botanical garden or public nature garden.", "Find a lovely spot for a short break during an outing.", "Visit a café you have not tried while travelling or in your region.", "Order a drink in a café that you have never tried before.", "Sit by the window in a café and watch the world go by for ten minutes.", "Try a regional specialty while you are out.", "Buy a snack during an outing from a shop you have never visited.", "Find a snack bar or bakery that is typical of the area.", "Treat yourself to a coffee break somewhere new while you are out.", "Find a restaurant serving regional food and save it for later.", "Ask someone local for a food or café recommendation.", "Buy a small local specialty as a memento of your outing.", "Look for a shop selling local products while you are out.", "While travelling, try a dish whose name you do not recognize.", "On your next trip, visit a market instead of a souvenir shop.", "Ask someone about their favorite place in the area.", "Strike up a conversation with someone while you are out, with no agenda.", "Ask someone to take a photo of you at a beautiful spot.", "Offer to take a photo for someone else.", "Learn the name of a street or square you pass and find out where it comes from.", "Ask in a shop for a tip on what is worth seeing nearby.", "Attend a local event and stay for at least half an hour.", "Find a free event happening today and drop by.", "Drop into a library in a different part of town.", "Visit a place where you have never been on your own.", "Take a solo day trip and plan only how to get there.", "Spend an hour in a public place without constantly checking your phone.", "Deliberately walk part of a journey today instead of driving.", "Cycle along an unfamiliar route and discover a new place to stop.", "Find a short hike with a worthwhile destination.", "Explore a nature trail or educational path nearby.", "Visit a lake and walk at least part of the shoreline.", "Find a bridge with a nice view and stop for a moment.", "Find a safe, public place to watch trains, boats, or planes.", "Visit a harbor or marina if there is one within reach.", "Explore a campsite or campervan stop as inspiration for a future trip.", "Find a viewpoint that could be a stop on a future road trip.", "Plan an overnight stay somewhere you have never visited.", "Look for accommodation for a spontaneous weekend getaway.", "Find and save a train connection for a weekend trip.", "Plan a trip with no more than one change of transport.", "Find a journey you could make by regional train instead of car.", "Choose a destination based only on a beautiful photo and research how to get there.", "Discover a city you have only heard of by name.", "Find a place just across your state or country border for a day trip.", "Visit a place you only saw in passing on an earlier trip.", "Look at an old travel photo and think about where you would like to return.", "Write down three places you would like to discover on your next trip.", "Learn five useful words in the language of a country you want to visit.", "Look up a local custom at your next destination.", "Find out which dish is typical of your next destination.", "Create a small map with three places you want to see at your next destination.", "Find a travel option that lets you deliberately travel slowly.", "Plan a day while travelling without fixed times.", "Think of a destination you could visit outside peak season.", "Find a nice stopover for a longer journey.", "On your next trip, explore the area around your accommodation first.", "Find a walk that takes you away from the tourist center.", "Visit a lesser-known place in a popular holiday region.", "Take three photos of details you would otherwise have missed while out.", "Photograph a detail that captures the character of a place during an outing.", "Capture a lovely travel moment in a short note.", "Pick up a small keepsake while out that fits in your pocket, without taking anything from nature.", "On a trip, find a place where local people go about their everyday lives.", "Take ten minutes while out to simply notice your surroundings.", "Let a recommendation, rather than a search engine, decide your next stop.", "When travelling, check a safe public transport option before taking a taxi.", "Find an accessible walking route or an easy-to-reach viewpoint nearby.", "Find an outing you could still enjoy in bad weather.", "Plan a little outing that costs as little as possible.", "Travel to a destination you normally pass by and take a look around.", "Visit a safe, publicly accessible place at night.", "Find a spot away from bright streets where you can watch the night sky.", "Take an outing using a form of transport you rarely use.", "Choose a different route for the return journey.", "Explore a place using a free walking tour or audio guide.", "Look for a public ferry or boat trip as a possible outing.", "Find a viewpoint you can reach without a car.", "Discover a new favorite spot for your next coffee break on the go.", "Visit a place where you have never stayed for more than five minutes.", "Make time for an unplanned stop on your next outing."];
   const baseTranslations = {"Ein Tag. Eine Aufgabe. Ein kleines Abenteuer.": "One day. One task. One little adventure.", "Neue Aufgabe anfordern": "Get a new task", "Heute": "Today", "eingesendet von K.": "submitted by K.", "⚡ Tagesquest aufdecken": "⚡ Reveal today's quest", "Quest abschließen": "Complete quest", "➕ Noch eine weitere Aufgabe": "➕ One more task", "Klicke auf den Button, um deine heutige Challenge zu starten.": "Tap the button to start today's challenge.", "📊 Fortschritt & Erfolge": "📊 Progress & achievements", "Dein Abenteuer bisher": "Your adventure so far", "Quests erledigt": "Quests completed", "Aktuelle Serie": "Current streak", "Längste Serie": "Longest streak", "Freigeschaltete Erfolge": "Unlocked achievements", "Schließen": "Close", "Dein Belohnungsstand": "Your rewards", "Streakschutz": "Streak protection", "🎁 Freischaltungen": "🎁 Unlocks", "Sammle XP und schalte Titel frei.": "Earn XP and unlock titles.", "💾 Datensicherung": "💾 Backup", "Backup exportieren": "Export backup", "Backup importieren": "Import backup", "Versteckte App-Verwaltung": "Hidden app controls", "Fünfmal schnell drücken zum Zurücksetzen": "Tap five times quickly to reset", "Reset – fünfmal schnell drücken": "Reset – tap five times quickly", "Quest-Einhorn öffnen": "Open quest unicorn", "Dein Quest-Einhorn": "Your quest unicorn", "Schön, dass du da bist!": "Glad you're here!", "Deine XP: 0": "Your XP: 0", "☕ Kaffee": "☕ Coffee", "🍎 Snack": "🍎 Snack", "🧸 Spielzeug": "🧸 Toy", "Deine heutige Aufgabe wartet auf dich.": "Your task for today is waiting for you.", "Zusatzaufgabe abschließen": "Complete extra task", "✨ Zusatzaufgabe aktiv – wenn du fertig bist, kannst du sie abschließen.": "✨ Extra task active – complete it when you're done.", "Keine Aufgaben im Code hinterlegt.": "No tasks are available in the app.", "Geheimnis gelüftet! Viel Spaß mit deiner Spezial-Quest.": "Secret revealed! Enjoy your special quest.", "Quest aktiv! Viel Spaß bei der Umsetzung.": "Quest active! Have fun completing it.", "🎉 Quest abgeschlossen! Dein Joker ist heute noch verfügbar.": "🎉 Quest completed! Your joker is still available today.", "🎉 Quest abgeschlossen! Komm morgen für deine nächste Tagesquest wieder.": "🎉 Quest completed! Come back tomorrow for your next daily quest.", "🌟 Legendäre Geheim-Quest": "🌟 Legendary secret quest", "Joker einmal benutzen": "Use joker once", "Joker verbraucht – 10-mal schnell tippen zum Aufladen": "Joker used – tap quickly 10 times to recharge", "Joker wieder aufgeladen – einmal tippen für eine neue Aufgabe": "Joker recharged – tap once for a new task", "✨ Easteregg entdeckt! Dein Joker ist wieder aufgeladen. Tippe ihn an, um eine neue Aufgabe zu ziehen.": "✨ Easter egg discovered! Your joker is recharged. Tap it to draw a new task.", "Erster Schritt": "First step", "1 Quest abgeschlossen": "1 quest completed", "Dranbleiber": "Persistent", "5 Quests abgeschlossen": "5 quests completed", "Quest-Profi": "Quest pro", "10 Quests abgeschlossen": "10 quests completed", "Eine Woche": "One week", "7 Tage in Folge": "7 days in a row", "Einhornfreund": "Unicorn friend", "Erstes Einhorn-Leckerli": "First unicorn treat", "Quest-Marathon": "Quest marathon", "10 Quests insgesamt": "10 quests in total", "Abenteuerlustig": "Adventurous", "25 Quests insgesamt": "25 quests in total", "Quest-Neuling": "Quest beginner", "Quest-Legende": "Quest legend", "Abenteuer-Profi": "Adventure pro", "Mutiger Entdecker": "Brave explorer", "Glückstag! Deine nächste abgeschlossene Quest bringt doppelte XP.": "Lucky day! Your next completed quest earns double XP.", "Kleine Sternschnuppe! 15 Bonus-XP für dich.": "A little shooting star! 15 bonus XP for you.", "Gute-Laune-Moment! Heute darfst du deine Quest auf deine eigene Art angehen.": "Good-vibes moment! You can tackle your quest your own way today.", "Überraschungsfund! 10 Bonus-XP sind in deinem Abenteuerbeutel.": "Surprise find! 10 bonus XP are in your adventure bag.", "Du hast einen Streakschutz verdient!": "You earned a streak shield!", "Das Einhorn spielt vergnügt mit seinem neuen Spielzeug!": "The unicorn is happily playing with its new toy!", "Mmmh, eine kleine Kaffeepause!": "Mmm, a little coffee break!", "Knusper-knusper – das hat geschmeckt!": "Crunch, crunch – that was delicious!", "Backup wurde erstellt. Bewahre die JSON-Datei gut auf!": "Backup created. Keep the JSON file somewhere safe!", "Dieses Backup ersetzt deinen aktuellen Tagesquest-Spielstand. Vorher am besten ein Backup exportieren. Wirklich fortfahren?": "This backup will replace your current Daily Quest progress. It is best to export a backup first. Continue?", "Backup wiederhergestellt. Die App wird neu geladen.": "Backup restored. The app will now reload.", "Das Backup konnte nicht gelesen werden. Bitte eine gültige Tagesquest-JSON-Datei auswählen.": "The backup could not be read. Please choose a valid Daily Quest JSON file.", "App wirklich komplett zurücksetzen? Tagesaufgabe, Joker, XP, Streak, Erfolge, Statistik und Einhorn-Fortschritt werden gelöscht. Die Aufgabenliste im HTML bleibt erhalten.": "Really reset the entire app? Today's task, joker, XP, streak, achievements, statistics and unicorn progress will be deleted. The task list in the HTML will remain."};
-  const taskMap = new Map((window.__tqTaskSource || []).map((de, i) => [de, taskEnglish[i]]));
+  // Jede Aufgabe enthält ihre Übersetzung direkt: keine getrennten, positionsabhängigen Listen mehr.
+  const taskMap = new Map(aufgabenListe.map(task => [task.de, task.en]));
   const allMap = new Map([...Object.entries(baseTranslations), ...taskMap.entries()]);
   const reverseMap = new Map([...allMap.entries()].map(([de,en]) => [en,de]));
   const languageKey = 'tagesquest_language';
@@ -1248,22 +1335,6 @@
     const appleTitle=document.querySelector('meta[name="apple-mobile-web-app-title"]');
     if (appleTitle) appleTitle.content = lang === 'en' ? 'Daily Quest' : 'Tagesquest';
   };
-  // Build an exact German-task lookup from the app's original, canonical task pool.
-  try {
-    const source = Array.from(document.querySelectorAll('script')).map(s=>s.textContent).join('\
-');
-    const match = source.match(/const aufgabenListe = \[(.*?)\];/s);
-    if (match) {
-      const values = [...match[1].matchAll(/"((?:\\.|[^"\\])*)"/g)].map(m=>{try{return JSON.parse('"'+m[1]+'"').replace(/^\[(?:drinnen|draußen|draussen)\]\s*/i,'').trim();}catch{return ''}}).filter(Boolean);
-      window.__tqTaskSource = values;
-    }
-  } catch(e) {}
-  // Rebuild task map now that the canonical source list has been read.
-  const sourceTasks = window.__tqTaskSource || [];
-  taskMap.clear(); sourceTasks.forEach((de,i)=>{ if(taskEnglish[i]) taskMap.set(de,taskEnglish[i]); });
-  allMap.clear(); Object.entries(baseTranslations).forEach(([de,en])=>allMap.set(de,en));
-  taskMap.forEach((en,de)=>allMap.set(de,en));
-  reverseMap.clear(); allMap.forEach((en,de)=>reverseMap.set(en,de));
   const observer = new MutationObserver(records => {
     for (const r of records) {
       if (r.type === 'characterData') translateNode(r.target);
