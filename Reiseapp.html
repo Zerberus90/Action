@@ -166,9 +166,7 @@
 
         /* Joker oben rechts */
         .btn-joker {
-            position: absolute;
-            top: 1rem;
-            right: 1rem;
+            position: static;
             width: 40px;
             height: 40px;
             border-radius: 50%;
@@ -361,6 +359,11 @@
         .unicorn-bounce { animation:unicornBounce .65s ease; }
         @keyframes unicornBounce { 0%,100%{transform:translateY(0) rotate(0)} 35%{transform:translateY(-15px) rotate(-8deg)} 70%{transform:translateY(-4px) rotate(8deg)} }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+
+        .quest-tools { position:absolute; top:1rem; right:1rem; display:flex; align-items:center; gap:7px; z-index:5; }
+        .language-switch { display:flex; gap:3px; padding:3px; border:1px solid rgba(30,41,59,.12); border-radius:999px; background:#f8fafc; }
+        .language-switch button { border:0; background:transparent; color:#475569; border-radius:999px; padding:5px 7px; font-size:1rem; line-height:1; cursor:pointer; }
+        .language-switch button.active { background:#4a6b48; box-shadow:0 1px 4px #0002; }
     </style>
 </head>
 <body>
@@ -374,7 +377,10 @@
     </header>
 
     <div class="card" id="questCard">
-        <button class="btn-joker" id="jokerBtn" disabled title="Neue Aufgabe anfordern" aria-label="Neue Aufgabe anfordern">🔄</button>
+        <div class="quest-tools">
+            <button class="btn-joker" id="jokerBtn" disabled title="Neue Aufgabe anfordern" aria-label="Neue Aufgabe anfordern">🔄</button>
+            <div class="language-switch" role="group" aria-label="Language"><button type="button" id="langDE" aria-label="Deutsch" title="Deutsch">🇩🇪</button><button type="button" id="langEN" aria-label="English" title="English">🇬🇧</button></div>
+        </div>
         
         <span class="badge" id="dateBadge">Heute</span>
 
@@ -383,7 +389,7 @@
                 Deine heutige Aufgabe wartet auf dich.
             </div>
         </div>
-        <div id="questAttribution" class="quest-attribution" style="display:none;">eingesendet von K.</div>
+        <div id="questAttribution" class="quest-attribution" style="display:none;"></div>
 
         <button class="btn" id="revealBtn">⚡ Tagesquest aufdecken</button>
         <button class="btn btn-complete" id="doneBtn" style="display: none;">Quest abschließen</button>
@@ -484,216 +490,131 @@
     })();
 
     // =========================================================================
-    // GEMEINSAMER AUFGABENPOOL: 200 Quests ohne Indoor-/Outdoor-Trennung. Kennzeichnung: „eingesendet von K.“.
+    // REISE- UND UNTERWEGS-POOL: 120 neue Quests rund ums Entdecken, Ausflüge und Reisen.
     // Die Geheimquest-Funktion greift ebenfalls auf diesen Pool zurück.
     // =========================================================================
     const aufgabenListe = [
-        "[draußen] Geh heute einen Weg, den du noch nie genommen hast.",
-        "[draußen] Besuche einen Ort in deiner Umgebung, an dem du noch nie warst.",
-        "[draußen] Fahr mit Bus oder Bahn bis zu einer Haltestelle, die du nicht kennst.",
-        "[draußen] Such dir einen Aussichtspunkt und genieße dort zehn Minuten die Aussicht.",
-        "[draußen] Besuche einen kleinen Laden, an dem du sonst immer vorbeiläufst.",
-        "[draußen] Erkunde eine Straße, die du bisher nie entlanggegangen bist.",
-        "[draußen] Suche einen verlassen wirkenden, aber öffentlich zugänglichen Ort mit interessanter Geschichte.",
-        "[draußen] Mach einen Spaziergang, ohne vorher eine Route festzulegen.",
-        "[draußen] Besuche einen Wochenmarkt.",
-        "[draußen] Finde einen Ort, an dem du den Sonnenuntergang beobachten kannst.",
-        "[draußen] Entdecke ein interessantes Gebäude in deiner Umgebung.",
-        "[draußen] Besuche einen Park, in dem du noch nie warst.",
-        "[draußen] Geh heute bewusst einen Umweg nach Hause.",
-        "[draußen] Suche einen kleinen Geheimtipp in deiner Region.",
-        "[draußen] Erkunde einen Nachbarort zu Fuß.",
-        "[draußen] Finde einen Platz, an dem du die Umgebung aus einer neuen Perspektive siehst.",
-        "[draußen] Besuche einen Aussichtsturm.",
-        "[draußen] Entdecke ein öffentlich zugängliches Museum oder eine Ausstellung.",
-        "[draußen] Mach einen kleinen Ausflug, ohne jeden Schritt durchzuplanen.",
-        "[draußen] Suche dir einen Ort aus und verbringe dort mindestens 30 Minuten.",
-        "[draußen] Sprich heute eine fremde Person freundlich an.",
-        "[draußen] Mach einem fremden Menschen ein ehrliches Kompliment.",
-        "[draußen] Frag jemanden nach einer persönlichen Empfehlung.",
-        "[draußen] Beginne ein Gespräch mit jemandem, den du normalerweise nur grüßt.",
-        "[draußen] Lade jemanden spontan auf einen Kaffee ein.",
-        "[draußen] Bitte eine fremde Person, ein Foto von dir zu machen.",
-        "[draußen] Frag jemanden nach seinem schönsten Reiseerlebnis.",
-        "[draußen] Unterhalte dich heute mit jemandem, den du noch nicht gut kennst.",
-        "[draußen] Mach jemandem eine kleine Freude, ohne etwas dafür zu erwarten.",
-        "[draußen] Ruf jemanden an, statt nur eine Nachricht zu schreiben.",
-        "[draußen] Frag jemanden, ob er Lust auf eine gemeinsame Unternehmung hat.",
-        "[draußen] Sag jemandem, dass du dich über den Kontakt mit ihm freust.",
-        "[draußen] Stell bei einem Gespräch bewusst eine Frage, die über Smalltalk hinausgeht.",
-        "[draußen] Frag einen Bekannten nach einem gemeinsamen Hobby.",
-        "[draußen] Sprich jemanden auf etwas an, das dir positiv an ihm aufgefallen ist.",
-        "[draußen] Geh zu einer Veranstaltung und komm mit mindestens einer Person ins Gespräch.",
-        "[draußen] Setz dich in einem Café an einen Gemeinschaftstisch, wenn es einen gibt.",
-        "[draußen] Frag jemanden nach einem Tipp für einen schönen Ort in der Gegend.",
-        "[draußen] Melde dich bei einer Person, die du schon länger nicht gesprochen hast.",
-        "[draußen] Mach den ersten Schritt und schlage ein Treffen vor.",
-        "[drinnen] Fotografiere heute etwas, das andere wahrscheinlich übersehen.",
-        "[drinnen] Mach ein Foto ausschließlich in Schwarz-Weiß.",
-        "[drinnen] Fotografiere eine Spiegelung.",
-        "[drinnen] Mach ein Bild aus der Froschperspektive.",
-        "[drinnen] Fotografiere etwas, das aussieht wie ein Gesicht.",
-        "[drinnen] Erstelle ein Foto, das wie ein Filmplakat wirkt.",
-        "[drinnen] Finde drei Dinge in derselben Farbe und fotografiere sie.",
-        "[drinnen] Fotografiere einen Gegenstand aus einer ungewöhnlichen Perspektive.",
-        "[drinnen] Mach ein Foto, das deinen heutigen Gemütszustand ausdrückt.",
-        "[drinnen] Fotografiere Licht und Schatten.",
-        "[drinnen] Erstelle eine kleine Fotostory aus drei Bildern.",
-        "[drinnen] Fotografiere etwas Altes und etwas Neues nebeneinander.",
-        "[drinnen] Suche das schönste Detail in deiner Wohnung und fotografiere es.",
-        "[drinnen] Mach ein Foto, auf dem die Natur im Mittelpunkt steht.",
-        "[drinnen] Fotografiere etwas, das du normalerweise hässlich findest.",
-        "[drinnen] Gestalte ein neues Hintergrundbild für dein Handy.",
-        "[drinnen] Zeichne etwas, ohne den Stift abzusetzen.",
-        "[drinnen] Erstelle eine Collage aus fünf Bildern.",
-        "[drinnen] Fotografiere deinen heutigen Kaffee wie in einer Werbeanzeige.",
-        "[drinnen] Mach ein Foto, das den Titel ‚Ein ganz normaler Tag‘ verdient.",
-        "[drinnen] Probiere einen Kaffee, den du noch nie bestellt hast.",
-        "[drinnen] Besuche ein Café, in dem du noch nie warst.",
-        "[drinnen] Bestelle heute ein Gericht, das du normalerweise nicht wählen würdest.",
-        "[drinnen] Koche etwas mit drei Zutaten, die du noch zu Hause hast.",
-        "[drinnen] Probiere ein Lebensmittel aus einem anderen Land.",
-        "[drinnen] Bereite dir ein besonders schönes Frühstück zu.",
-        "[drinnen] Teste eine neue Kaffeezubereitung.",
-        "[drinnen] Besuche einen Bäcker, bei dem du noch nie eingekauft hast.",
-        "[drinnen] Kaufe eine unbekannte Frucht und probiere sie.",
-        "[drinnen] Koche ein Gericht aus einem Land, das du gerne besuchen möchtest.",
-        "[drinnen] Bereite dir ein Abendessen zu, das du noch nie gekocht hast.",
-        "[drinnen] Mach eine kleine Blindverkostung mit drei Getränken.",
-        "[drinnen] Finde heraus, woher dein Lieblingskaffee stammt.",
-        "[drinnen] Geh alleine essen und genieße es bewusst.",
-        "[drinnen] Probiere ein neues Gewürz beim Kochen.",
-        "[drinnen] Mach aus deinem gewöhnlichen Kaffee ein kleines Café-Erlebnis.",
-        "[drinnen] Bereite jemand anderem eine kleine Leckerei zu.",
-        "[drinnen] Suche ein regionales Spezialitätengericht und probiere es.",
-        "[drinnen] Erstelle deine eigene kleine Getränkekreation.",
-        "[drinnen] Iss heute etwas, das du als Kind besonders gerne mochtest.",
-        "[draußen] Lass eine Münze entscheiden, ob du an einer sicheren Kreuzung links oder rechts gehst.",
-        "[draußen] Fahr spontan in einen Nachbarort.",
-        "[draußen] Geh heute ohne Kopfhörer spazieren.",
-        "[draußen] Besuche einen Ort, den du nur von Bildern kennst.",
-        "[draußen] Such dir eine Veranstaltung für heute oder diese Woche.",
-        "[draußen] Geh spontan ins Kino.",
-        "[draußen] Besuche einen Flohmarkt und finde etwas Interessantes.",
-        "[draußen] Steig an einer unbekannten Haltestelle aus und erkunde die Umgebung.",
-        "[draußen] Verbringe eine Stunde draußen, ohne ständig auf dein Handy zu schauen.",
-        "[draußen] Geh bei Sonnenaufgang nach draußen.",
-        "[draußen] Mach einen Spaziergang im Regen, wenn es sicher und angenehm ist.",
-        "[draußen] Suche einen Ort, an dem du Sterne beobachten kannst.",
-        "[draußen] Mach einen Tagesausflug mit einem vorher unbekannten Ziel.",
-        "[draußen] Geh in einen Buchladen und stöbere mindestens 20 Minuten.",
-        "[draußen] Besuche einen Ort, den du als Tourist in deiner eigenen Region erkunden würdest.",
-        "[draußen] Suche ein neues Ausflugsziel für das nächste Wochenende.",
-        "[draußen] Probiere eine Freizeitaktivität aus, die du noch nie gemacht hast.",
-        "[draußen] Geh heute einfach mal ohne konkretes Ziel aus dem Haus.",
-        "[draußen] Besuche einen Ort, an dem du schon lange nicht mehr warst.",
-        "[draußen] Erlebe eine Stunde lang bewusst etwas außerhalb deiner gewohnten Routine.",
-        "[drinnen] Lerne fünf Wörter in einer fremden Sprache.",
-        "[drinnen] Finde heraus, wie ein Alltagsgegenstand funktioniert.",
-        "[drinnen] Lies einen Artikel über ein Thema, von dem du keine Ahnung hast.",
-        "[drinnen] Schau dir eine Dokumentation über ein unbekanntes Land an.",
-        "[drinnen] Lerne eine interessante Tatsache über deine Heimatstadt.",
-        "[drinnen] Suche die Geschichte deines Vornamens.",
-        "[drinnen] Finde heraus, was an deinem Geburtstag in der Welt passiert ist.",
-        "[drinnen] Lerne einen einfachen Zaubertrick.",
-        "[drinnen] Löse ein Rätsel, das dich wirklich fordert.",
-        "[drinnen] Finde heraus, wie dein Lieblingsessen ursprünglich entstanden ist.",
-        "[drinnen] Höre einen Podcast über ein völlig neues Thema.",
-        "[drinnen] Lerne etwas über den Sternenhimmel.",
-        "[drinnen] Suche ein ungewöhnliches Tier und lerne drei Fakten darüber.",
-        "[drinnen] Informiere dich über eine historische Persönlichkeit.",
-        "[drinnen] Lerne eine neue Tastenkombination, die dir den Alltag erleichtert.",
-        "[drinnen] Finde heraus, wie viel dein täglicher Kaffee eigentlich kostet.",
-        "[drinnen] Schau dir ein Video über eine Fähigkeit an, die du gerne lernen würdest.",
-        "[drinnen] Lies die ersten 20 Seiten eines Buches, das du noch nicht kennst.",
-        "[drinnen] Suche ein interessantes Wort und finde seine Herkunft heraus.",
-        "[drinnen] Lerne etwas, das vollkommen unnütz, aber faszinierend ist.",
-        "[drinnen] Räume eine Schublade auf, die du lange ignoriert hast.",
-        "[drinnen] Sortiere 20 Fotos auf deinem Handy aus.",
-        "[drinnen] Verändere eine kleine Ecke deiner Wohnung.",
-        "[drinnen] Repariere einen Gegenstand, den du schon länger ignorierst.",
-        "[drinnen] Entferne fünf Dinge, die du nicht mehr brauchst.",
-        "[drinnen] Erstelle eine neue Playlist für einen bestimmten Anlass.",
-        "[drinnen] Organisiere deinen Arbeitsplatz neu.",
-        "[drinnen] Mache einen Bereich deiner Wohnung besonders gemütlich.",
-        "[drinnen] Schreibe eine Postkarte an jemanden.",
-        "[drinnen] Bereite etwas für deinen morgigen Tag vor.",
-        "[drinnen] Sortiere deinen Kleiderschrank und finde drei vergessene Kleidungsstücke.",
-        "[drinnen] Probiere eine neue Aufräummethode aus.",
-        "[drinnen] Reinige einen Gegenstand, den du selten beachtest.",
-        "[drinnen] Gestalte deinen Handybildschirm neu.",
-        "[drinnen] Erstelle eine Liste mit zehn Dingen, die du dieses Jahr noch erleben möchtest.",
-        "[drinnen] Koche ein Gericht, ohne ein Rezept zu verwenden.",
-        "[drinnen] Suche ein altes Foto und erinnere dich an die Geschichte dahinter.",
-        "[drinnen] Mache einen Abend lang einen bewussten digitalen Feierabend.",
-        "[drinnen] Schreibe eine Nachricht an dein zukünftiges Ich.",
-        "[drinnen] Schaffe dir einen neuen Lieblingsplatz in deiner Wohnung.",
-        "[draußen] Geh heute mindestens 30 Minuten spazieren.",
-        "[draußen] Probiere eine neue Dehnübung aus.",
-        "[draußen] Fahre eine Strecke mit dem Fahrrad, die du noch nicht kennst.",
-        "[draußen] Tanze drei Songs lang, ohne Pause.",
-        "[draußen] Geh eine Treppe hoch, statt den Aufzug zu nehmen.",
-        "[draußen] Probiere eine kurze Yoga-Einheit aus.",
-        "[draußen] Mach zehn Minuten lang eine Sportart, die du selten machst.",
-        "[draußen] Geh schwimmen.",
-        "[draußen] Probiere eine neue Badminton-Übung aus.",
-        "[draußen] Mach einen Spaziergang mit einem kleinen Höhenunterschied.",
-        "[draußen] Lerne eine einfache Tanzbewegung.",
-        "[draußen] Probiere eine Gleichgewichtsübung aus.",
-        "[draußen] Geh eine Runde spazieren und zähle dabei keine Schritte.",
-        "[draußen] Teste eine neue Outdoor-Aktivität.",
-        "[draußen] Mach eine kleine Bewegungs-Challenge mit einem Freund.",
-        "[draußen] Geh heute bewusst zu Fuß zu einem Ziel, das du sonst mit dem Auto erreichst.",
-        "[draußen] Probiere einen Fitnesskurs für Anfänger aus.",
-        "[draußen] Mache eine kurze Einheit mit deinem eigenen Körpergewicht.",
-        "[draußen] Verbringe 20 Minuten an der frischen Luft.",
-        "[draußen] Finde eine neue Bewegungsroutine, die dir Spaß macht.",
-        "[drinnen] Sag heute ehrlich deine Meinung zu einem Thema.",
-        "[drinnen] Bitte jemanden um Hilfe, obwohl du es lieber alleine machen würdest.",
-        "[drinnen] Sag Nein zu einer Sache, die du eigentlich nicht möchtest.",
-        "[drinnen] Sprich ein Thema an, das du schon länger vor dir herschiebst.",
-        "[drinnen] Melde dich für etwas an, bei dem du Anfänger bist.",
-        "[drinnen] Zeig jemandem etwas, das du selbst geschaffen hast.",
-        "[drinnen] Trau dich, eine Frage zu stellen, die du dich sonst nicht fragen würdest.",
-        "[drinnen] Verbringe einen Nachmittag alleine an einem öffentlichen Ort.",
-        "[drinnen] Mach etwas, bei dem du nicht sofort gut sein wirst.",
-        "[drinnen] Sprich eine Einladung aus, obwohl du nicht weißt, ob sie angenommen wird.",
-        "[drinnen] Erledige eine Aufgabe, die du schon seit Wochen aufschiebst.",
-        "[drinnen] Probiere etwas aus, bei dem du Angst hast, dich zu blamieren.",
-        "[drinnen] Erzähle jemandem von einem persönlichen Ziel.",
-        "[drinnen] Bitte um konstruktives Feedback zu etwas, das du gemacht hast.",
-        "[drinnen] Mach heute den ersten Schritt bei einem Vorhaben, das du lange aufschiebst.",
-        "[drinnen] Verbringe bewusst Zeit ohne Ablenkung mit deinen eigenen Gedanken.",
-        "[drinnen] Sag jemandem, was du an ihm wirklich schätzt.",
-        "[drinnen] Verlasse deine gewohnte Komfortzone und besuche eine neue Gruppe oder Veranstaltung.",
-        "[drinnen] Entscheide dich heute bewusst gegen eine Gewohnheit, die dir nicht guttut.",
-        "[drinnen] Tu etwas, worauf du stolz sein möchtest, auch wenn es niemand mitbekommt.",
-        "[drinnen] Gib deinem heutigen Kaffee eine Bewertung wie ein Restaurantkritiker.",
-        "[drinnen] Erfinde eine Hintergrundgeschichte für einen Gegenstand in deiner Wohnung.",
-        "[drinnen] Erstelle eine Playlist für den Soundtrack deines Lebens.",
-        "[drinnen] Suche das ungewöhnlichste Produkt in einem Geschäft.",
-        "[drinnen] Sprich fünf Minuten lang mit deinem Haustier, als würde es dich verstehen.",
-        "[drinnen] Erfinde einen Namen für den heutigen Tag.",
-        "[drinnen] Mach ein Selbstporträt mit einem völlig ungewöhnlichen Gegenstand.",
-        "[drinnen] Versuche, einen Gegenstand mit deiner nicht dominanten Hand zu zeichnen.",
-        "[drinnen] Erstelle eine Rangliste deiner fünf liebsten Snacks.",
-        "[drinnen] Suche einen Gegenstand, der dich an deine Kindheit erinnert.",
-        "[drinnen] Mach eine spontane Karaoke-Runde.",
-        "[drinnen] Erstelle eine völlig übertriebene Werbeanzeige für einen Gegenstand aus deiner Wohnung.",
-        "[drinnen] Verbringe zehn Minuten damit, Wolkenfiguren zu suchen.",
-        "[drinnen] Erfinde einen neuen Feiertag und lege fest, wie man ihn feiert.",
-        "[drinnen] Suche ein Lied aus dem Jahr deiner Geburt und höre es komplett.",
-        "[drinnen] Fotografiere einen Gegenstand so, dass er wie ein Luxusprodukt aussieht.",
-        "[drinnen] Erstelle eine Mini-Bucket-List mit fünf verrückten Erlebnissen.",
-        "[drinnen] Lass jemanden eine kleine Aufgabe für dich aussuchen.",
-        "[drinnen] Versuche, einen Tag lang möglichst viele Dinge mit deiner nicht dominanten Hand zu erledigen.",
-        "[drinnen] Mach heute etwas völlig Ungeplantes, das du normalerweise nicht tun würdest."
-];
+        "Nimm heute einen Bus oder Zug in einen Ort, den du noch nicht kennst.",
+        "Steig eine Haltestelle früher aus und erkunde den Rest zu Fuß.",
+        "Such dir für den nächsten freien Tag ein Ziel aus, das du in einer Stunde erreichen kannst.",
+        "Fahr mit dem Zug bis zum nächsten Bahnhof, an dem du noch nie ausgestiegen bist.",
+        "Erkunde einen Bahnhof oder Busbahnhof, den du bisher nur vom Umsteigen kennst.",
+        "Plane eine kleine Rundfahrt mit öffentlichen Verkehrsmitteln – ohne ein bestimmtes Ziel.",
+        "Suche eine Zugverbindung zu einem spontanen Tagesausflug.",
+        "Fahre in einen Nachbarort und finde dort dein persönliches Highlight.",
+        "Wähle auf einer Karte einen Ort in deiner Nähe aus und besuche ihn.",
+        "Mach einen Umweg über eine Straße, die du noch nicht kennst.",
+        "Folge bei einem Spaziergang zehn Minuten lang einer Richtung, die du selten einschlägst.",
+        "Suche einen Aussichtspunkt und bleib dort, bis du drei interessante Details entdeckt hast.",
+        "Besuche einen Ort in deiner Region, den du sonst nur Gästen zeigen würdest.",
+        "Entdecke einen kleinen Ort abseits deiner üblichen Wege.",
+        "Finde einen öffentlichen Ort mit einer besonders schönen Aussicht.",
+        "Besuche einen Park oder eine Grünanlage in einem anderen Stadtteil.",
+        "Erkunde eine Altstadtgasse, durch die du bisher immer nur durchgelaufen bist.",
+        "Suche ein interessantes Gebäude und finde heraus, wofür es genutzt wird.",
+        "Besuche einen Aussichtsturm oder einen erhöhten Platz in deiner Umgebung.",
+        "Finde einen ruhigen Platz am Wasser und verbringe dort zehn Minuten.",
+        "Mach einen Spaziergang entlang eines Flusses, Bachs oder Kanals.",
+        "Suche einen Wanderweg, den du noch nicht ausprobiert hast.",
+        "Geh eine kurze Runde durch einen Wald, den du noch nicht kennst.",
+        "Finde einen Ort, an dem du den Sonnenuntergang beobachten kannst.",
+        "Geh früh genug los, um den Sonnenaufgang draußen zu erleben.",
+        "Mach einen kleinen Ausflug ohne feste Route und entscheide unterwegs weiter.",
+        "Lass an einer sicheren Kreuzung eine Münze entscheiden, in welche Richtung du gehst.",
+        "Besuche einen Wochenmarkt in einem Ort, den du selten besuchst.",
+        "Stöbere auf einem Flohmarkt und entdecke etwas mit einer Geschichte.",
+        "Geh in einen Buchladen in einer anderen Gegend und stöbere zehn Minuten.",
+        "Besuche ein kleines Museum oder eine Ausstellung in deiner Region.",
+        "Suche ein lokales Denkmal und lies nach, woran es erinnert.",
+        "Entdecke eine Sehenswürdigkeit in deiner Nähe, die du bisher ignoriert hast.",
+        "Finde einen Ort mit einer ungewöhnlichen oder kuriosen Geschichte.",
+        "Besuche einen botanischen Garten oder einen öffentlichen Naturgarten.",
+        "Finde einen schönen Platz für eine kurze Pause während eines Ausflugs.",
+        "Geh in ein Café, das du auf einer Reise oder in deiner Region noch nicht kennst.",
+        "Bestelle in einem Café ein Getränk, das du noch nie probiert hast.",
+        "Setz dich in einem Café ans Fenster und beobachte zehn Minuten das Treiben draußen.",
+        "Probiere unterwegs eine regionale Spezialität.",
+        "Kaufe dir bei einem Ausflug einen Snack aus einem Laden, den du noch nicht kennst.",
+        "Suche einen Imbiss oder Bäcker, der für den Ort typisch ist.",
+        "Gönn dir unterwegs eine Kaffeepause an einem neuen Ort.",
+        "Finde ein Restaurant mit regionaler Küche und merke es dir für später.",
+        "Frag vor Ort nach einer Essens- oder Café-Empfehlung.",
+        "Kaufe eine kleine lokale Spezialität als Erinnerung an deinen Ausflug.",
+        "Suche unterwegs einen Laden mit Produkten aus der Region.",
+        "Probiere auf Reisen ein Gericht, dessen Namen du nicht kennst.",
+        "Besuche auf deiner nächsten Reise einen Markt statt eines Souvenirshops.",
+        "Frag jemanden nach seinem Lieblingsort in der Gegend.",
+        "Komm unterwegs mit jemandem ins Gespräch – ganz ohne Gesprächsziel.",
+        "Bitte eine andere Person, ein Foto von dir an einem schönen Ort zu machen.",
+        "Biete jemandem an, ein Foto von ihm oder ihr zu machen.",
+        "Lerne unterwegs den Namen einer Straße oder eines Platzes kennen und finde heraus, woher er kommt.",
+        "Frag in einem Geschäft nach einem Tipp, was man in der Gegend gesehen haben sollte.",
+        "Besuche eine Veranstaltung in deiner Umgebung und bleib mindestens eine halbe Stunde.",
+        "Suche für heute eine kostenlose Veranstaltung und schau dort vorbei.",
+        "Geh spontan in eine Bibliothek in einem anderen Stadtteil.",
+        "Besuche einen Ort, an dem du noch nie allein warst.",
+        "Mach einen Solo-Ausflug und plane nur die Anreise.",
+        "Verbringe eine Stunde an einem öffentlichen Ort, ohne ständig aufs Handy zu schauen.",
+        "Geh heute einen Teil deines Weges bewusst zu Fuß statt mit dem Auto.",
+        "Fahre mit dem Fahrrad eine unbekannte Strecke und entdecke einen neuen Zwischenstopp.",
+        "Suche eine kurze Wanderung mit einem Ziel, das sich lohnt.",
+        "Erkunde einen Naturpfad oder Lehrpfad in deiner Umgebung.",
+        "Besuche einen See und umrunde zumindest einen Teil des Ufers.",
+        "Finde eine Brücke mit einer schönen Aussicht und halte kurz an.",
+        "Suche einen Ort, an dem du Züge, Schiffe oder Flugzeuge beobachten kannst – sicher und öffentlich.",
+        "Besuche einen Hafen oder eine Marina, falls es einen in erreichbarer Nähe gibt.",
+        "Erkunde einen Campingplatz oder Stellplatz als Inspiration für eine spätere Reise.",
+        "Suche einen Aussichtspunkt für einen möglichen nächsten Roadtrip.",
+        "Plane eine Übernachtung an einem Ort, den du noch nicht besucht hast.",
+        "Suche eine Unterkunft für eine spontane Wochenendreise.",
+        "Finde eine Zugverbindung für einen Wochenendtrip und speichere sie.",
+        "Plane eine Reise mit maximal einem Umstieg.",
+        "Suche eine Strecke, die du mit Regionalzügen statt mit dem Auto fahren könntest.",
+        "Wähle ein Reiseziel nur nach einem schönen Foto aus und recherchiere die Anreise.",
+        "Entdecke eine Stadt, die du bisher nur vom Namen kennst.",
+        "Suche einen Ort knapp hinter deiner Landes- oder Bundeslandgrenze für einen Ausflug.",
+        "Besuche einen Ort, den du auf einer früheren Reise nur im Vorbeifahren gesehen hast.",
+        "Schau dir eine alte Urlaubsfoto-Aufnahme an und überlege, wohin du zurückkehren würdest.",
+        "Schreibe dir drei Orte auf, die du auf deiner nächsten Reise entdecken möchtest.",
+        "Lerne fünf nützliche Wörter in der Sprache eines Landes, das du besuchen möchtest.",
+        "Suche eine lokale Gepflogenheit deines nächsten Reiseziels heraus.",
+        "Finde heraus, welches Gericht in deinem nächsten Reiseziel typisch ist.",
+        "Erstelle eine kleine Karte mit drei Orten, die du an deinem nächsten Reiseziel sehen willst.",
+        "Suche eine Reiseoption, bei der du bewusst langsam unterwegs bist.",
+        "Plane einen Tag auf Reisen ohne feste Uhrzeiten.",
+        "Überlege dir ein Reiseziel, das du auch außerhalb der Hauptsaison besuchen könntest.",
+        "Finde einen schönen Zwischenstopp für eine längere Fahrt.",
+        "Erkunde bei deiner nächsten Reise zuerst die Gegend rund um deine Unterkunft.",
+        "Suche einen Spaziergang, der dich vom touristischen Zentrum wegführt.",
+        "Besuche einen weniger bekannten Ort in einer beliebten Urlaubsregion.",
+        "Mach unterwegs drei Fotos von Details, die dir sonst entgangen wären.",
+        "Fotografiere auf einem Ausflug ein typisches Detail des Ortes.",
+        "Halte einen schönen Reisemoment in einer kurzen Notiz fest.",
+        "Sammle unterwegs eine kleine Erinnerung, die in deine Tasche passt – ohne etwas aus der Natur mitzunehmen.",
+        "Suche auf einer Reise einen Ort, an dem Einheimische ihren Alltag verbringen.",
+        "Nimm dir unterwegs zehn Minuten, um einfach nur die Umgebung wahrzunehmen.",
+        "Lass für den nächsten Abstecher eine Empfehlung statt einer Suchmaschine entscheiden.",
+        "Steig bei einer Reise nicht direkt in ein Taxi, sondern prüfe eine sichere ÖPNV-Option.",
+        "Finde einen barrierearmen Spazierweg oder eine gut erreichbare Aussicht in deiner Nähe.",
+        "Suche einen Ausflug, den du bei schlechtem Wetter trotzdem machen kannst.",
+        "Plane einen kleinen Ausflug, bei dem du möglichst wenig Geld ausgibst.",
+        "Fahre zu einem Ziel, das du normalerweise links liegen lässt, und schau es dir an.",
+        "Besuche einen Ort bei Nacht, der öffentlich zugänglich und sicher ist.",
+        "Finde einen Platz, an dem du den Sternenhimmel außerhalb heller Straßen beobachten kannst.",
+        "Mach einen Ausflug mit einem Verkehrsmittel, das du selten nutzt.",
+        "Wähle für den Rückweg eine andere Strecke als für den Hinweg.",
+        "Erkunde einen Ort mit einer kostenlosen Stadtführung oder einem Audioguide.",
+        "Suche eine öffentliche Fähre oder Schifffahrt als mögliches Ausflugserlebnis.",
+        "Finde einen Aussichtspunkt, den du ohne Auto erreichen kannst.",
+        "Entdecke einen neuen Lieblingsplatz für deine nächste Kaffeepause unterwegs.",
+        "Besuche einen Ort, an dem du noch nie länger als fünf Minuten geblieben bist.",
+        "Nimm dir auf deinem nächsten Ausflug Zeit für einen ungeplanten Zwischenstopp."
+    ];
 
     // Geheimquests verwenden denselben Pool: keine separaten Alt-Aufgaben mehr.
     const geheimeQuests = aufgabenListe;
 
-    // Ein gemeinsamer Aufgabenpool: frühere Indoor-/Outdoor-Markierungen werden ignoriert.
+    // Gemeinsamer Reise- und Unterwegs-Pool.
     const parsedTasks = Array.from(new Set(aufgabenListe.map(t => t.trim()).filter(t => t.length > 0)))
         .map(raw => ({ category: "all", text: raw.replace(/^\[(?:drinnen|draußen|draussen)\]\s*/i, "").trim() }));
 
@@ -711,7 +632,7 @@
     }
 
     const todayKey = getTodayKey();
-    const formattedToday = new Date().toLocaleDateString('de-DE', {
+    let formattedToday = new Date().toLocaleDateString(localStorage.getItem('tagesquest_language') === 'en' ? 'en-GB' : 'de-DE', {
         weekday: 'long',
         day: 'numeric',
         month: 'long'
@@ -824,7 +745,7 @@
         dateBadge.classList.toggle('legendary', isSecretActive && Boolean(todaysQuest));
         dateBadge.textContent = (isSecretActive && todaysQuest) ? "🌟 Legendäre Geheim-Quest" : formattedToday;
 
-        questAttribution.style.display = todaysQuest ? "block" : "none";
+        questAttribution.style.display = "none";
         if (isExtraQuestActive) {
             questDisplay.className = "quest-text";
             questDisplay.textContent = todaysQuest;
@@ -1118,7 +1039,7 @@
   const syncGame = () => {
     if (game.extraDate !== today()) { game.extraDate=today(); game.extraToday=0; }
     $('gameMeta').textContent = `✨ ${game.xp} XP · Level ${level()} · 🛡️ ${game.shields} Schild${game.shields===1?'':'er'}`;
-    $('buttonCounter').textContent = `🔘 ${game.buttonCount.toLocaleString('de-DE')} Button-Klicks`;
+    $('buttonCounter').textContent = `🔘 ${game.buttonCount.toLocaleString(localStorage.getItem('tagesquest_language') === 'en' ? 'en-GB' : 'de-DE')} Button-Klicks`;
     $('statXP').textContent=game.xp; $('statLevel').textContent=level(); $('statShields').textContent=game.shields;
     $('unicornXP').textContent=`Deine XP: ${game.xp}`;
     const unlocked = level()>=6 ? 'Quest-Legende' : level()>=4 ? 'Abenteuer-Profi' : level()>=2 ? 'Mutiger Entdecker' : 'Quest-Neuling';
@@ -1228,7 +1149,7 @@
     $('statTotal').textContent=total;
     const achievementList=$('achievementList');
     const extras=[['🦄','Einhornfreund','Erstes Einhorn-Leckerli',Object.values(game.unicorn).some(v=>v>0)],['🚀','Quest-Marathon','10 Quests insgesamt',total>=10],['🌟','Abenteuerlustig','25 Quests insgesamt',total>=25]];
-    extras.forEach(a=>{if(!achievementList.textContent.includes(a[1])){const d=document.createElement('div');d.className='achievement '+(a[3]?'':'locked');d.innerHTML=`<span>${a[0]}</span><span><strong>${a[1]}</strong><br><small>${a[2]}</small></span><span style="margin-left:auto">${a[3]?'✓':'🔒'}</span>`;achievementList.appendChild(d);}});
+    extras.forEach(a=>{if(!achievementList.textContent.includes(a[1]) && !achievementList.textContent.includes(({ 'Einhornfreund':'Unicorn friend','Quest-Marathon':'Quest marathon','Abenteuerlustig':'Adventurous' })[a[1]] || '')){const d=document.createElement('div');d.className='achievement '+(a[3]?'':'locked');d.innerHTML=`<span>${a[0]}</span><span><strong>${a[1]}</strong><br><small>${a[2]}</small></span><span style="margin-left:auto">${a[3]?'✓':'🔒'}</span>`;achievementList.appendChild(d);}});
   };
   syncGame(); updateProgressUI();
   // Versteckter Reset: fünf schnelle Klicks auf den dezent grauen Reset-Button ganz unten (innerhalb von 2,5 Sekunden).
@@ -1254,6 +1175,112 @@
         // Verhindert Textauswahl auch in Safari/iOS durch Auswahl-Gesten.
         document.addEventListener("selectstart", event => event.preventDefault());
     </script>
+
+<script>
+(() => {
+  const taskEnglish = ["Take a bus or train to a town you do not know yet.", "Get off one stop early and explore the rest on foot.", "Choose a destination for your next day off that you can reach within an hour.", "Take the train to the next station where you have never got off.", "Explore a train or bus station you have only ever used to change connections.", "Plan a little loop using public transport, without choosing a specific destination.", "Look up a train connection for a spontaneous day trip.", "Travel to a neighboring town and find your personal highlight there.", "Pick a nearby place on a map and go visit it.", "Take a detour along a street you have never explored.", "For ten minutes on a walk, follow a direction you rarely take.", "Find a viewpoint and stay until you have noticed three interesting details.", "Visit a place in your region that you would normally only show to visitors.", "Discover a small place away from your usual routes.", "Find a public place with an especially beautiful view.", "Visit a park or green space in a different part of town.", "Explore an old-town alley you have always just walked through.", "Find an interesting building and discover what it is used for.", "Visit an observation tower or an elevated spot nearby.", "Find a quiet spot by the water and spend ten minutes there.", "Take a walk along a river, stream, or canal.", "Find a hiking trail you have not tried before.", "Take a short walk through a forest you do not know.", "Find a place where you can watch the sunset.", "Set off early enough to experience the sunrise outdoors.", "Take a short trip without a fixed route and decide what to do as you go.", "At a safe intersection, let a coin decide which way you go.", "Visit a farmers' market in a town you rarely visit.", "Browse a flea market and find something with a story behind it.", "Visit a bookshop in a different neighborhood and browse for ten minutes.", "Visit a small museum or exhibition in your region.", "Find a local monument and read what it commemorates.", "Discover a local sight you have overlooked until now.", "Find a place with an unusual or quirky story.", "Visit a botanical garden or public nature garden.", "Find a lovely spot for a short break during an outing.", "Visit a café you have not tried while travelling or in your region.", "Order a drink in a café that you have never tried before.", "Sit by the window in a café and watch the world go by for ten minutes.", "Try a regional specialty while you are out.", "Buy a snack during an outing from a shop you have never visited.", "Find a snack bar or bakery that is typical of the area.", "Treat yourself to a coffee break somewhere new while you are out.", "Find a restaurant serving regional food and save it for later.", "Ask someone local for a food or café recommendation.", "Buy a small local specialty as a memento of your outing.", "Look for a shop selling local products while you are out.", "While travelling, try a dish whose name you do not recognize.", "On your next trip, visit a market instead of a souvenir shop.", "Ask someone about their favorite place in the area.", "Strike up a conversation with someone while you are out, with no agenda.", "Ask someone to take a photo of you at a beautiful spot.", "Offer to take a photo for someone else.", "Learn the name of a street or square you pass and find out where it comes from.", "Ask in a shop for a tip on what is worth seeing nearby.", "Attend a local event and stay for at least half an hour.", "Find a free event happening today and drop by.", "Drop into a library in a different part of town.", "Visit a place where you have never been on your own.", "Take a solo day trip and plan only how to get there.", "Spend an hour in a public place without constantly checking your phone.", "Deliberately walk part of a journey today instead of driving.", "Cycle along an unfamiliar route and discover a new place to stop.", "Find a short hike with a worthwhile destination.", "Explore a nature trail or educational path nearby.", "Visit a lake and walk at least part of the shoreline.", "Find a bridge with a nice view and stop for a moment.", "Find a safe, public place to watch trains, boats, or planes.", "Visit a harbor or marina if there is one within reach.", "Explore a campsite or campervan stop as inspiration for a future trip.", "Find a viewpoint that could be a stop on a future road trip.", "Plan an overnight stay somewhere you have never visited.", "Look for accommodation for a spontaneous weekend getaway.", "Find and save a train connection for a weekend trip.", "Plan a trip with no more than one change of transport.", "Find a journey you could make by regional train instead of car.", "Choose a destination based only on a beautiful photo and research how to get there.", "Discover a city you have only heard of by name.", "Find a place just across your state or country border for a day trip.", "Visit a place you only saw in passing on an earlier trip.", "Look at an old travel photo and think about where you would like to return.", "Write down three places you would like to discover on your next trip.", "Learn five useful words in the language of a country you want to visit.", "Look up a local custom at your next destination.", "Find out which dish is typical of your next destination.", "Create a small map with three places you want to see at your next destination.", "Find a travel option that lets you deliberately travel slowly.", "Plan a day while travelling without fixed times.", "Think of a destination you could visit outside peak season.", "Find a nice stopover for a longer journey.", "On your next trip, explore the area around your accommodation first.", "Find a walk that takes you away from the tourist center.", "Visit a lesser-known place in a popular holiday region.", "Take three photos of details you would otherwise have missed while out.", "Photograph a detail that captures the character of a place during an outing.", "Capture a lovely travel moment in a short note.", "Pick up a small keepsake while out that fits in your pocket, without taking anything from nature.", "On a trip, find a place where local people go about their everyday lives.", "Take ten minutes while out to simply notice your surroundings.", "Let a recommendation, rather than a search engine, decide your next stop.", "When travelling, check a safe public transport option before taking a taxi.", "Find an accessible walking route or an easy-to-reach viewpoint nearby.", "Find an outing you could still enjoy in bad weather.", "Plan a little outing that costs as little as possible.", "Travel to a destination you normally pass by and take a look around.", "Visit a safe, publicly accessible place at night.", "Find a spot away from bright streets where you can watch the night sky.", "Take an outing using a form of transport you rarely use.", "Choose a different route for the return journey.", "Explore a place using a free walking tour or audio guide.", "Look for a public ferry or boat trip as a possible outing.", "Find a viewpoint you can reach without a car.", "Discover a new favorite spot for your next coffee break on the go.", "Visit a place where you have never stayed for more than five minutes.", "Make time for an unplanned stop on your next outing."];
+  const baseTranslations = {"Ein Tag. Eine Aufgabe. Ein kleines Abenteuer.": "One day. One task. One little adventure.", "Neue Aufgabe anfordern": "Get a new task", "Heute": "Today", "eingesendet von K.": "submitted by K.", "⚡ Tagesquest aufdecken": "⚡ Reveal today's quest", "Quest abschließen": "Complete quest", "➕ Noch eine weitere Aufgabe": "➕ One more task", "Klicke auf den Button, um deine heutige Challenge zu starten.": "Tap the button to start today's challenge.", "📊 Fortschritt & Erfolge": "📊 Progress & achievements", "Dein Abenteuer bisher": "Your adventure so far", "Quests erledigt": "Quests completed", "Aktuelle Serie": "Current streak", "Längste Serie": "Longest streak", "Freigeschaltete Erfolge": "Unlocked achievements", "Schließen": "Close", "Dein Belohnungsstand": "Your rewards", "Streakschutz": "Streak protection", "🎁 Freischaltungen": "🎁 Unlocks", "Sammle XP und schalte Titel frei.": "Earn XP and unlock titles.", "💾 Datensicherung": "💾 Backup", "Backup exportieren": "Export backup", "Backup importieren": "Import backup", "Versteckte App-Verwaltung": "Hidden app controls", "Fünfmal schnell drücken zum Zurücksetzen": "Tap five times quickly to reset", "Reset – fünfmal schnell drücken": "Reset – tap five times quickly", "Quest-Einhorn öffnen": "Open quest unicorn", "Dein Quest-Einhorn": "Your quest unicorn", "Schön, dass du da bist!": "Glad you're here!", "Deine XP: 0": "Your XP: 0", "☕ Kaffee": "☕ Coffee", "🍎 Snack": "🍎 Snack", "🧸 Spielzeug": "🧸 Toy", "Deine heutige Aufgabe wartet auf dich.": "Your task for today is waiting for you.", "Zusatzaufgabe abschließen": "Complete extra task", "✨ Zusatzaufgabe aktiv – wenn du fertig bist, kannst du sie abschließen.": "✨ Extra task active – complete it when you're done.", "Keine Aufgaben im Code hinterlegt.": "No tasks are available in the app.", "Geheimnis gelüftet! Viel Spaß mit deiner Spezial-Quest.": "Secret revealed! Enjoy your special quest.", "Quest aktiv! Viel Spaß bei der Umsetzung.": "Quest active! Have fun completing it.", "🎉 Quest abgeschlossen! Dein Joker ist heute noch verfügbar.": "🎉 Quest completed! Your joker is still available today.", "🎉 Quest abgeschlossen! Komm morgen für deine nächste Tagesquest wieder.": "🎉 Quest completed! Come back tomorrow for your next daily quest.", "🌟 Legendäre Geheim-Quest": "🌟 Legendary secret quest", "Joker einmal benutzen": "Use joker once", "Joker verbraucht – 10-mal schnell tippen zum Aufladen": "Joker used – tap quickly 10 times to recharge", "Joker wieder aufgeladen – einmal tippen für eine neue Aufgabe": "Joker recharged – tap once for a new task", "✨ Easteregg entdeckt! Dein Joker ist wieder aufgeladen. Tippe ihn an, um eine neue Aufgabe zu ziehen.": "✨ Easter egg discovered! Your joker is recharged. Tap it to draw a new task.", "Erster Schritt": "First step", "1 Quest abgeschlossen": "1 quest completed", "Dranbleiber": "Persistent", "5 Quests abgeschlossen": "5 quests completed", "Quest-Profi": "Quest pro", "10 Quests abgeschlossen": "10 quests completed", "Eine Woche": "One week", "7 Tage in Folge": "7 days in a row", "Einhornfreund": "Unicorn friend", "Erstes Einhorn-Leckerli": "First unicorn treat", "Quest-Marathon": "Quest marathon", "10 Quests insgesamt": "10 quests in total", "Abenteuerlustig": "Adventurous", "25 Quests insgesamt": "25 quests in total", "Quest-Neuling": "Quest beginner", "Quest-Legende": "Quest legend", "Abenteuer-Profi": "Adventure pro", "Mutiger Entdecker": "Brave explorer", "Glückstag! Deine nächste abgeschlossene Quest bringt doppelte XP.": "Lucky day! Your next completed quest earns double XP.", "Kleine Sternschnuppe! 15 Bonus-XP für dich.": "A little shooting star! 15 bonus XP for you.", "Gute-Laune-Moment! Heute darfst du deine Quest auf deine eigene Art angehen.": "Good-vibes moment! You can tackle your quest your own way today.", "Überraschungsfund! 10 Bonus-XP sind in deinem Abenteuerbeutel.": "Surprise find! 10 bonus XP are in your adventure bag.", "Du hast einen Streakschutz verdient!": "You earned a streak shield!", "Das Einhorn spielt vergnügt mit seinem neuen Spielzeug!": "The unicorn is happily playing with its new toy!", "Mmmh, eine kleine Kaffeepause!": "Mmm, a little coffee break!", "Knusper-knusper – das hat geschmeckt!": "Crunch, crunch – that was delicious!", "Backup wurde erstellt. Bewahre die JSON-Datei gut auf!": "Backup created. Keep the JSON file somewhere safe!", "Dieses Backup ersetzt deinen aktuellen Tagesquest-Spielstand. Vorher am besten ein Backup exportieren. Wirklich fortfahren?": "This backup will replace your current Daily Quest progress. It is best to export a backup first. Continue?", "Backup wiederhergestellt. Die App wird neu geladen.": "Backup restored. The app will now reload.", "Das Backup konnte nicht gelesen werden. Bitte eine gültige Tagesquest-JSON-Datei auswählen.": "The backup could not be read. Please choose a valid Daily Quest JSON file.", "App wirklich komplett zurücksetzen? Tagesaufgabe, Joker, XP, Streak, Erfolge, Statistik und Einhorn-Fortschritt werden gelöscht. Die Aufgabenliste im HTML bleibt erhalten.": "Really reset the entire app? Today's task, joker, XP, streak, achievements, statistics and unicorn progress will be deleted. The task list in the HTML will remain."};
+  const taskMap = new Map((window.__tqTaskSource || []).map((de, i) => [de, taskEnglish[i]]));
+  const allMap = new Map([...Object.entries(baseTranslations), ...taskMap.entries()]);
+  const reverseMap = new Map([...allMap.entries()].map(([de,en]) => [en,de]));
+  const languageKey = 'tagesquest_language';
+  let lang = localStorage.getItem(languageKey) === 'en' ? 'en' : 'de';
+  const dynamic = (value, language) => {
+    if (language === 'de') return reverseMap.get(value) || value;
+    if (allMap.has(value)) return allMap.get(value);
+    let m;
+    if ((m=value.match(/^✨ (\d+) XP · Level (\d+) · 🛡️ (\d+) Schild(er?)$/))) return `✨ ${m[1]} XP · Level ${m[2]} · 🛡️ ${m[3]} shield${m[3]==='1'?'':'s'}`;
+    if ((m=value.match(/^🔘 ([\d.,]+) Button-Klicks$/))) return `🔘 ${m[1]} button clicks`;
+    if ((m=value.match(/^Deine XP: (\d+)$/))) return `Your XP: ${m[1]}`;
+    if ((m=value.match(/^Aktueller Titel: (.+)\. Nächster Titel ab (\d+) XP\.$/))) return `Current title: ${allMap.get(m[1]) || m[1]}. Next title at ${m[2]} XP.`;
+    if ((m=value.match(/^Quest geschafft! \+(\d+) XP\. Stark gemacht!$/))) return `Quest completed! +${m[1]} XP. Well done!`;
+    if ((m=value.match(/^🎉 Zusatzaufgabe geschafft! \+(\d+) XP\.$/))) return `🎉 Extra task completed! +${m[1]} XP.`;
+    if ((m=value.match(/^Dafür fehlen noch (\d+) XP\. Kein Stress – verdien sie dir in deinem Tempo\.$/))) return `You need ${m[1]} more XP for that. No rush – earn them at your own pace.`;
+    if (language === 'de') {
+      if ((m=value.match(/^✨ (\d+) XP · Level (\d+) · 🛡️ (\d+) shields?$/))) return `✨ ${m[1]} XP · Level ${m[2]} · 🛡️ ${m[3]} Schild${m[3]==='1'?'':'er'}`;
+      if ((m=value.match(/^🔘 ([\d.,]+) button clicks$/))) return `🔘 ${m[1]} Button-Klicks`;
+      if ((m=value.match(/^Your XP: (\d+)$/))) return `Deine XP: ${m[1]}`;
+      if ((m=value.match(/^Current title: (.+)\. Next title at (\d+) XP\.$/))) return `Aktueller Titel: ${reverseMap.get(m[1]) || m[1]}. Nächster Titel ab ${m[2]} XP.`;
+      if ((m=value.match(/^Quest completed! \+(\d+) XP\. Well done!$/))) return `Quest geschafft! +${m[1]} XP. Stark gemacht!`;
+      if ((m=value.match(/^🎉 Extra task completed! \+(\d+) XP\.$/))) return `🎉 Zusatzaufgabe geschafft! +${m[1]} XP.`;
+      if ((m=value.match(/^You need (\d+) more XP for that\. No rush – earn them at your own pace\.$/))) return `Dafür fehlen noch ${m[1]} XP. Kein Stress – verdien sie dir in deinem Tempo.`;
+      return reverseMap.get(value) || value;
+    }
+    return value;
+  };
+  const translateNode = node => {
+    if (node.nodeType !== Node.TEXT_NODE || !node.nodeValue.trim()) return;
+    const old = node.nodeValue;
+    const trimmed = old.trim();
+    const next = dynamic(trimmed, lang);
+    if (next !== trimmed) node.nodeValue = old.replace(trimmed, next);
+  };
+  const translateAttributes = root => {
+    const elements = [root, ...(root.querySelectorAll ? root.querySelectorAll('[title],[aria-label]') : [])].filter(Boolean);
+    for (const el of elements) {
+      for (const attr of ['title','aria-label']) {
+        if (!el.hasAttribute || !el.hasAttribute(attr)) continue;
+        const value = el.getAttribute(attr);
+        const translated = dynamic(value, lang);
+        if (translated !== value) el.setAttribute(attr, translated);
+      }
+    }
+  };
+  const walk = () => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node; while ((node=walker.nextNode())) translateNode(node);
+    translateAttributes(document.body);
+  };
+  const dateText = () => new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'de-DE', {weekday:'long',day:'numeric',month:'long'});
+  const setLanguage = next => {
+    lang = next === 'en' ? 'en' : 'de';
+    localStorage.setItem(languageKey, lang);
+    document.documentElement.lang = lang;
+    const de=document.getElementById('langDE'), en=document.getElementById('langEN');
+    de.classList.toggle('active',lang==='de'); en.classList.toggle('active',lang==='en');
+    de.setAttribute('aria-pressed',String(lang==='de')); en.setAttribute('aria-pressed',String(lang==='en'));
+    if (typeof formattedToday !== 'undefined') formattedToday = dateText();
+    if (typeof updateUI === 'function') updateUI();
+    walk();
+    const badge=document.getElementById('dateBadge');
+    if (badge && !(badge.classList.contains('legendary'))) badge.textContent=dateText();
+    document.title = lang === 'en' ? 'Daily Quest' : 'Tagesquest';
+    const appleTitle=document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (appleTitle) appleTitle.content = lang === 'en' ? 'Daily Quest' : 'Tagesquest';
+  };
+  // Build an exact German-task lookup from the app's original, canonical task pool.
+  try {
+    const source = Array.from(document.querySelectorAll('script')).map(s=>s.textContent).join('\
+');
+    const match = source.match(/const aufgabenListe = \[(.*?)\];/s);
+    if (match) {
+      const values = [...match[1].matchAll(/"((?:\\.|[^"\\])*)"/g)].map(m=>{try{return JSON.parse('"'+m[1]+'"').replace(/^\[(?:drinnen|draußen|draussen)\]\s*/i,'').trim();}catch{return ''}}).filter(Boolean);
+      window.__tqTaskSource = values;
+    }
+  } catch(e) {}
+  // Rebuild task map now that the canonical source list has been read.
+  const sourceTasks = window.__tqTaskSource || [];
+  taskMap.clear(); sourceTasks.forEach((de,i)=>{ if(taskEnglish[i]) taskMap.set(de,taskEnglish[i]); });
+  allMap.clear(); Object.entries(baseTranslations).forEach(([de,en])=>allMap.set(de,en));
+  taskMap.forEach((en,de)=>allMap.set(de,en));
+  reverseMap.clear(); allMap.forEach((en,de)=>reverseMap.set(en,de));
+  const observer = new MutationObserver(records => {
+    for (const r of records) {
+      if (r.type === 'characterData') translateNode(r.target);
+      else if (r.type === 'attributes') translateAttributes(r.target);
+      else r.addedNodes.forEach(n=>{ if(n.nodeType===Node.TEXT_NODE) translateNode(n); else if(n.nodeType===Node.ELEMENT_NODE){ const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT); let t; while((t=w.nextNode())) translateNode(t); translateAttributes(n); } });
+    }
+  });
+  observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label']});
+  document.getElementById('langDE').addEventListener('click',()=>setLanguage('de'));
+  document.getElementById('langEN').addEventListener('click',()=>setLanguage('en'));
+  const oldConfirm=window.confirm.bind(window), oldAlert=window.alert.bind(window);
+  window.confirm = message => oldConfirm(dynamic(String(message),lang));
+  window.alert = message => oldAlert(dynamic(String(message),lang));
+  // Translate the already-rendered page and initialize the saved preference.
+  setLanguage(lang);
+})();
+</script>\n
 </body>
 </html>
 
