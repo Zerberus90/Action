@@ -1,2544 +1,1259 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#1E2022">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tagesquest">
-<title>Tagesquest</title>
-
-<style>
-:root {
-  --bg: #1E2022;
-  --panel: #282B2D;
-  --panel2: #303A29;
-  --lime: #B7F34A;
-  --lime-dark: #91C832;
-  --text: #F4F1E8;
-  --muted: #A7AAA0;
-  --border: rgba(255,255,255,.09);
-  --danger: #F07878;
-  --gold: #F4CA68;
-  --shadow: 0 12px 35px rgba(0,0,0,.25);
-}
-
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-}
-
-html {
-  min-height: 100%;
-  background: var(--bg);
-  overscroll-behavior: none;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  padding: 18px 14px 40px;
-  background:
-    radial-gradient(ellipse at 50% -15%, rgba(183,243,74,.09), transparent 55%),
-    var(--bg);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
-}
-
-button, input, select {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-button:focus-visible {
-  outline: 2px solid var(--lime);
-  outline-offset: 3px;
-}
-
-.app {
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-}
-
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin: 4px 2px 20px;
-}
-
-.brand {
-  min-width: 0;
-}
-
-.brand h1 {
-  margin: 0;
-  font-size: 25px;
-  line-height: 1.15;
-  letter-spacing: -.7px;
-  font-weight: 850;
-}
-
-.brand p {
-  margin: 5px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.top-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.icon-button {
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--panel);
-  color: var(--text);
-  font-size: 19px;
-  display: grid;
-  place-items: center;
-}
-
-.icon-button:active,
-.category-button:active,
-button.primary:active,
-button.secondary:active {
-  transform: scale(.96);
-}
-
-.card {
-  padding: 20px;
-  margin-bottom: 14px;
-  border: 1px solid var(--border);
-  border-radius: 23px;
-  background: linear-gradient(145deg, rgba(255,255,255,.035), transparent 70%), var(--panel);
-  box-shadow: var(--shadow);
-}
-
-.category-picker {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin: 0 0 18px;
-}
-
-.category-button {
-  position: relative;
-  min-height: 76px;
-  border: 1px solid var(--border);
-  border-radius: 19px;
-  background: #25282A;
-  color: var(--text);
-  font-size: 35px;
-  display: grid;
-  place-items: center;
-  transition: .18s ease;
-}
-
-.category-button.selected {
-  color: var(--lime);
-  border: 2px solid var(--lime);
-  background: rgba(183,243,74,.10);
-  box-shadow: 0 0 0 3px rgba(183,243,74,.07);
-}
-
-.category-button.selected::after {
-  content: "";
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  bottom: 8px;
-  background: var(--lime);
-}
-
-.category-button.animating {
-  animation: categoryPop .75s ease;
-}
-
-@keyframes categoryPop {
-  0% { transform: scale(1); }
-  20% { transform: scale(.88) rotate(-5deg); }
-  45% { transform: scale(1.12) rotate(4deg); }
-  70% { transform: scale(.97) rotate(-2deg); }
-  100% { transform: scale(1); }
-}
-
-.quest-card {
-  position: relative;
-  overflow: hidden;
-  min-height: 230px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(183,243,74,.12), transparent 65%),
-    var(--panel);
-}
-
-.quest-kicker {
-  color: var(--lime);
-  text-transform: uppercase;
-  letter-spacing: 1.7px;
-  font-size: 10px;
-  font-weight: 800;
-  margin-bottom: 15px;
-}
-
-.quest-text {
-  font-size: clamp(21px, 5vw, 27px);
-  line-height: 1.35;
-  font-weight: 750;
-  letter-spacing: -.5px;
-  overflow-wrap: anywhere;
-  min-height: 76px;
-  display: grid;
-  place-items: center;
-}
-
-.quest-credit {
-  margin-top: 15px;
-  color: var(--muted);
-  font-size: 10px;
-}
-
-.quest-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 18px;
-}
-
-button.primary,
-button.secondary,
-button.danger {
-  border: 0;
-  border-radius: 15px;
-  min-height: 49px;
-  padding: 12px 15px;
-  font-size: 14px;
-  font-weight: 800;
-  transition: transform .12s ease, opacity .12s ease;
-}
-
-button.primary {
-  background: var(--lime);
-  color: #20251A;
-}
-
-button.secondary {
-  background: #3A3E3D;
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-
-button.danger {
-  background: rgba(240,120,120,.13);
-  color: var(--danger);
-  border: 1px solid rgba(240,120,120,.25);
-}
-
-button:disabled {
-  opacity: .4;
-  cursor: default;
-  transform: none !important;
-}
-
-.full-width {
-  width: 100%;
-}
-
-.section-title {
-  margin: 0 0 13px;
-  font-size: 13px;
-  font-weight: 850;
-  letter-spacing: .3px;
-}
-
-.muted {
-  color: var(--muted);
-}
-
-.small {
-  font-size: 11px;
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
-}
-
-.stat-box {
-  min-width: 0;
-  padding: 13px 8px;
-  border-radius: 15px;
-  text-align: center;
-  background: rgba(255,255,255,.045);
-}
-
-.stat-value {
-  color: var(--lime);
-  font-size: 22px;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-}
-
-.stat-label {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 10px;
-}
-
-.progress-track {
-  height: 9px;
-  overflow: hidden;
-  border-radius: 20px;
-  background: rgba(255,255,255,.09);
-}
-
-.progress-fill {
-  width: 0%;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--lime-dark), var(--lime));
-  transition: width .45s ease;
-}
-
-.progress-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 0 0 8px;
-  font-size: 11px;
-  color: var(--muted);
-}
-
-.badge-list {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 9px;
-}
-
-.achievement {
-  padding: 12px;
-  min-height: 70px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: rgba(255,255,255,.035);
-}
-
-.achievement.locked {
-  opacity: .38;
-  filter: grayscale(1);
-}
-
-.achievement strong {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 12px;
-}
-
-.achievement span {
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.35;
-}
-
-.unicorn-card {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.unicorn-avatar {
-  width: 66px;
-  height: 66px;
-  flex: 0 0 66px;
-  display: grid;
-  place-items: center;
-  border-radius: 20px;
-  background: var(--panel2);
-  font-size: 39px;
-  animation: unicornFloat 3s ease-in-out infinite;
-}
-
-@keyframes unicornFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-
-.unicorn-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.unicorn-info strong {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 14px;
-}
-
-.unicorn-info p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-.unicorn-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 13px;
-}
-
-.unicorn-actions button {
-  min-height: 37px;
-  padding: 8px 11px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: rgba(255,255,255,.05);
-  color: var(--text);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.language-select {
-  min-height: 38px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--panel);
-  color: var(--text);
-  font-size: 12px;
-}
-
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
-  background: rgba(0,0,0,.72);
-}
-
-.overlay.show {
-  display: flex;
-}
-
-.modal {
-  width: 100%;
-  max-width: 430px;
-  max-height: 85vh;
-  overflow: auto;
-  padding: 22px;
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  background: #292D2E;
-  box-shadow: var(--shadow);
-}
-
-.modal h2 {
-  margin: 0 0 12px;
-  font-size: 19px;
-}
-
-.modal p {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.modal-actions {
-  display: flex;
-  gap: 9px;
-  margin-top: 18px;
-}
-
-.modal-actions button {
-  flex: 1;
-}
-
-.toast {
-  position: fixed;
-  z-index: 50;
-  left: 50%;
-  bottom: 25px;
-  transform: translate(-50%, 20px);
-  opacity: 0;
-  pointer-events: none;
-  max-width: calc(100vw - 30px);
-  padding: 12px 17px;
-  border: 1px solid rgba(183,243,74,.3);
-  border-radius: 14px;
-  background: #303A29;
-  color: var(--text);
-  text-align: center;
-  font-size: 12px;
-  font-weight: 700;
-  transition: .25s ease;
-}
-
-.toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-.confetti {
-  position: fixed;
-  z-index: 60;
-  top: -15px;
-  width: 8px;
-  height: 12px;
-  pointer-events: none;
-  animation: confettiFall 2.4s linear forwards;
-}
-
-@keyframes confettiFall {
-  to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
-}
-
-.hidden {
-  display: none !important;
-}
-
-.footer {
-  padding: 12px 0 5px;
-  text-align: center;
-  color: #777D75;
-  font-size: 10px;
-}
-
-@media (max-width: 370px) {
-  body { padding: 13px 10px 30px; }
-  .card { padding: 16px; }
-  .category-button { min-height: 67px; font-size: 31px; }
-  .brand h1 { font-size: 22px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: .01ms !important;
-  }
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tagesquest</title>
+
+    <!-- Web-App Einstellungen für iOS & Android -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Tagesquest">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1e2022">
+
+    <!-- Eingebettetes Moosgrün-Icon für den Homescreen -->
+    <link rel="apple-touch-icon" id="appleTouchIcon">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234a6b48'/%3E%3Ctext x='50%25' y='54%25' font-size='260' text-anchor='middle' dominant-baseline='middle'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
+    <link rel="manifest" id="appManifest">
+
+    <style>
+        :root {
+            --primary: #4a6b48;
+            --primary-hover: #3b5739;
+            --badge-bg: #e7efe6;
+            --bg: #1e2022;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --done-bg: #e7efe6;
+            --done-text: #2f4d2d;
+            --gold: #d97706;
+            --gold-bg: #fef3c7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            touch-action: manipulation;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: env(safe-area-inset-top, 1.5rem) 1.5rem env(safe-area-inset-bottom, 1.5rem) 1.5rem;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        header h1 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: #f1f5f9;
+            user-select: none;
+            cursor: default;
+            display: inline-block;
+            transition: transform 0.1s ease;
+        }
+
+        header h1:active {
+            transform: scale(0.96);
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            margin-top: 0.25rem;
+        }
+
+        .card {
+            position: relative;
+            background: var(--card);
+            border-radius: 20px;
+            padding: 2.25rem 1.75rem 1.75rem 1.75rem;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.35);
+            border: 2px solid transparent;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.35rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card.legendary {
+            border-color: #f59e0b;
+            box-shadow: 0 20px 45px -10px rgba(245, 158, 11, 0.3);
+        }
+
+        /* Kategorie-Switch oben links */
+        .category-switch {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            display: flex;
+            gap: 0.35rem;
+        }
+
+        .btn-cat {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: #f8fafc;
+            border: 1px solid var(--border);
+            font-size: 1.15rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.5;
+            transition: all 0.15s ease;
+        }
+
+        .btn-cat:hover {
+            opacity: 0.85;
+            transform: scale(1.06);
+        }
+
+        .btn-cat.active {
+            opacity: 1;
+            background-color: var(--badge-bg);
+            border-color: var(--primary);
+            box-shadow: 0 2px 6px rgba(74, 107, 72, 0.2);
+            transform: scale(1.06);
+        }
+
+        /* Joker oben rechts */
+        .btn-joker {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #f8fafc;
+            border: 1px solid var(--border);
+            font-size: 1.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .btn-joker:hover:not(:disabled) {
+            background-color: #fef3c7;
+            border-color: #f59e0b;
+            transform: scale(1.08);
+        }
+
+        .btn-joker:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .btn-joker:disabled {
+            opacity: 0.3;
+            cursor: default;
+        }
+
+        .btn-joker.spent {
+            opacity: 0.3;
+            cursor: pointer;
+            filter: grayscale(1);
+        }
+
+        .badge {
+            background: var(--badge-bg);
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            letter-spacing: 0.05em;
+            margin-top: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .badge.legendary {
+            background: var(--gold-bg);
+            color: var(--gold);
+        }
+
+        .quest-box {
+            min-height: 6.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem;
+        }
+
+        .quest-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .quest-mystery {
+            font-size: 1.2rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-complete {
+            background-color: #3d6b47;
+        }
+
+        .btn-complete:hover {
+            background-color: #2f5437;
+        }
+
+        .status-box {
+            width: 100%;
+            font-size: 0.9rem;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            background: #f1f5f9;
+            color: var(--muted);
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .status-box.completed {
+            background: var(--done-bg);
+            color: var(--done-text);
+            font-weight: 600;
+        }
+
+        .progress-panel {
+            width: 100%;
+            display: none;
+            gap: 0.85rem;
+            text-align: left;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1rem;
+        }
+        .progress-panel.open { display: grid; animation: reveal 0.25s ease-out; }
+        .progress-heading { font-weight: 800; color: var(--primary); }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.6rem;
+        }
+        .stat-tile {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.7rem;
+        }
+        .stat-number { display: block; font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+        .stat-label { display: block; color: var(--muted); font-size: 0.75rem; margin-top: 0.15rem; }
+        .achievement-list { display: grid; gap: 0.45rem; }
+        .achievement {
+            display: flex; align-items: center; gap: 0.55rem;
+            padding: 0.5rem 0.6rem; border-radius: 9px;
+            background: white; border: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+        .achievement.locked { opacity: 0.42; filter: grayscale(1); }
+        .panel-actions { display: flex; gap: 0.5rem; }
+        .btn-small {
+            border: 1px solid var(--border); background: white; color: var(--muted);
+            border-radius: 9px; padding: 0.55rem 0.75rem; font-size: 0.82rem; cursor: pointer;
+        }
+        .quiet-reset {
+            align-self: flex-end; border: 0; background: transparent; color: #94a3b8;
+            opacity: 0.28; font-size: 0.72rem; padding: 0.25rem 0.4rem; cursor: pointer;
+        }
+        .quiet-reset:active { opacity: 0.8; }
+        .secret-reset-wrap { display: block; width: 100%; margin: 7px 0 0; padding: 0; text-align: left; }
+        .secret-reset-dot { padding: 2px 6px; border: 1px solid #59615b; border-radius: 5px; background: #303531; color: #929b94; opacity: 0.58; font-size: 0.58rem; line-height: 1.1; letter-spacing: 0.01em; cursor: pointer; transition: opacity 0.15s, background 0.15s; }
+        .secret-reset-dot:hover, .secret-reset-dot:focus-visible { opacity: 1; background: #414943; outline: 1px solid #87958a; }
+        .secret-reset-dot:active { background: #505b52; }
+        @keyframes reveal {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-reveal { animation: reveal 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+        .animate-success { animation: successPop 0.55s cubic-bezier(.2,1.4,.4,1); }
+        @keyframes successPop {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.055) rotate(-1deg); }
+            65% { transform: scale(0.985) rotate(1deg); }
+            100% { transform: scale(1); }
+        }
+
+        .quest-box { min-height: 10rem; height: 10rem; width: 100%; overflow: auto; }
+        .quest-text, .quest-mystery { max-width: 100%; text-align: center; overflow-wrap: anywhere; }
+        .extra-btn { background:#64748b; }
+        .unicorn-entry { position:fixed; right:12px; bottom:18px; z-index:20; border:0; border-radius:50%; width:54px; height:54px; font-size:1.7rem; background:#fff; box-shadow:0 4px 18px #0005; cursor:pointer; }
+        .unicorn-panel { display:none; position:fixed; right:12px; bottom:82px; z-index:21; width:min(310px, calc(100vw - 24px)); background:#fff; color:#1e293b; border-radius:18px; padding:1rem; box-shadow:0 12px 35px #0006; text-align:center; }
+        .unicorn-panel.open { display:grid; gap:.7rem; animation:reveal .25s ease-out; }
+        .unicorn-face { font-size:3.5rem; display:block; }
+        .unicorn-actions { display:grid; grid-template-columns:repeat(3,1fr); gap:.4rem; }
+        .unicorn-actions button { border:1px solid var(--border); background:#f8fafc; border-radius:10px; padding:.6rem .2rem; font-size:.8rem; cursor:pointer; }
+        .event-toast { display:none; position:fixed; z-index:30; top:18px; left:50%; transform:translateX(-50%); width:min(340px, calc(100vw - 28px)); background:#fff7d6; color:#713f12; border:1px solid #fbbf24; border-radius:15px; padding:1rem; text-align:center; box-shadow:0 8px 28px #0005; }
+        .event-toast.show { display:block; animation:reveal .35s ease-out; }
+        .meta-line { color:#64748b; font-size:.82rem; text-align:center; }
+        .quest-attribution { color:#84908a; font-size:.68rem; text-align:center; margin-top:-.55rem; letter-spacing:.02em; }
+        .backup-row { display:flex; flex-wrap:wrap; gap:.45rem; }
+        .unicorn-bounce { animation:unicornBounce .65s ease; }
+        @keyframes unicornBounce { 0%,100%{transform:translateY(0) rotate(0)} 35%{transform:translateY(-15px) rotate(-8deg)} 70%{transform:translateY(-4px) rotate(8deg)} }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+    </style>
 </head>
-
 <body>
-<div class="app" id="app">
 
-  <header class="topbar">
-    <div class="brand">
-      <h1>✨ Tagesquest</h1>
-      <p id="subtitle">Ein Tag. Eine Aufgabe. Ein kleines Abenteuer.</p>
+<canvas id="confettiCanvas"></canvas>
+
+<div class="container">
+    <header>
+        <h1 id="appTitle">✨ Tagesquest</h1>
+        <p>Ein Tag. Eine Aufgabe. Ein kleines Abenteuer.</p>
+    </header>
+
+    <div class="card" id="questCard">
+        <button class="btn-joker" id="jokerBtn" disabled title="Neue Aufgabe anfordern" aria-label="Neue Aufgabe anfordern">🔄</button>
+        
+        <span class="badge" id="dateBadge">Heute</span>
+
+        <div class="quest-box">
+            <div class="quest-mystery" id="questDisplay">
+                Deine heutige Aufgabe wartet auf dich.
+            </div>
+        </div>
+        <div id="questAttribution" class="quest-attribution" style="display:none;">eingesendet von K.</div>
+
+        <button class="btn" id="revealBtn">⚡ Tagesquest aufdecken</button>
+        <button class="btn btn-complete" id="doneBtn" style="display: none;">Quest abschließen</button>
+        <button class="btn extra-btn" id="extraQuestBtn" style="display:none;">➕ Noch eine weitere Aufgabe</button>
+
+        <div class="status-box" id="statusInfo">
+            Klicke auf den Button, um deine heutige Challenge zu starten.
+        </div>
+        <button class="btn-small" id="statsToggle" type="button">📊 Fortschritt & Erfolge</button>
+        <section class="progress-panel" id="progressPanel" aria-live="polite">
+            <div class="progress-heading">Dein Abenteuer bisher</div>
+            <div class="stats-grid">
+                <div class="stat-tile"><span class="stat-number" id="statTotal">0</span><span class="stat-label">Quests erledigt</span></div>
+                <div class="stat-tile"><span class="stat-number" id="statStreak">0 🔥</span><span class="stat-label">Aktuelle Serie</span></div>
+                <div class="stat-tile"><span class="stat-number" id="statBest">0</span><span class="stat-label">Längste Serie</span></div>
+            </div>
+            <div class="progress-heading">Freigeschaltete Erfolge</div>
+            <div class="achievement-list" id="achievementList"></div>
+            <div class="panel-actions">
+                <button class="btn-small" id="closeStats" type="button">Schließen</button>
+            </div>
+        </section>
+
+        <div class="meta-line" id="gameMeta">✨ 0 XP · Level 1 · 🛡️ 1 Schild</div>
+        <div class="meta-line" id="buttonCounter">🔘 0 Button-Klicks</div>
+        <div class="progress-panel" id="gamePanel" style="display:grid;">
+            <div class="progress-heading">Dein Belohnungsstand</div>
+            <div class="stats-grid">
+                <div class="stat-tile"><span class="stat-number" id="statXP">0</span><span class="stat-label">XP</span></div>
+                <div class="stat-tile"><span class="stat-number" id="statLevel">1</span><span class="stat-label">Level</span></div>
+                <div class="stat-tile"><span class="stat-number" id="statShields">1</span><span class="stat-label">Streakschutz</span></div>
+            </div>
+            <div class="progress-heading">🎁 Freischaltungen</div>
+            <div id="rewardStatus" class="meta-line">Sammle XP und schalte Titel frei.</div>
+            <div class="progress-heading">💾 Datensicherung</div>
+            <div class="backup-row"><button class="btn-small" id="exportBackup">Backup exportieren</button><button class="btn-small" id="importBackup">Backup importieren</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div>
+            <div class="secret-reset-wrap" aria-label="Versteckte App-Verwaltung"><button class="secret-reset-dot" id="resetBtn" type="button" title="Fünfmal schnell drücken zum Zurücksetzen" aria-label="Reset – fünfmal schnell drücken">Reset</button></div>
+        </div>
+
     </div>
-
-    <div class="top-actions">
-      <select class="language-select" id="languageSelect" aria-label="Sprache">
-        <option value="de">🇩🇪 DE</option>
-        <option value="en">🇬🇧 EN</option>
-      </select>
-      <button class="icon-button" id="jokerButton" aria-label="Joker" title="Joker">🃏</button>
-    </div>
-  </header>
-
-  <main>
-    <section class="card">
-      <div class="category-picker" aria-label="Aufgabenbereich">
-        <button class="category-button selected" data-category="home" aria-label="Zuhause" title="Zuhause">🏡</button>
-        <button class="category-button" data-category="travel" aria-label="Unterwegs" title="Unterwegs">✈️</button>
-        <button class="category-button" data-category="photo" aria-label="Fotoquests" title="Fotoquests">📸</button>
-      </div>
-
-      <div class="quest-card card" style="margin:0;padding:22px 16px;">
-        <div class="quest-kicker" id="questKicker">DEINE TAGESQUEST</div>
-        <div class="quest-text" id="questText">Dein nächstes kleines Abenteuer wartet.</div>
-        <div class="quest-credit" id="questCredit"></div>
-      </div>
-
-      <div class="quest-actions">
-        <button class="primary" id="completeButton">✓ Geschafft!</button>
-        <button class="secondary" id="newQuestButton">↻ Neue Quest</button>
-      </div>
-
-      <button class="secondary full-width" id="extraQuestButton" style="margin-top:10px;">
-        ✨ Noch eine Quest
-      </button>
-    </section>
-
-    <section class="card">
-      <h2 class="section-title" id="progressTitle">DEIN FORTSCHRITT</h2>
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-value" id="xpValue">0</div>
-          <div class="stat-label" id="xpLabel">XP</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-value" id="levelValue">1</div>
-          <div class="stat-label" id="levelLabel">Level</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-value" id="streakValue">0 🔥</div>
-          <div class="stat-label" id="streakLabel">Tage in Folge</div>
-        </div>
-      </div>
-
-      <div style="margin-top:17px;">
-        <div class="progress-row">
-          <span id="levelProgressLabel">Fortschritt zum nächsten Level</span>
-          <span id="levelProgressText">0 / 100 XP</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="levelProgress"></div>
-        </div>
-      </div>
-
-      <div class="progress-row" style="margin-top:15px;">
-        <span id="shieldLabel">Streakschutz</span>
-        <strong id="shieldValue" style="color:var(--lime);">🛡️ 1</strong>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 class="section-title" id="unicornTitle">🦄 DEIN QUEST-BEGLEITER</h2>
-      <div class="unicorn-card">
-        <div class="unicorn-avatar" id="unicornAvatar">🦄</div>
-        <div class="unicorn-info">
-          <strong id="unicornName">Flocke</strong>
-          <p id="unicornMood">Flocke freut sich auf ein neues Abenteuer.</p>
-          <p id="unicornLevel" style="margin-top:5px;">Begleiter-Level 1</p>
-        </div>
-      </div>
-      <div class="unicorn-actions">
-        <button id="feedCoffee">☕ Kaffee</button>
-        <button id="feedSnack">🍎 Snack</button>
-        <button id="playUnicorn">🧸 Spielen</button>
-        <button id="petUnicorn">💚 Streicheln</button>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 class="section-title" id="achievementsTitle">🏆 ERFOLGE</h2>
-      <div class="badge-list" id="achievementList"></div>
-    </section>
-
-    <section class="card">
-      <h2 class="section-title" id="statsTitle">📊 STATISTIK</h2>
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-value" id="totalCompleted">0</div>
-          <div class="stat-label" id="totalCompletedLabel">Quests erledigt</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-value" id="bestStreak">0</div>
-          <div class="stat-label" id="bestStreakLabel">Bester Streak</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-value" id="totalDays">0</div>
-          <div class="stat-label" id="totalDaysLabel">Aktive Tage</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 class="section-title" id="backupTitle">⚙️ DATEN & BACKUP</h2>
-      <div class="quest-actions">
-        <button class="secondary" id="exportButton">⬇ Backup erstellen</button>
-        <button class="secondary" id="importButton">⬆ Backup laden</button>
-      </div>
-      <input type="file" id="importFile" accept="application/json,.json" class="hidden">
-      <p class="muted small" id="backupHint" style="margin:12px 0 0;">
-        Sichere deinen Spielstand regelmäßig, damit deine Fortschritte erhalten bleiben.
-      </p>
-    </section>
-  </main>
-
-  <footer class="footer">Tagesquest · Ein kleines Abenteuer pro Tag</footer>
 </div>
-
-<div class="overlay" id="modalOverlay">
-  <div class="modal">
-    <h2 id="modalTitle">Hinweis</h2>
-    <p id="modalText"></p>
-    <div class="modal-actions">
-      <button class="secondary" id="modalCancel">Abbrechen</button>
-      <button class="primary" id="modalConfirm">Okay</button>
-    </div>
+<button class="unicorn-entry" id="unicornToggle" aria-label="Quest-Einhorn öffnen">🦄</button>
+<section class="unicorn-panel" id="unicornPanel">
+  <span class="unicorn-face" id="unicornFace">🦄</span>
+  <strong>Dein Quest-Einhorn</strong>
+  <div id="unicornMood" class="meta-line">Schön, dass du da bist!</div>
+  <div class="meta-line" id="unicornXP">Deine XP: 0</div>
+  <div class="unicorn-actions">
+    <button data-treat="coffee">☕ Kaffee<br>15 XP</button>
+    <button data-treat="snack">🍎 Snack<br>25 XP</button>
+    <button data-treat="toy">🧸 Spielzeug<br>40 XP</button>
   </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-const TASKS_HOME = [
-{de:"Räume eine Schublade auf.",en:"Tidy one drawer."},
-{de:"Sortiere fünf Dinge aus, die du nicht mehr brauchst.",en:"Sort out five things you no longer need."},
-{de:"Wische eine Ablagefläche ab.",en:"Wipe down one surface."},
-{de:"Lüfte für zehn Minuten.",en:"Air out your home for ten minutes."},
-{de:"Räume deine Schuhe ordentlich hin.",en:"Put your shoes away neatly."},
-{de:"Wechsle deine Bettwäsche.",en:"Change your bedsheets."},
-{de:"Räume deinen Nachttisch auf.",en:"Tidy your bedside table."},
-{de:"Gieße deine Pflanzen.",en:"Water your plants."},
-{de:"Entferne welke Blätter von einer Pflanze.",en:"Remove dead leaves from a plant."},
-{de:"Wische den Spiegel im Bad.",en:"Clean the bathroom mirror."},
-{de:"Putze einen Wasserhahn.",en:"Clean one tap."},
-{de:"Räume deine Arbeitsfläche frei.",en:"Clear your workspace."},
-{de:"Sortiere deine Post.",en:"Sort your mail."},
-{de:"Entsorge alte Werbeprospekte.",en:"Throw away old advertising leaflets."},
-{de:"Räume fünf Dinge an ihren Platz.",en:"Put five things back where they belong."},
-{de:"Sauge einen Raum.",en:"Vacuum one room."},
-{de:"Wische einen kleinen Bereich des Bodens.",en:"Mop a small section of the floor."},
-{de:"Reinige eine Türklinke.",en:"Clean one door handle."},
-{de:"Wische Lichtschalter ab.",en:"Wipe down light switches."},
-{de:"Sortiere deine Schlüssel.",en:"Organise your keys."},
-{de:"Räume eine Tasche aus.",en:"Empty out one bag."},
-{de:"Packe eine Tasche für morgen.",en:"Pack a bag for tomorrow."},
-{de:"Sortiere deine Socken.",en:"Sort your socks."},
-{de:"Lege deine Kleidung für morgen bereit.",en:"Lay out your clothes for tomorrow."},
-{de:"Hänge herumliegende Kleidung auf.",en:"Hang up any clothes lying around."},
-{de:"Räume einen Stapel Papier weg.",en:"Put away a pile of paper."},
-{de:"Sortiere einen kleinen Bereich deines Kleiderschranks.",en:"Organise a small section of your wardrobe."},
-{de:"Reinige deine Brille oder Sonnenbrille.",en:"Clean your glasses or sunglasses."},
-{de:"Wische deinen Schreibtisch ab.",en:"Wipe down your desk."},
-{de:"Ordne deine Kabel.",en:"Organise your cables."},
-{de:"Lade ein Gerät vollständig auf.",en:"Fully charge one device."},
-{de:"Lösche zehn unnötige Fotos auf deinem Handy.",en:"Delete ten unnecessary photos from your phone."},
-{de:"Sortiere fünf Apps auf deinem Handy.",en:"Organise five apps on your phone."},
-{de:"Leere deinen Download-Ordner.",en:"Clear out your downloads folder."},
-{de:"Beantworte eine Nachricht, die du aufgeschoben hast.",en:"Reply to a message you've been putting off."},
-{de:"Lösche fünf unnötige E-Mails.",en:"Delete five unnecessary emails."},
-{de:"Räume deinen Browser auf.",en:"Tidy up your browser."},
-{de:"Mache ein Backup wichtiger Dateien.",en:"Back up important files."},
-{de:"Sortiere deine digitalen Notizen.",en:"Organise your digital notes."},
-{de:"Stelle deinen Wecker für morgen.",en:"Set your alarm for tomorrow."},
-{de:"Trinke ein großes Glas Wasser.",en:"Drink a large glass of water."},
-{de:"Bereite dir einen Kaffee oder Tee zu.",en:"Make yourself a coffee or tea."},
-{de:"Probiere ein neues Getränk aus.",en:"Try a new drink."},
-{de:"Bereite einen kleinen Snack vor.",en:"Prepare a small snack."},
-{de:"Schneide Obst für später auf.",en:"Cut up some fruit for later."},
-{de:"Räume die Küchenarbeitsplatte auf.",en:"Clear the kitchen counter."},
-{de:"Wische den Esstisch ab.",en:"Wipe down the dining table."},
-{de:"Reinige die Spüle.",en:"Clean the kitchen sink."},
-{de:"Räume den Kühlschrank kurz auf.",en:"Give the fridge a quick tidy."},
-{de:"Entsorge abgelaufene Lebensmittel.",en:"Throw away expired food."},
-{de:"Sortiere ein Fach im Küchenschrank.",en:"Organise one kitchen cupboard shelf."},
-{de:"Reinige die Mikrowelle.",en:"Clean the microwave."},
-{de:"Wische den Herd ab.",en:"Wipe down the stove."},
-{de:"Fülle deine Vorräte auf der Einkaufsliste nach.",en:"Add household essentials to your shopping list."},
-{de:"Räume sauberes Geschirr weg.",en:"Put away clean dishes."},
-{de:"Spüle fünf Teile von Hand.",en:"Wash five items by hand."},
-{de:"Wechsle das Geschirrtuch.",en:"Replace the kitchen towel."},
-{de:"Reinige den Kaffeemaschinenbereich.",en:"Clean the coffee machine area."},
-{de:"Entkalke einen kleinen Gegenstand.",en:"Descale one small item."},
-{de:"Bereite eine einfache Mahlzeit vor.",en:"Prepare a simple meal."},
-{de:"Koche etwas, das du lange nicht gegessen hast.",en:"Cook something you haven't eaten in a while."},
-{de:"Probiere ein neues Gewürz aus.",en:"Try a new spice."},
-{de:"Räume Gewürze ordentlich ein.",en:"Organise your spices."},
-{de:"Plane eine Mahlzeit für morgen.",en:"Plan a meal for tomorrow."},
-{de:"Schreibe drei Dinge auf, die du einkaufen musst.",en:"Write down three things you need to buy."},
-{de:"Reinige einen Bereich deiner Dunstabzugshaube.",en:"Clean one part of your extractor hood."},
-{de:"Wische eine Schrankfront ab.",en:"Wipe down one cupboard door."},
-{de:"Leere einen kleinen Mülleimer.",en:"Empty one small bin."},
-{de:"Bringe den Müll raus.",en:"Take out the rubbish."},
-{de:"Wechsle den Müllbeutel.",en:"Replace the bin bag."},
-{de:"Reinige den Bereich um den Mülleimer.",en:"Clean the area around the bin."},
-{de:"Räume deine Vorratsdose auf.",en:"Tidy up your food containers."},
-{de:"Sortiere Deckel und Dosen.",en:"Sort your lids and containers."},
-{de:"Wische eine Fensterbank ab.",en:"Wipe down one windowsill."},
-{de:"Reinige ein Fenster an einer kleinen Stelle.",en:"Clean a small section of one window."},
-{de:"Entferne Staub von einem Regal.",en:"Dust one shelf."},
-{de:"Räume ein Bücherregal-Fach auf.",en:"Tidy one section of a bookshelf."},
-{de:"Sortiere drei Bücher aus.",en:"Set aside three books you no longer need."},
-{de:"Lege Zeitschriften ordentlich zusammen.",en:"Neatly stack your magazines."},
-{de:"Richte deine Sofakissen.",en:"Straighten your sofa cushions."},
-{de:"Schüttle eine Decke aus.",en:"Shake out a blanket."},
-{de:"Falte eine Decke ordentlich zusammen.",en:"Fold a blanket neatly."},
-{de:"Räume den Couchtisch auf.",en:"Tidy the coffee table."},
-{de:"Entferne Staub von einem Bildschirm.",en:"Dust one screen."},
-{de:"Reinige deine Fernbedienung.",en:"Clean your remote control."},
-{de:"Ordne deine Spiele oder Controller.",en:"Organise your games or controllers."},
-{de:"Räume fünf Gegenstände aus dem Wohnzimmer weg.",en:"Put away five items from the living room."},
-{de:"Sortiere eine kleine Kiste.",en:"Sort one small box."},
-{de:"Beschrifte eine Aufbewahrungsbox.",en:"Label one storage box."},
-{de:"Räume einen Bereich im Flur auf.",en:"Tidy one area of the hallway."},
-{de:"Reinige deine Fußmatte.",en:"Clean your doormat."},
-{de:"Wische eine Treppenstufe ab.",en:"Wipe down one stair."},
-{de:"Ordne deine Jacken.",en:"Organise your jackets."},
-{de:"Sortiere deine Mützen und Schals.",en:"Sort your hats and scarves."},
-{de:"Räume einen Bereich im Badschrank auf.",en:"Tidy one section of the bathroom cabinet."},
-{de:"Sortiere alte Pflegeprodukte aus.",en:"Sort out old personal-care products."},
-{de:"Reinige dein Waschbecken.",en:"Clean your bathroom sink."},
-{de:"Putze die Toilette.",en:"Clean the toilet."},
-{de:"Wechsle dein Handtuch.",en:"Replace your towel."},
-{de:"Fülle Seife nach.",en:"Refill the soap dispenser."},
-{de:"Reinige den Duschkopf von außen.",en:"Wipe the outside of the shower head."},
-{de:"Wische eine Fliese ab.",en:"Wipe down one tile."},
-{de:"Sortiere deine Medikamente und prüfe das Ablaufdatum.",en:"Organise your medicines and check their expiry dates."},
-{de:"Räume deine Sporttasche aus.",en:"Empty your gym bag."},
-{de:"Wasche eine kleine Ladung Wäsche.",en:"Wash a small load of laundry."},
-{de:"Starte eine Waschmaschine.",en:"Put on a load of laundry."},
-{de:"Hänge Wäsche auf.",en:"Hang up the laundry."},
-{de:"Falte fünf Kleidungsstücke.",en:"Fold five items of clothing."},
-{de:"Sortiere deine Wäsche.",en:"Sort your laundry."},
-{de:"Reinige das Flusensieb deiner Waschmaschine.",en:"Clean your washing machine's lint filter."},
-{de:"Wische deine Waschmaschine ab.",en:"Wipe down your washing machine."},
-{de:"Räume Waschmittel ordentlich weg.",en:"Put your laundry detergent away neatly."},
-{de:"Reinige einen Staubsaugeraufsatz.",en:"Clean one vacuum cleaner attachment."},
-{de:"Leere den Staubsaugerbehälter.",en:"Empty the vacuum cleaner."},
-{de:"Reinige einen Besen oder Wischmopp.",en:"Clean a broom or mop."},
-{de:"Wechsle einen kleinen Deko-Gegenstand seinen Platz.",en:"Move one small decorative item to a new spot."},
-{de:"Stelle eine Pflanze an einen anderen Platz.",en:"Move one plant to a different spot."},
-{de:"Dekoriere eine kleine Ecke neu.",en:"Refresh one small corner of your home."},
-{de:"Zünde eine Kerze an und genieße fünf ruhige Minuten.",en:"Light a candle and enjoy five quiet minutes."},
-{de:"Höre drei deiner Lieblingslieder.",en:"Listen to three of your favourite songs."},
-{de:"Tanze zu einem Lied durch die Wohnung.",en:"Dance to one song around your home."},
-{de:"Lies fünf Seiten in einem Buch.",en:"Read five pages of a book."},
-{de:"Lies einen Artikel zu einem Thema, das dich interessiert.",en:"Read an article about something that interests you."},
-{de:"Schreibe drei Gedanken auf.",en:"Write down three thoughts."},
-{de:"Notiere eine Sache, auf die du dich freust.",en:"Write down one thing you're looking forward to."},
-{de:"Schreibe eine kurze Nachricht an jemanden.",en:"Write a short message to someone."},
-{de:"Rufe jemanden an, mit dem du länger nicht gesprochen hast.",en:"Call someone you haven't spoken to in a while."},
-{de:"Schicke jemandem ein Foto aus deinem Tag.",en:"Send someone a photo from your day."},
-{de:"Plane einen kleinen Ausflug.",en:"Plan a little outing."},
-{de:"Suche ein neues Rezept heraus.",en:"Find a new recipe to try."},
-{de:"Lerne fünf Wörter in einer Fremdsprache.",en:"Learn five words in a foreign language."},
-{de:"Löse ein kleines Rätsel.",en:"Solve a little puzzle."},
-{de:"Spiele zehn Minuten etwas, das dir Spaß macht.",en:"Spend ten minutes playing something you enjoy."},
-{de:"Mache zehn Minuten bewusst Pause.",en:"Take a deliberate ten-minute break."},
-{de:"Dehne dich für drei Minuten.",en:"Stretch for three minutes."},
-{de:"Mache zehn Kniebeugen, wenn es sich gut anfühlt.",en:"Do ten squats if that feels comfortable."},
-{de:"Gehe fünf Minuten durch deine Wohnung.",en:"Walk around your home for five minutes."},
-{de:"Mache fünf tiefe Atemzüge am offenen Fenster.",en:"Take five deep breaths by an open window."},
-{de:"Trinke deinen Kaffee einmal ganz ohne Handy.",en:"Enjoy your coffee without your phone for once."},
-{de:"Iss eine Mahlzeit ohne Bildschirm.",en:"Eat one meal without a screen."},
-{de:"Lege dein Handy für 15 Minuten beiseite.",en:"Put your phone aside for 15 minutes."},
-{de:"Räume deinen Startbildschirm auf.",en:"Tidy up your phone's home screen."},
-{de:"Entfolge einem Account, der dir nicht guttut.",en:"Unfollow an account that doesn't make you feel good."},
-{de:"Schalte eine unnötige Benachrichtigung aus.",en:"Turn off one unnecessary notification."},
-{de:"Sortiere deine E-Mail-Abos.",en:"Review your email subscriptions."},
-{de:"Erstelle eine Playlist für gute Laune.",en:"Create a feel-good playlist."},
-{de:"Suche ein neues Hörbuch oder einen Podcast.",en:"Find a new audiobook or podcast."},
-{de:"Mache ein Foto von einem schönen Detail zuhause.",en:"Take a photo of a lovely detail at home."},
-{de:"Fotografiere dein Lieblingsobjekt aus einer neuen Perspektive.",en:"Photograph your favourite object from a new angle."},
-{de:"Mache ein kreatives Schattenfoto.",en:"Take a creative shadow photo."},
-{de:"Fotografiere etwas in deiner Lieblingsfarbe.",en:"Photograph something in your favourite colour."},
-{de:"Mache ein Foto von deinem heutigen Kaffee.",en:"Take a photo of today's coffee."},
-{de:"Suche ein Motiv mit interessanter Struktur.",en:"Find a subject with an interesting texture."},
-{de:"Fotografiere ein Spiegelbild.",en:"Photograph a reflection."},
-{de:"Mache ein Foto mit ungewöhnlichem Bildausschnitt.",en:"Take a photo with an unusual crop."},
-{de:"Fotografiere etwas, das du sonst übersiehst.",en:"Photograph something you usually overlook."},
-{de:"Mache ein Foto nur mit natürlichem Licht.",en:"Take a photo using only natural light."},
-{de:"Räume deinen Fotoordner auf.",en:"Tidy up your photo folder."},
-{de:"Erstelle ein Album mit fünf Lieblingsfotos.",en:"Create an album with five favourite photos."},
-{de:"Sichere deine schönsten Fotos.",en:"Back up your favourite photos."},
-{de:"Drucke ein Foto aus, das dir wichtig ist.",en:"Print a photo that means something to you."},
-{de:"Räume deinen Eingangsbereich so auf, dass du ihn gern betrittst.",en:"Tidy your entrance so you enjoy walking into it."},
-{de:"Mache dein Bett direkt nach dem Aufstehen.",en:"Make your bed as soon as you get up."},
-{de:"Räume deinen Arbeitsplatz für morgen startklar.",en:"Get your workspace ready for tomorrow."},
-{de:"Bereite deine Trinkflasche für morgen vor.",en:"Get your water bottle ready for tomorrow."},
-{de:"Lege wichtige Dinge für morgen an einen Ort.",en:"Put tomorrow's essentials in one place."},
-{de:"Erstelle eine kurze To-do-Liste für morgen.",en:"Make a short to-do list for tomorrow."},
-{de:"Streiche eine erledigte Aufgabe von deiner Liste.",en:"Tick one completed task off your list."},
-{de:"Erledige eine Sache, die weniger als zwei Minuten dauert.",en:"Do one task that takes less than two minutes."},
-{de:"Beginne eine aufgeschobene Aufgabe für nur fünf Minuten.",en:"Start a postponed task for just five minutes."},
-{de:"Räume einen Bereich auf, den du täglich nutzt.",en:"Tidy an area you use every day."},
-{de:"Entferne drei Dinge von einer Fläche.",en:"Remove three things from one surface."},
-{de:"Reinige einen Gegenstand, den du täglich benutzt.",en:"Clean one item you use every day."},
-{de:"Repariere etwas Kleines, das dich schon länger stört.",en:"Fix one small thing that's been bothering you."},
-{de:"Wechsle eine leere Batterie, wenn nötig.",en:"Replace an empty battery if needed."},
-{de:"Prüfe, ob deine Rauchmelder frei zugänglich sind.",en:"Check that your smoke alarms are accessible."},
-{de:"Kontrolliere kurz deinen Erste-Hilfe-Kasten.",en:"Take a quick look at your first-aid kit."},
-{de:"Sortiere eine Schachtel mit Kleinkram.",en:"Sort one box of miscellaneous items."},
-{de:"Finde einen festen Platz für einen herumliegenden Gegenstand.",en:"Find a permanent place for one misplaced item."},
-{de:"Räume eine Ecke frei, die du schon lange ignorierst.",en:"Clear a corner you've been ignoring for a while."},
-{de:"Mache fünf Minuten lang einen kleinen Frühjahrsputz.",en:"Do five minutes of mini spring cleaning."},
-{de:"Setze dich an einen gemütlichen Ort und genieße den Moment.",en:"Sit somewhere cosy and enjoy the moment."},
-{de:"Gönn dir heute bewusst etwas Schönes zuhause.",en:"Deliberately treat yourself to something nice at home."},
-{de:"Mach dir einen gemütlichen Abend.",en:"Make yourself a cosy evening."},
-{de:"Schau dir eine Folge deiner Lieblingsserie bewusst an.",en:"Mindfully watch an episode of your favourite show."},
-{de:"Probiere ein neues Spiel oder eine neue Spielvariante aus.",en:"Try a new game or a new game mode."},
-{de:"Rufe eine alte Erinnerung mit einem Foto wach.",en:"Bring back an old memory with a photo."},
-{de:"Schreibe auf, was heute gut gelaufen ist.",en:"Write down what went well today."},
-{de:"Überlege dir eine kleine Sache, die du morgen anders machen möchtest.",en:"Think of one small thing you'd like to do differently tomorrow."},
-{de:"Gönne dir zehn Minuten ohne irgendeine Aufgabe.",en:"Give yourself ten minutes with absolutely no tasks."}
-];
-</script>
+  <button class="btn-small" id="closeUnicorn">Schließen</button>
+</section>
+<div class="event-toast" id="eventToast" role="status"></div>
 
 <script>
-const TASKS_TRAVEL = [
-{de:"Geh heute einen Weg, den du sonst selten nimmst.",en:"Take a route you don't usually take today."},
-{de:"Entdecke eine Straße, in der du noch nie warst.",en:"Discover a street you've never visited before."},
-{de:"Geh zehn Minuten spazieren, ohne ein Ziel zu haben.",en:"Go for a ten-minute walk without a destination."},
-{de:"Besuche einen Park in deiner Nähe.",en:"Visit a park nearby."},
-{de:"Setz dich fünf Minuten auf eine Parkbank und beobachte deine Umgebung.",en:"Sit on a park bench for five minutes and observe your surroundings."},
-{de:"Geh heute bewusst zu Fuß einkaufen.",en:"Make a conscious effort to walk to the shops today."},
-{de:"Fahr mit dem Fahrrad eine andere Strecke als sonst.",en:"Take a different cycling route than usual."},
-{de:"Mach einen kleinen Umweg auf deinem Heimweg.",en:"Take a little detour on your way home."},
-{de:"Besuche einen Ort in deinem Wohnort, den du kaum kennst.",en:"Visit a place in your town that you barely know."},
-{de:"Geh in ein Geschäft, in dem du noch nie warst.",en:"Visit a shop you've never been to."},
-{de:"Schau in einen Buchladen und stöbere fünf Minuten.",en:"Browse in a bookshop for five minutes."},
-{de:"Besuche einen Wochenmarkt.",en:"Visit a farmers' market."},
-{de:"Hol dir einen Kaffee an einem Ort, den du noch nicht kennst.",en:"Get a coffee somewhere you haven't tried before."},
-{de:"Trink deinen Kaffee heute draußen.",en:"Enjoy your coffee outdoors today."},
-{de:"Setz dich in ein Café und beobachte das Treiben.",en:"Sit in a café and watch the world go by."},
-{de:"Probiere ein Getränk, das du noch nie bestellt hast.",en:"Try a drink you've never ordered before."},
-{de:"Besuche eine Bäckerei, die du noch nicht kennst.",en:"Visit a bakery you haven't tried before."},
-{de:"Kauf dir eine Kleinigkeit auf die Hand und genieße sie draußen.",en:"Buy yourself a little snack and enjoy it outdoors."},
-{de:"Entdecke ein neues Restaurant in deiner Umgebung.",en:"Discover a new restaurant in your area."},
-{de:"Schau dir die Speisekarte eines Lokals an, das du noch nicht kennst.",en:"Check out the menu of a place you haven't tried."},
-{de:"Geh in eine Eisdiele und probiere eine neue Sorte.",en:"Visit an ice cream shop and try a new flavour."},
-{de:"Besuche einen kleinen Laden in deiner Nachbarschaft.",en:"Visit a small local shop in your neighbourhood."},
-{de:"Schau dir ein Schaufenster genauer an.",en:"Take a closer look at a shop window."},
-{de:"Geh in einen Secondhandladen und stöbere.",en:"Browse around a second-hand shop."},
-{de:"Besuche einen Flohmarkt, wenn einer in der Nähe stattfindet.",en:"Visit a flea market if there's one nearby."},
-{de:"Finde einen schönen Platz mit Aussicht.",en:"Find a nice spot with a view."},
-{de:"Suche dir einen Ort am Wasser.",en:"Find a spot by the water."},
-{de:"Geh an einem Bach oder Fluss entlang.",en:"Walk along a stream or river."},
-{de:"Besuche einen See in deiner Umgebung.",en:"Visit a lake in your area."},
-{de:"Geh durch einen Wald und achte auf die Geräusche.",en:"Walk through a forest and listen to the sounds."},
-{de:"Entdecke einen neuen Wanderweg.",en:"Discover a new hiking trail."},
-{de:"Geh eine kleine Runde durch die Natur.",en:"Take a short walk in nature."},
-{de:"Sammle unterwegs drei schöne Naturmotive mit den Augen.",en:"Spot three beautiful natural details along the way."},
-{de:"Suche einen besonders alten Baum.",en:"Find a particularly old tree."},
-{de:"Beobachte eine Weile die Wolken.",en:"Spend a little time watching the clouds."},
-{de:"Geh bei Sonnenaufgang oder Sonnenuntergang nach draußen.",en:"Go outside at sunrise or sunset."},
-{de:"Nimm bewusst einen anderen Weg durch deinen Ort.",en:"Consciously take a different route through your town."},
-{de:"Besuche einen Ort, an dem du als Kind gern warst.",en:"Visit a place you enjoyed as a child."},
-{de:"Schau dir einen Spielplatz an und erinnere dich an früher.",en:"Look at a playground and remember your childhood."},
-{de:"Besuche einen Friedhof und genieße die Ruhe.",en:"Visit a cemetery and enjoy the quiet."},
-{de:"Entdecke ein interessantes Gebäude in deiner Stadt.",en:"Discover an interesting building in your town."},
-{de:"Schau dir eine Kirche oder ein historisches Gebäude von außen an.",en:"Take a look at a church or historic building from the outside."},
-{de:"Suche nach einem Denkmal, das du noch nicht kennst.",en:"Look for a monument you don't know yet."},
-{de:"Lies eine Informationstafel an einem öffentlichen Ort.",en:"Read an information board in a public place."},
-{de:"Besuche eine Bücherei oder Bibliothek.",en:"Visit a public library."},
-{de:"Schau nach einer kostenlosen Veranstaltung in deiner Nähe.",en:"Look for a free event nearby."},
-{de:"Besuche eine kleine Ausstellung.",en:"Visit a small exhibition."},
-{de:"Schau dir ein Museum an, das du noch nicht kennst.",en:"Visit a museum you haven't been to before."},
-{de:"Geh in eine Galerie und lass Kunst auf dich wirken.",en:"Visit an art gallery and take in the artwork."},
-{de:"Entdecke eine öffentliche Kunstinstallation.",en:"Discover a public art installation."},
-{de:"Besuche einen Aussichtspunkt in deiner Umgebung.",en:"Visit a viewpoint in your area."},
-{de:"Finde einen Ort, an dem du die Stadt von oben sehen kannst.",en:"Find a place where you can see the town from above."},
-{de:"Geh über einen Platz, den du sonst nur mit dem Auto passierst.",en:"Walk across a square you usually only pass by car."},
-{de:"Entdecke einen kleinen Innenhof oder eine versteckte Passage.",en:"Discover a little courtyard or hidden passage."},
-{de:"Finde eine besonders schöne Haustür.",en:"Find a particularly beautiful front door."},
-{de:"Achte auf ungewöhnliche Straßenschilder.",en:"Look out for unusual street signs."},
-{de:"Entdecke ein Geschäft mit einem ungewöhnlichen Namen.",en:"Discover a shop with an unusual name."},
-{de:"Suche nach einem besonders schönen Balkon.",en:"Look for a particularly beautiful balcony."},
-{de:"Finde ein Haus mit einer interessanten Fassade.",en:"Find a house with an interesting facade."},
-{de:"Geh durch eine Straße, die du sonst nur aus dem Auto kennst.",en:"Walk down a street you usually only know from the car."},
-{de:"Besuche einen Nachbarort, in dem du selten bist.",en:"Visit a neighbouring town you rarely go to."},
-{de:"Fahr mit dem Bus in einen Ort in der Nähe.",en:"Take a bus to a nearby town."},
-{de:"Fahr eine kurze Strecke mit dem Zug.",en:"Take a short train journey."},
-{de:"Steig an einer Haltestelle aus, die du noch nicht kennst.",en:"Get off at a stop you don't know yet."},
-{de:"Plane eine kleine Tour mit öffentlichen Verkehrsmitteln.",en:"Plan a little trip using public transport."},
-{de:"Fahr mit dem Fahrrad zu einem Ort, den du noch nicht kennst.",en:"Cycle to a place you haven't visited before."},
-{de:"Erkunde einen Ort ohne vorher alles zu planen.",en:"Explore a place without planning everything in advance."},
-{de:"Wähle spontan eine Richtung und geh los.",en:"Choose a direction spontaneously and start walking."},
-{de:"Lass eine Münze entscheiden, ob du links oder rechts gehst.",en:"Flip a coin to decide whether to go left or right."},
-{de:"Geh zehn Minuten in eine Richtung und entdecke, was dort liegt.",en:"Walk in one direction for ten minutes and see what's there."},
-{de:"Suche dir ein Ziel auf der Karte, das du noch nicht kennst.",en:"Pick a place on the map you've never been to."},
-{de:"Entdecke einen neuen Ort in deiner näheren Umgebung.",en:"Discover a new place close to home."},
-{de:"Geh heute eine Haltestelle früher aus dem Bus.",en:"Get off the bus one stop earlier today."},
-{de:"Nimm die Treppe statt des Aufzugs.",en:"Take the stairs instead of the lift."},
-{de:"Geh eine Runde um einen Häuserblock.",en:"Walk around one city block."},
-{de:"Mach einen Spaziergang von mindestens 15 Minuten.",en:"Go for a walk of at least 15 minutes."},
-{de:"Geh heute 1.000 Schritte mehr als gewöhnlich.",en:"Walk 1,000 more steps than usual today."},
-{de:"Mach eine kleine Radtour.",en:"Go for a short bike ride."},
-{de:"Besuche einen Sportplatz und schau dem Training zu.",en:"Visit a sports field and watch a practice session."},
-{de:"Geh eine Runde schwimmen, wenn es möglich ist.",en:"Go for a swim if you can."},
-{de:"Probiere eine neue Bewegungsroute aus.",en:"Try a new walking or exercise route."},
-{de:"Geh auf einen Hügel und genieße die Aussicht.",en:"Walk up a hill and enjoy the view."},
-{de:"Erkunde einen Weg, den du bisher immer ignoriert hast.",en:"Explore a path you've always ignored."},
-{de:"Geh bei leichtem Regen kurz nach draußen.",en:"Step outside for a little while in light rain."},
-{de:"Mach einen Spaziergang und lass dein Handy in der Tasche.",en:"Go for a walk and keep your phone in your pocket."},
-{de:"Hör unterwegs bewusst auf die Geräusche deiner Umgebung.",en:"Pay attention to the sounds around you while out."},
-{de:"Begrüße unterwegs einen Menschen freundlich.",en:"Greet someone kindly while you're out."},
-{de:"Halte jemandem die Tür auf.",en:"Hold the door open for someone."},
-{de:"Bedanke dich heute besonders bewusst bei jemandem.",en:"Make a point of thanking someone today."},
-{de:"Führe ein kurzes Gespräch mit jemandem.",en:"Have a short conversation with someone."},
-{de:"Frag jemanden nach einer Empfehlung in der Gegend.",en:"Ask someone for a local recommendation."},
-{de:"Schicke einem Freund ein Bild von deinem Ausflug.",en:"Send a friend a picture from your outing."},
-{de:"Verabrede dich auf einen Kaffee.",en:"Arrange to meet someone for coffee."},
-{de:"Ruf jemanden an und geh dabei spazieren.",en:"Call someone while going for a walk."},
-{de:"Besuche jemanden, den du länger nicht gesehen hast.",en:"Visit someone you haven't seen in a while."},
-{de:"Geh zu einem Verein oder Treffpunkt und informiere dich.",en:"Visit a club or meeting place and find out more."},
-{de:"Schau nach einem Hobbytreff in deiner Nähe.",en:"Look for a hobby group nearby."},
-{de:"Besuche ein Geschäft für ein Hobby, das dich interessiert.",en:"Visit a shop for a hobby you're interested in."},
-{de:"Informiere dich über einen Kurs in deiner Umgebung.",en:"Find out about a course in your area."},
-{de:"Schau nach einem Badminton- oder Sportangebot in deiner Nähe.",en:"Look for a badminton or sports activity nearby."},
-{de:"Besuche einen Ort, an dem du ein neues Hobby ausprobieren kannst.",en:"Visit a place where you can try a new hobby."},
-{de:"Geh in einen Laden und frage nach einem Produkt, das dich interessiert.",en:"Visit a shop and ask about a product you're interested in."},
-{de:"Kaufe heute etwas bewusst bei einem kleinen lokalen Geschäft.",en:"Choose a small local business for a purchase today."},
-{de:"Bring etwas zum Recycling oder zur Sammelstelle.",en:"Take something to a recycling point."},
-{de:"Sammle unterwegs drei Stücke Müll ein, wenn es sicher möglich ist.",en:"Pick up three pieces of litter if it's safe to do so."},
-{de:"Bring eine Pfandflasche zurück.",en:"Return a deposit bottle."},
-{de:"Geh zu Fuß zu einer Erledigung, die du sonst mit dem Auto machst.",en:"Walk to an errand you would normally do by car."},
-{de:"Erledige einen kleinen Einkauf ohne Eile.",en:"Do a small shopping trip without rushing."},
-{de:"Besuche einen Baumarkt und entdecke eine neue Ecke.",en:"Visit a hardware store and explore a new section."},
-{de:"Schau in einem Gartencenter vorbei.",en:"Drop by a garden centre."},
-{de:"Besuche einen Blumenladen und genieße den Duft.",en:"Visit a flower shop and enjoy the scent."},
-{de:"Schau dir Pflanzen in einem Gartencenter an.",en:"Look at the plants in a garden centre."},
-{de:"Entdecke einen Hofladen in deiner Umgebung.",en:"Discover a farm shop in your area."},
-{de:"Probiere ein regionales Produkt.",en:"Try a local product."},
-{de:"Kaufe eine Kleinigkeit auf einem Markt.",en:"Buy a little something at a market."},
-{de:"Besuche einen Ort, an dem du noch nie einen Sonnenuntergang gesehen hast.",en:"Visit a place where you've never watched the sunset."},
-{de:"Suche einen schönen Platz für eine kurze Pause.",en:"Find a nice spot for a short break."},
-{de:"Nimm dir draußen zehn Minuten nur für dich.",en:"Take ten minutes outside just for yourself."},
-{de:"Mach ein Picknick mit einem kleinen Snack.",en:"Have a little picnic with a snack."},
-{de:"Iss dein Mittagessen heute draußen.",en:"Eat your lunch outside today."},
-{de:"Nimm dir einen Kaffee mit und setz dich an einen schönen Ort.",en:"Take a coffee with you and sit somewhere nice."},
-{de:"Entdecke einen Ort mit besonders schöner Aussicht auf die Natur.",en:"Discover a place with a lovely view of nature."},
-{de:"Besuche einen botanischen Garten, falls einer in der Nähe ist.",en:"Visit a botanical garden if there's one nearby."},
-{de:"Schau dir einen kleinen Tierpark oder Wildpark an.",en:"Visit a small animal park or wildlife park."},
-{de:"Beobachte Vögel für ein paar Minuten.",en:"Watch birds for a few minutes."},
-{de:"Entdecke ein neues Naturgebiet in deiner Umgebung.",en:"Discover a new natural area nearby."},
-{de:"Suche einen Ort, an dem du die Sterne sehen kannst.",en:"Find a place where you can see the stars."},
-{de:"Geh nach draußen und beobachte den Himmel.",en:"Go outside and observe the sky."},
-{de:"Suche einen besonders ruhigen Ort in deiner Stadt.",en:"Find a particularly quiet place in your town."},
-{de:"Besuche einen kleinen Ort, den du nur vom Vorbeifahren kennst.",en:"Visit a small place you only know from passing through."},
-{de:"Fahre zu einem Aussichtspunkt in der Umgebung.",en:"Drive to a viewpoint nearby."},
-{de:"Plane einen Tagesausflug in eine nahegelegene Stadt.",en:"Plan a day trip to a nearby town."},
-{de:"Suche eine Sehenswürdigkeit in deiner Region heraus.",en:"Find a local attraction in your region."},
-{de:"Besuche eine Sehenswürdigkeit, die du bisher nur von Bildern kennst.",en:"Visit a landmark you've only seen in pictures."},
-{de:"Erkunde eine Altstadt.",en:"Explore a historic town centre."},
-{de:"Geh durch eine Fußgängerzone, die du selten besuchst.",en:"Walk through a pedestrian area you rarely visit."},
-{de:"Besuche einen Bahnhof und beobachte kurz das Treiben.",en:"Visit a train station and watch the activity for a moment."},
-{de:"Finde einen Ort, an dem du gerne länger sitzen würdest.",en:"Find a place where you'd enjoy sitting for a while."},
-{de:"Mach einen Spaziergang mit einem Podcast.",en:"Go for a walk while listening to a podcast."},
-{de:"Höre unterwegs ein Album von Anfang bis Ende.",en:"Listen to an entire album while you're out."},
-{de:"Gehe eine Runde ohne Musik und Podcast.",en:"Go for a walk without music or podcasts."},
-{de:"Entdecke eine neue Abkürzung.",en:"Discover a new shortcut."},
-{de:"Suche einen Weg mit besonders schönen Gärten.",en:"Find a route with particularly lovely gardens."},
-{de:"Achte auf die Hausnummern und finde eine besondere Zahl.",en:"Look at the house numbers and find an unusual one."},
-{de:"Finde unterwegs etwas in deiner Lieblingsfarbe.",en:"Find something in your favourite colour while out."},
-{de:"Suche drei unterschiedliche Haustiere in deiner Umgebung.",en:"Spot three different pets in your neighbourhood."},
-{de:"Entdecke einen Ort, an dem du gerne wiederkommen möchtest.",en:"Discover a place you'd like to visit again."},
-{de:"Geh in einen Laden und lass dich inspirieren, ohne etwas zu kaufen.",en:"Visit a shop for inspiration without buying anything."},
-{de:"Schau nach einer Veranstaltung für das kommende Wochenende.",en:"Look for an event happening next weekend."},
-{de:"Informiere dich über einen Ausflug, den du schon lange machen möchtest.",en:"Look into a trip you've wanted to take for a long time."},
-{de:"Plane eine kleine Tour mit dem Fahrrad.",en:"Plan a little cycling trip."},
-{de:"Suche eine neue Wanderroute für einen freien Tag.",en:"Find a new hiking route for a day off."},
-{de:"Entdecke einen neuen Ort für deinen nächsten Kaffee.",en:"Discover a new place for your next coffee."},
-{de:"Besuche einen Ort, an dem du schon lange nicht mehr warst.",en:"Visit somewhere you haven't been in a long time."},
-{de:"Fahr spontan in einen Nachbarort.",en:"Spontaneously head to a neighbouring town."},
-{de:"Geh eine Runde durch einen Stadtteil, den du kaum kennst.",en:"Take a walk through a neighbourhood you barely know."},
-{de:"Finde einen schönen Platz zum Lesen im Freien.",en:"Find a nice outdoor spot for reading."},
-{de:"Setz dich draußen hin und beobachte zehn Minuten lang das Leben.",en:"Sit outside and watch everyday life for ten minutes."},
-{de:"Besuche einen kleinen Park, den du noch nie betreten hast.",en:"Visit a small park you've never been to."},
-{de:"Entdecke eine neue Brücke in deiner Umgebung.",en:"Discover a new bridge in your area."},
-{de:"Überquere eine Brücke zu Fuß und schau dich um.",en:"Cross a bridge on foot and look around."},
-{de:"Finde einen schönen Weg entlang einer Baumreihe.",en:"Find a lovely path lined with trees."},
-{de:"Geh zu einem Platz, an dem du früher gerne warst.",en:"Go to a place you used to enjoy visiting."},
-{de:"Besuche einen kleinen Laden und kaufe etwas Regionales.",en:"Visit a small shop and buy something local."},
-{de:"Entdecke eine neue Ecke deines Wohnortes.",en:"Discover a new corner of your hometown."},
-{de:"Mache einen kurzen Ausflug, ohne vorher ein Ziel festzulegen.",en:"Take a short outing without choosing a destination beforehand."},
-{de:"Verlasse für mindestens 20 Minuten das Haus.",en:"Leave the house for at least 20 minutes."},
-{de:"Geh heute bewusst eine Runde an die frische Luft.",en:"Make a point of getting some fresh air today."},
-{de:"Finde einen Ort, an dem du den Alltag kurz vergessen kannst.",en:"Find a place where you can forget everyday life for a moment."},
-{de:"Gönn dir einen kleinen Ausflug nur für dich.",en:"Treat yourself to a little outing just for you."},
-{de:"Entdecke etwas Schönes direkt vor deiner Haustür.",en:"Discover something beautiful right on your doorstep."},
-{de:"Mach heute etwas außerhalb deiner gewohnten Routine.",en:"Do something outside your usual routine today."},
-{de:"Besuche einen Ort, den du schon oft vorbeifahren gesehen hast.",en:"Visit a place you've often driven past."},
-{de:"Finde einen neuen Lieblingsplatz für eine Pause.",en:"Find a new favourite spot for a break."},
-{de:"Geh raus und lass dich für eine halbe Stunde treiben.",en:"Head out and wander for half an hour."}
+    // Auswahl und iOS-Kontextmenü in der App unterbinden.
+    document.addEventListener('selectstart', event => event.preventDefault());
+    document.addEventListener('contextmenu', event => event.preventDefault());
+
+    // =========================================================================
+    // PWA / HOMESCREEN-ICON & MANIFEST AUTOMATISCH ERZEUGEN
+    // =========================================================================
+    (function setupPWA() {
+        // Hochauflösendes PNG-Icon per Canvas für iOS Apple-Touch-Icon zeichnen
+        const iconCanvas = document.createElement('canvas');
+        iconCanvas.width = 512;
+        iconCanvas.height = 512;
+        const ictx = iconCanvas.getContext('2d');
+        ictx.fillStyle = '#4a6b48';
+        ictx.fillRect(0, 0, 512, 512);
+        ictx.font = '250px sans-serif';
+        ictx.textAlign = 'center';
+        ictx.textBaseline = 'middle';
+        ictx.fillText('⚡', 256, 275);
+
+        const pngDataUrl = iconCanvas.toDataURL('image/png');
+        document.getElementById('appleTouchIcon').href = pngDataUrl;
+
+        // Web-App-Manifest für Android & Chrome generieren
+        const manifest = {
+            name: "Tagesquest",
+            short_name: "Tagesquest",
+            description: "Ein Tag. Eine Aufgabe. Ein kleines Abenteuer.",
+            start_url: ".",
+            display: "standalone",
+            background_color: "#1e2022",
+            theme_color: "#1e2022",
+            icons: new Array({
+                src: pngDataUrl,
+                sizes: "512x512",
+                type: "image/png"
+            })
+        };
+        const blob = new Blob(new Array(JSON.stringify(manifest)), { type: 'application/manifest+json' });
+        document.getElementById('appManifest').href = URL.createObjectURL(blob);
+    })();
+
+    // =========================================================================
+    // GEMEINSAMER AUFGABENPOOL: 200 Quests ohne Indoor-/Outdoor-Trennung. Kennzeichnung: „eingesendet von K.“.
+    // Die Geheimquest-Funktion greift ebenfalls auf diesen Pool zurück.
+    // =========================================================================
+    const aufgabenListe = [
+        "[draußen] Geh heute einen Weg, den du noch nie genommen hast.",
+        "[draußen] Besuche einen Ort in deiner Umgebung, an dem du noch nie warst.",
+        "[draußen] Fahr mit Bus oder Bahn bis zu einer Haltestelle, die du nicht kennst.",
+        "[draußen] Such dir einen Aussichtspunkt und genieße dort zehn Minuten die Aussicht.",
+        "[draußen] Besuche einen kleinen Laden, an dem du sonst immer vorbeiläufst.",
+        "[draußen] Erkunde eine Straße, die du bisher nie entlanggegangen bist.",
+        "[draußen] Suche einen verlassen wirkenden, aber öffentlich zugänglichen Ort mit interessanter Geschichte.",
+        "[draußen] Mach einen Spaziergang, ohne vorher eine Route festzulegen.",
+        "[draußen] Besuche einen Wochenmarkt.",
+        "[draußen] Finde einen Ort, an dem du den Sonnenuntergang beobachten kannst.",
+        "[draußen] Entdecke ein interessantes Gebäude in deiner Umgebung.",
+        "[draußen] Besuche einen Park, in dem du noch nie warst.",
+        "[draußen] Geh heute bewusst einen Umweg nach Hause.",
+        "[draußen] Suche einen kleinen Geheimtipp in deiner Region.",
+        "[draußen] Erkunde einen Nachbarort zu Fuß.",
+        "[draußen] Finde einen Platz, an dem du die Umgebung aus einer neuen Perspektive siehst.",
+        "[draußen] Besuche einen Aussichtsturm.",
+        "[draußen] Entdecke ein öffentlich zugängliches Museum oder eine Ausstellung.",
+        "[draußen] Mach einen kleinen Ausflug, ohne jeden Schritt durchzuplanen.",
+        "[draußen] Suche dir einen Ort aus und verbringe dort mindestens 30 Minuten.",
+        "[draußen] Sprich heute eine fremde Person freundlich an.",
+        "[draußen] Mach einem fremden Menschen ein ehrliches Kompliment.",
+        "[draußen] Frag jemanden nach einer persönlichen Empfehlung.",
+        "[draußen] Beginne ein Gespräch mit jemandem, den du normalerweise nur grüßt.",
+        "[draußen] Lade jemanden spontan auf einen Kaffee ein.",
+        "[draußen] Bitte eine fremde Person, ein Foto von dir zu machen.",
+        "[draußen] Frag jemanden nach seinem schönsten Reiseerlebnis.",
+        "[draußen] Unterhalte dich heute mit jemandem, den du noch nicht gut kennst.",
+        "[draußen] Mach jemandem eine kleine Freude, ohne etwas dafür zu erwarten.",
+        "[draußen] Ruf jemanden an, statt nur eine Nachricht zu schreiben.",
+        "[draußen] Frag jemanden, ob er Lust auf eine gemeinsame Unternehmung hat.",
+        "[draußen] Sag jemandem, dass du dich über den Kontakt mit ihm freust.",
+        "[draußen] Stell bei einem Gespräch bewusst eine Frage, die über Smalltalk hinausgeht.",
+        "[draußen] Frag einen Bekannten nach einem gemeinsamen Hobby.",
+        "[draußen] Sprich jemanden auf etwas an, das dir positiv an ihm aufgefallen ist.",
+        "[draußen] Geh zu einer Veranstaltung und komm mit mindestens einer Person ins Gespräch.",
+        "[draußen] Setz dich in einem Café an einen Gemeinschaftstisch, wenn es einen gibt.",
+        "[draußen] Frag jemanden nach einem Tipp für einen schönen Ort in der Gegend.",
+        "[draußen] Melde dich bei einer Person, die du schon länger nicht gesprochen hast.",
+        "[draußen] Mach den ersten Schritt und schlage ein Treffen vor.",
+        "[drinnen] Fotografiere heute etwas, das andere wahrscheinlich übersehen.",
+        "[drinnen] Mach ein Foto ausschließlich in Schwarz-Weiß.",
+        "[drinnen] Fotografiere eine Spiegelung.",
+        "[drinnen] Mach ein Bild aus der Froschperspektive.",
+        "[drinnen] Fotografiere etwas, das aussieht wie ein Gesicht.",
+        "[drinnen] Erstelle ein Foto, das wie ein Filmplakat wirkt.",
+        "[drinnen] Finde drei Dinge in derselben Farbe und fotografiere sie.",
+        "[drinnen] Fotografiere einen Gegenstand aus einer ungewöhnlichen Perspektive.",
+        "[drinnen] Mach ein Foto, das deinen heutigen Gemütszustand ausdrückt.",
+        "[drinnen] Fotografiere Licht und Schatten.",
+        "[drinnen] Erstelle eine kleine Fotostory aus drei Bildern.",
+        "[drinnen] Fotografiere etwas Altes und etwas Neues nebeneinander.",
+        "[drinnen] Suche das schönste Detail in deiner Wohnung und fotografiere es.",
+        "[drinnen] Mach ein Foto, auf dem die Natur im Mittelpunkt steht.",
+        "[drinnen] Fotografiere etwas, das du normalerweise hässlich findest.",
+        "[drinnen] Gestalte ein neues Hintergrundbild für dein Handy.",
+        "[drinnen] Zeichne etwas, ohne den Stift abzusetzen.",
+        "[drinnen] Erstelle eine Collage aus fünf Bildern.",
+        "[drinnen] Fotografiere deinen heutigen Kaffee wie in einer Werbeanzeige.",
+        "[drinnen] Mach ein Foto, das den Titel ‚Ein ganz normaler Tag‘ verdient.",
+        "[drinnen] Probiere einen Kaffee, den du noch nie bestellt hast.",
+        "[drinnen] Besuche ein Café, in dem du noch nie warst.",
+        "[drinnen] Bestelle heute ein Gericht, das du normalerweise nicht wählen würdest.",
+        "[drinnen] Koche etwas mit drei Zutaten, die du noch zu Hause hast.",
+        "[drinnen] Probiere ein Lebensmittel aus einem anderen Land.",
+        "[drinnen] Bereite dir ein besonders schönes Frühstück zu.",
+        "[drinnen] Teste eine neue Kaffeezubereitung.",
+        "[drinnen] Besuche einen Bäcker, bei dem du noch nie eingekauft hast.",
+        "[drinnen] Kaufe eine unbekannte Frucht und probiere sie.",
+        "[drinnen] Koche ein Gericht aus einem Land, das du gerne besuchen möchtest.",
+        "[drinnen] Bereite dir ein Abendessen zu, das du noch nie gekocht hast.",
+        "[drinnen] Mach eine kleine Blindverkostung mit drei Getränken.",
+        "[drinnen] Finde heraus, woher dein Lieblingskaffee stammt.",
+        "[drinnen] Geh alleine essen und genieße es bewusst.",
+        "[drinnen] Probiere ein neues Gewürz beim Kochen.",
+        "[drinnen] Mach aus deinem gewöhnlichen Kaffee ein kleines Café-Erlebnis.",
+        "[drinnen] Bereite jemand anderem eine kleine Leckerei zu.",
+        "[drinnen] Suche ein regionales Spezialitätengericht und probiere es.",
+        "[drinnen] Erstelle deine eigene kleine Getränkekreation.",
+        "[drinnen] Iss heute etwas, das du als Kind besonders gerne mochtest.",
+        "[draußen] Lass eine Münze entscheiden, ob du an einer sicheren Kreuzung links oder rechts gehst.",
+        "[draußen] Fahr spontan in einen Nachbarort.",
+        "[draußen] Geh heute ohne Kopfhörer spazieren.",
+        "[draußen] Besuche einen Ort, den du nur von Bildern kennst.",
+        "[draußen] Such dir eine Veranstaltung für heute oder diese Woche.",
+        "[draußen] Geh spontan ins Kino.",
+        "[draußen] Besuche einen Flohmarkt und finde etwas Interessantes.",
+        "[draußen] Steig an einer unbekannten Haltestelle aus und erkunde die Umgebung.",
+        "[draußen] Verbringe eine Stunde draußen, ohne ständig auf dein Handy zu schauen.",
+        "[draußen] Geh bei Sonnenaufgang nach draußen.",
+        "[draußen] Mach einen Spaziergang im Regen, wenn es sicher und angenehm ist.",
+        "[draußen] Suche einen Ort, an dem du Sterne beobachten kannst.",
+        "[draußen] Mach einen Tagesausflug mit einem vorher unbekannten Ziel.",
+        "[draußen] Geh in einen Buchladen und stöbere mindestens 20 Minuten.",
+        "[draußen] Besuche einen Ort, den du als Tourist in deiner eigenen Region erkunden würdest.",
+        "[draußen] Suche ein neues Ausflugsziel für das nächste Wochenende.",
+        "[draußen] Probiere eine Freizeitaktivität aus, die du noch nie gemacht hast.",
+        "[draußen] Geh heute einfach mal ohne konkretes Ziel aus dem Haus.",
+        "[draußen] Besuche einen Ort, an dem du schon lange nicht mehr warst.",
+        "[draußen] Erlebe eine Stunde lang bewusst etwas außerhalb deiner gewohnten Routine.",
+        "[drinnen] Lerne fünf Wörter in einer fremden Sprache.",
+        "[drinnen] Finde heraus, wie ein Alltagsgegenstand funktioniert.",
+        "[drinnen] Lies einen Artikel über ein Thema, von dem du keine Ahnung hast.",
+        "[drinnen] Schau dir eine Dokumentation über ein unbekanntes Land an.",
+        "[drinnen] Lerne eine interessante Tatsache über deine Heimatstadt.",
+        "[drinnen] Suche die Geschichte deines Vornamens.",
+        "[drinnen] Finde heraus, was an deinem Geburtstag in der Welt passiert ist.",
+        "[drinnen] Lerne einen einfachen Zaubertrick.",
+        "[drinnen] Löse ein Rätsel, das dich wirklich fordert.",
+        "[drinnen] Finde heraus, wie dein Lieblingsessen ursprünglich entstanden ist.",
+        "[drinnen] Höre einen Podcast über ein völlig neues Thema.",
+        "[drinnen] Lerne etwas über den Sternenhimmel.",
+        "[drinnen] Suche ein ungewöhnliches Tier und lerne drei Fakten darüber.",
+        "[drinnen] Informiere dich über eine historische Persönlichkeit.",
+        "[drinnen] Lerne eine neue Tastenkombination, die dir den Alltag erleichtert.",
+        "[drinnen] Finde heraus, wie viel dein täglicher Kaffee eigentlich kostet.",
+        "[drinnen] Schau dir ein Video über eine Fähigkeit an, die du gerne lernen würdest.",
+        "[drinnen] Lies die ersten 20 Seiten eines Buches, das du noch nicht kennst.",
+        "[drinnen] Suche ein interessantes Wort und finde seine Herkunft heraus.",
+        "[drinnen] Lerne etwas, das vollkommen unnütz, aber faszinierend ist.",
+        "[drinnen] Räume eine Schublade auf, die du lange ignoriert hast.",
+        "[drinnen] Sortiere 20 Fotos auf deinem Handy aus.",
+        "[drinnen] Verändere eine kleine Ecke deiner Wohnung.",
+        "[drinnen] Repariere einen Gegenstand, den du schon länger ignorierst.",
+        "[drinnen] Entferne fünf Dinge, die du nicht mehr brauchst.",
+        "[drinnen] Erstelle eine neue Playlist für einen bestimmten Anlass.",
+        "[drinnen] Organisiere deinen Arbeitsplatz neu.",
+        "[drinnen] Mache einen Bereich deiner Wohnung besonders gemütlich.",
+        "[drinnen] Schreibe eine Postkarte an jemanden.",
+        "[drinnen] Bereite etwas für deinen morgigen Tag vor.",
+        "[drinnen] Sortiere deinen Kleiderschrank und finde drei vergessene Kleidungsstücke.",
+        "[drinnen] Probiere eine neue Aufräummethode aus.",
+        "[drinnen] Reinige einen Gegenstand, den du selten beachtest.",
+        "[drinnen] Gestalte deinen Handybildschirm neu.",
+        "[drinnen] Erstelle eine Liste mit zehn Dingen, die du dieses Jahr noch erleben möchtest.",
+        "[drinnen] Koche ein Gericht, ohne ein Rezept zu verwenden.",
+        "[drinnen] Suche ein altes Foto und erinnere dich an die Geschichte dahinter.",
+        "[drinnen] Mache einen Abend lang einen bewussten digitalen Feierabend.",
+        "[drinnen] Schreibe eine Nachricht an dein zukünftiges Ich.",
+        "[drinnen] Schaffe dir einen neuen Lieblingsplatz in deiner Wohnung.",
+        "[draußen] Geh heute mindestens 30 Minuten spazieren.",
+        "[draußen] Probiere eine neue Dehnübung aus.",
+        "[draußen] Fahre eine Strecke mit dem Fahrrad, die du noch nicht kennst.",
+        "[draußen] Tanze drei Songs lang, ohne Pause.",
+        "[draußen] Geh eine Treppe hoch, statt den Aufzug zu nehmen.",
+        "[draußen] Probiere eine kurze Yoga-Einheit aus.",
+        "[draußen] Mach zehn Minuten lang eine Sportart, die du selten machst.",
+        "[draußen] Geh schwimmen.",
+        "[draußen] Probiere eine neue Badminton-Übung aus.",
+        "[draußen] Mach einen Spaziergang mit einem kleinen Höhenunterschied.",
+        "[draußen] Lerne eine einfache Tanzbewegung.",
+        "[draußen] Probiere eine Gleichgewichtsübung aus.",
+        "[draußen] Geh eine Runde spazieren und zähle dabei keine Schritte.",
+        "[draußen] Teste eine neue Outdoor-Aktivität.",
+        "[draußen] Mach eine kleine Bewegungs-Challenge mit einem Freund.",
+        "[draußen] Geh heute bewusst zu Fuß zu einem Ziel, das du sonst mit dem Auto erreichst.",
+        "[draußen] Probiere einen Fitnesskurs für Anfänger aus.",
+        "[draußen] Mache eine kurze Einheit mit deinem eigenen Körpergewicht.",
+        "[draußen] Verbringe 20 Minuten an der frischen Luft.",
+        "[draußen] Finde eine neue Bewegungsroutine, die dir Spaß macht.",
+        "[drinnen] Sag heute ehrlich deine Meinung zu einem Thema.",
+        "[drinnen] Bitte jemanden um Hilfe, obwohl du es lieber alleine machen würdest.",
+        "[drinnen] Sag Nein zu einer Sache, die du eigentlich nicht möchtest.",
+        "[drinnen] Sprich ein Thema an, das du schon länger vor dir herschiebst.",
+        "[drinnen] Melde dich für etwas an, bei dem du Anfänger bist.",
+        "[drinnen] Zeig jemandem etwas, das du selbst geschaffen hast.",
+        "[drinnen] Trau dich, eine Frage zu stellen, die du dich sonst nicht fragen würdest.",
+        "[drinnen] Verbringe einen Nachmittag alleine an einem öffentlichen Ort.",
+        "[drinnen] Mach etwas, bei dem du nicht sofort gut sein wirst.",
+        "[drinnen] Sprich eine Einladung aus, obwohl du nicht weißt, ob sie angenommen wird.",
+        "[drinnen] Erledige eine Aufgabe, die du schon seit Wochen aufschiebst.",
+        "[drinnen] Probiere etwas aus, bei dem du Angst hast, dich zu blamieren.",
+        "[drinnen] Erzähle jemandem von einem persönlichen Ziel.",
+        "[drinnen] Bitte um konstruktives Feedback zu etwas, das du gemacht hast.",
+        "[drinnen] Mach heute den ersten Schritt bei einem Vorhaben, das du lange aufschiebst.",
+        "[drinnen] Verbringe bewusst Zeit ohne Ablenkung mit deinen eigenen Gedanken.",
+        "[drinnen] Sag jemandem, was du an ihm wirklich schätzt.",
+        "[drinnen] Verlasse deine gewohnte Komfortzone und besuche eine neue Gruppe oder Veranstaltung.",
+        "[drinnen] Entscheide dich heute bewusst gegen eine Gewohnheit, die dir nicht guttut.",
+        "[drinnen] Tu etwas, worauf du stolz sein möchtest, auch wenn es niemand mitbekommt.",
+        "[drinnen] Gib deinem heutigen Kaffee eine Bewertung wie ein Restaurantkritiker.",
+        "[drinnen] Erfinde eine Hintergrundgeschichte für einen Gegenstand in deiner Wohnung.",
+        "[drinnen] Erstelle eine Playlist für den Soundtrack deines Lebens.",
+        "[drinnen] Suche das ungewöhnlichste Produkt in einem Geschäft.",
+        "[drinnen] Sprich fünf Minuten lang mit deinem Haustier, als würde es dich verstehen.",
+        "[drinnen] Erfinde einen Namen für den heutigen Tag.",
+        "[drinnen] Mach ein Selbstporträt mit einem völlig ungewöhnlichen Gegenstand.",
+        "[drinnen] Versuche, einen Gegenstand mit deiner nicht dominanten Hand zu zeichnen.",
+        "[drinnen] Erstelle eine Rangliste deiner fünf liebsten Snacks.",
+        "[drinnen] Suche einen Gegenstand, der dich an deine Kindheit erinnert.",
+        "[drinnen] Mach eine spontane Karaoke-Runde.",
+        "[drinnen] Erstelle eine völlig übertriebene Werbeanzeige für einen Gegenstand aus deiner Wohnung.",
+        "[drinnen] Verbringe zehn Minuten damit, Wolkenfiguren zu suchen.",
+        "[drinnen] Erfinde einen neuen Feiertag und lege fest, wie man ihn feiert.",
+        "[drinnen] Suche ein Lied aus dem Jahr deiner Geburt und höre es komplett.",
+        "[drinnen] Fotografiere einen Gegenstand so, dass er wie ein Luxusprodukt aussieht.",
+        "[drinnen] Erstelle eine Mini-Bucket-List mit fünf verrückten Erlebnissen.",
+        "[drinnen] Lass jemanden eine kleine Aufgabe für dich aussuchen.",
+        "[drinnen] Versuche, einen Tag lang möglichst viele Dinge mit deiner nicht dominanten Hand zu erledigen.",
+        "[drinnen] Mach heute etwas völlig Ungeplantes, das du normalerweise nicht tun würdest."
 ];
+
+    // Geheimquests verwenden denselben Pool: keine separaten Alt-Aufgaben mehr.
+    const geheimeQuests = aufgabenListe;
+
+    // Ein gemeinsamer Aufgabenpool: frühere Indoor-/Outdoor-Markierungen werden ignoriert.
+    const parsedTasks = Array.from(new Set(aufgabenListe.map(t => t.trim()).filter(t => t.length > 0)))
+        .map(raw => ({ category: "all", text: raw.replace(/^\[(?:drinnen|draußen|draussen)\]\s*/i, "").trim() }));
+
+    const secretPool = parsedTasks.map(t => t.text);
+    // Alte gespeicherte Aufgaben werden beim Poolwechsel verworfen. Fortschritt und XP bleiben erhalten.
+    if (localStorage.getItem('tq_today_v3') && !parsedTasks.some(t => t.text === localStorage.getItem('tq_today_v3'))) {
+        localStorage.removeItem('tq_today_v3');
+        localStorage.setItem('tq_completed_v3', 'false');
+        localStorage.setItem('tq_is_secret_v3', 'false');
+    }
+
+    function getTodayKey() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    const todayKey = getTodayKey();
+    const formattedToday = new Date().toLocaleDateString('de-DE', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long'
+    });
+
+    const appTitle = document.getElementById('appTitle');
+    const questCard = document.getElementById('questCard');
+    const dateBadge = document.getElementById('dateBadge');
+    const questDisplay = document.getElementById('questDisplay');
+    const questAttribution = document.getElementById('questAttribution');
+    const revealBtn = document.getElementById('revealBtn');
+    const doneBtn = document.getElementById('doneBtn');
+    const extraQuestBtn = document.getElementById('extraQuestBtn');
+    const jokerBtn = document.getElementById('jokerBtn');
+    const statusInfo = document.getElementById('statusInfo');
+
+    // Speicherstand laden
+    let drawnHistory = new Array();
+    try {
+        const storedHistory = JSON.parse(localStorage.getItem('tq_history_v3'));
+        if (Array.isArray(storedHistory)) drawnHistory = storedHistory;
+    } catch (e) { drawnHistory = new Array(); }
+
+    let secretHistory = new Array();
+    try {
+        const storedSecrets = JSON.parse(localStorage.getItem('tq_secrets_v3'));
+        if (Array.isArray(storedSecrets)) secretHistory = storedSecrets;
+    } catch (e) { secretHistory = new Array(); }
+
+    let savedDate = localStorage.getItem('tq_date_v3') || "";
+    let todaysQuest = localStorage.getItem('tq_today_v3') || "";
+    let isCompleted = localStorage.getItem('tq_completed_v3') === "true";
+    let isSecretActive = localStorage.getItem('tq_is_secret_v3') === "true";
+    let isExtraQuestActive = localStorage.getItem('tq_extra_active_v1') === "true";
+    // Der Joker ist pro Tag einmal verfügbar. Das 10-fach-Easteregg lädt ihn wieder auf.
+    let jokerAvailable = localStorage.getItem('tq_joker_available_v1') !== "false";
+
+    // Fortschritt: abgeschlossene Tage und Quest-Kategorien werden lokal gespeichert.
+    let completedDays = [];
+    let completedQuestLog = [];
+    try {
+        const days = JSON.parse(localStorage.getItem('tq_completed_days_v1') || "[]");
+        if (Array.isArray(days)) completedDays = [...new Set(days)];
+    } catch (e) { completedDays = []; }
+    try {
+        const log = JSON.parse(localStorage.getItem('tq_completed_log_v1') || "[]");
+        if (Array.isArray(log)) completedQuestLog = log;
+    } catch (e) { completedQuestLog = []; }
+
+    function dateOffset(dateString, offset) {
+        const d = new Date(dateString + "T12:00:00");
+        d.setDate(d.getDate() + offset);
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function getCurrentStreak() {
+        let cursor = completedDays.includes(todayKey) ? todayKey : dateOffset(todayKey, -1);
+        let count = 0;
+        while (completedDays.includes(cursor)) { count++; cursor = dateOffset(cursor, -1); }
+        return count;
+    }
+    function getBestStreak() {
+        const sorted = [...completedDays].sort();
+        let best = 0, run = 0, previous = "";
+        for (const day of sorted) {
+            run = previous && dateOffset(previous, 1) === day ? run + 1 : 1;
+            best = Math.max(best, run);
+            previous = day;
+        }
+        return best;
+    }
+    function updateProgressUI() {
+        const total = completedDays.length;
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statStreak').textContent = getCurrentStreak() + " 🔥";
+        document.getElementById('statBest').textContent = getBestStreak();
+
+        const achievements = [
+            ["🌱", "Erster Schritt", "1 Quest abgeschlossen", total >= 1],
+            ["⭐", "Dranbleiber", "5 Quests abgeschlossen", total >= 5],
+            ["🏅", "Quest-Profi", "10 Quests abgeschlossen", total >= 10],
+            ["🔥", "Eine Woche", "7 Tage in Folge", getBestStreak() >= 7],
+        ];
+        document.getElementById('achievementList').innerHTML = achievements.map(a =>
+            `<div class="achievement ${a[3] ? '' : 'locked'}"><span>${a[0]}</span><span><strong>${a[1]}</strong><br><small>${a[2]}</small></span><span style="margin-left:auto">${a[3] ? '✓' : '🔒'}</span></div>`
+        ).join('');
+    }
+
+    if (savedDate !== todayKey) {
+        todaysQuest = "";
+        isCompleted = false;
+        isSecretActive = false;
+        isExtraQuestActive = false;
+        localStorage.setItem('tq_extra_active_v1', "false");
+        localStorage.setItem('tq_date_v3', todayKey);
+        localStorage.removeItem('tq_today_v3');
+        localStorage.setItem('tq_completed_v3', "false");
+        localStorage.setItem('tq_is_secret_v3', "false");
+        jokerAvailable = true;
+        localStorage.setItem('tq_joker_available_v1', "true");
+    }
+
+    function getFilteredTasks() {
+        return parsedTasks;
+    }
+
+    function updateUI() {
+        const poolSize = getFilteredTasks().length;
+
+        questCard.classList.toggle('legendary', isSecretActive && Boolean(todaysQuest));
+        dateBadge.classList.toggle('legendary', isSecretActive && Boolean(todaysQuest));
+        dateBadge.textContent = (isSecretActive && todaysQuest) ? "🌟 Legendäre Geheim-Quest" : formattedToday;
+
+        questAttribution.style.display = todaysQuest ? "block" : "none";
+        if (isExtraQuestActive) {
+            questDisplay.className = "quest-text";
+            questDisplay.textContent = todaysQuest;
+            revealBtn.style.display = "none";
+            doneBtn.style.display = "block";
+            doneBtn.textContent = "Zusatzaufgabe abschließen";
+            extraQuestBtn.style.display = "none";
+            jokerBtn.style.display = "none";
+            statusInfo.className = "status-box";
+            statusInfo.textContent = "✨ Zusatzaufgabe aktiv – wenn du fertig bist, kannst du sie abschließen.";
+            return;
+        }
+        doneBtn.textContent = "Quest abschließen";
+        jokerBtn.style.display = "";
+        extraQuestBtn.style.display = isCompleted ? "block" : "none";
+        if (!todaysQuest) {
+            questDisplay.className = "quest-mystery";
+            questDisplay.textContent = "Deine heutige Aufgabe wartet auf dich.";
+            revealBtn.style.display = "block";
+            doneBtn.style.display = "none";
+            jokerBtn.disabled = true;
+            jokerBtn.classList.remove('spent');
+            statusInfo.className = "status-box";
+            statusInfo.textContent = "Klicke auf den Button, um deine heutige Challenge zu starten.";
+        } else if (!isCompleted) {
+            questDisplay.className = "quest-text";
+            void questDisplay.offsetWidth;
+            questDisplay.classList.add("animate-reveal");
+            questDisplay.textContent = todaysQuest;
+
+            revealBtn.style.display = "none";
+            doneBtn.style.display = "block";
+            jokerBtn.disabled = false;
+            jokerBtn.classList.toggle('spent', !jokerAvailable);
+            jokerBtn.title = jokerAvailable ? "Joker einmal benutzen" : "Joker verbraucht – 10-mal schnell tippen zum Aufladen";
+            jokerBtn.setAttribute('aria-label', jokerBtn.title);
+
+            statusInfo.className = "status-box";
+            statusInfo.textContent = isSecretActive 
+                ? "Geheimnis gelüftet! Viel Spaß mit deiner Spezial-Quest." 
+                : "Quest aktiv! Viel Spaß bei der Umsetzung.";
+        } else {
+            questDisplay.className = "quest-text";
+            questDisplay.textContent = todaysQuest;
+            revealBtn.style.display = "none";
+            doneBtn.style.display = "none";
+            jokerBtn.disabled = false;
+            jokerBtn.classList.toggle('spent', !jokerAvailable);
+            jokerBtn.title = jokerAvailable ? "Joker einmal benutzen" : "Joker verbraucht – 10-mal schnell tippen zum Aufladen";
+            jokerBtn.setAttribute('aria-label', jokerBtn.title);
+
+            statusInfo.className = "status-box completed";
+            statusInfo.textContent = jokerAvailable
+                ? "🎉 Quest abgeschlossen! Dein Joker ist heute noch verfügbar."
+                : "🎉 Quest abgeschlossen! Komm morgen für deine nächste Tagesquest wieder.";
+        }
+    }
+
+    function drawNewQuest(excludeCurrent = false) {
+        isSecretActive = false;
+        localStorage.setItem('tq_is_secret_v3', "false");
+
+        const pool = getFilteredTasks();
+        if (pool.length === 0) {
+            questDisplay.textContent = "Keine Aufgaben im Code hinterlegt.";
+            return;
+        }
+
+        let available = pool.filter(t => !drawnHistory.includes(t.text) && (!excludeCurrent || t.text !== todaysQuest));
+
+        if (available.length === 0) {
+            const poolTexts = pool.map(p => p.text);
+            drawnHistory = drawnHistory.filter(h => !poolTexts.includes(h));
+            available = pool.filter(t => !excludeCurrent || t.text !== todaysQuest);
+            if (available.length === 0) available = pool.slice();
+        }
+
+        const randomIndex = Math.floor(Math.random() * available.length);
+        todaysQuest = available[randomIndex].text;
+        drawnHistory.push(todaysQuest);
+
+        localStorage.setItem('tq_date_v3', todayKey);
+        localStorage.setItem('tq_today_v3', todaysQuest);
+        localStorage.setItem('tq_history_v3', JSON.stringify(drawnHistory));
+    }
+
+    function triggerSecretQuest() {
+        if (secretPool.length === 0) return;
+
+        if (todaysQuest && !isCompleted && !isSecretActive) {
+            drawnHistory = drawnHistory.filter(t => t !== todaysQuest);
+            localStorage.setItem('tq_history_v3', JSON.stringify(drawnHistory));
+        }
+
+        let availableSecrets = secretPool.filter(s => !secretHistory.includes(s) && s !== todaysQuest);
+        if (availableSecrets.length === 0) {
+            secretHistory = new Array();
+            availableSecrets = secretPool.filter(s => s !== todaysQuest);
+            if (availableSecrets.length === 0) availableSecrets = secretPool.slice();
+        }
+
+        const randomIndex = Math.floor(Math.random() * availableSecrets.length);
+        todaysQuest = availableSecrets[randomIndex];
+        secretHistory.push(todaysQuest);
+
+        isSecretActive = true;
+        isCompleted = false;
+
+        localStorage.setItem('tq_date_v3', todayKey);
+        localStorage.setItem('tq_today_v3', todaysQuest);
+        localStorage.setItem('tq_is_secret_v3', "true");
+        localStorage.setItem('tq_completed_v3', "false");
+        localStorage.setItem('tq_secrets_v3', JSON.stringify(secretHistory));
+
+        launchConfetti();
+        updateUI();
+    }
+
+    // =========================================================================
+    // KONFETTI-ANIMATION
+    // =========================================================================
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = new Array();
+    let animationId = null;
+
+    function launchConfetti() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        particles = new Array();
+        const colors = new Array('#4a6b48', '#84a98c', '#f59e0b', '#fbbf24', '#ffffff', '#10b981');
+
+        for (let i = 0; i < 110; i++) {
+            particles.push({
+                x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+                y: canvas.height / 2 - 60,
+                vx: (Math.random() - 0.5) * 14,
+                vy: (Math.random() - 0.8) * 14 - 4,
+                size: Math.random() * 7 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rotation: Math.random() * 360,
+                vRot: (Math.random() - 0.5) * 12,
+                alpha: 1
+            });
+        }
+
+        if (animationId) cancelAnimationFrame(animationId);
+        animateConfetti();
+    }
+
+    function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let activeParticles = 0;
+
+        for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.35;
+            p.vx *= 0.98;
+            p.rotation += p.vRot;
+            p.alpha -= 0.008;
+
+            if (p.alpha > 0 && p.y < canvas.height + 20) {
+                activeParticles++;
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+            }
+        }
+
+        if (activeParticles > 0) {
+            animationId = requestAnimationFrame(animateConfetti);
+        } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    }
+
+    // =========================================================================
+    // EASTER EGG: 5x SCHNELL AUF DEN TITEL TIPPEN
+    // =========================================================================
+    let tapCount = 0;
+    let tapTimer = null;
+
+    appTitle.addEventListener('click', () => {
+        tapCount++;
+        clearTimeout(tapTimer);
+
+        if (tapCount >= 5) {
+            tapCount = 0;
+            triggerSecretQuest();
+        } else {
+            tapTimer = setTimeout(() => {
+                tapCount = 0;
+            }, 1200);
+        }
+    });
+
+    // =========================================================================
+    // NORMALE BUTTON-EVENTS
+    // =========================================================================
+    localStorage.removeItem("tq_cat_v3"); // alte Indoor-/Outdoor-Auswahl endgültig deaktivieren
+
+    revealBtn.addEventListener('click', () => {
+        if (todaysQuest) return; // Pro Tag nur eine reguläre Tagesquest aufdecken.
+        drawNewQuest(false);
+        updateUI();
+    });
+
+    // Nach der abgeschlossenen Tagesquest können freiwillig weitere Aufgaben gezogen werden.
+    extraQuestBtn.addEventListener('click', () => {
+        if (!isCompleted || isExtraQuestActive) return;
+        drawNewQuest(true);
+        isExtraQuestActive = true;
+        localStorage.setItem('tq_extra_active_v1', 'true');
+        updateUI();
+    });
+
+    // Joker: einmal pro Tag nutzbar. Nach Verbrauch bleibt er als Easteregg-Ziel
+    // anklickbar; 10 schnelle Klicks laden ihn wieder auf, ziehen aber noch keine Quest.
+    let jokerTapCount = 0;
+    let jokerTapTimer = null;
+    jokerBtn.addEventListener('click', () => {
+        if (jokerBtn.disabled || !todaysQuest) return;
+
+        if (!jokerAvailable) {
+            jokerTapCount++;
+            clearTimeout(jokerTapTimer);
+            if (jokerTapCount >= 10) {
+                jokerTapCount = 0;
+                jokerAvailable = true;
+                localStorage.setItem('tq_joker_available_v1', "true");
+                jokerBtn.classList.remove('spent');
+                jokerBtn.title = "Joker wieder aufgeladen – einmal tippen für eine neue Aufgabe";
+                jokerBtn.setAttribute('aria-label', jokerBtn.title);
+                launchConfetti();
+                updateUI();
+                statusInfo.className = "status-box";
+                statusInfo.textContent = "✨ Easteregg entdeckt! Dein Joker ist wieder aufgeladen. Tippe ihn an, um eine neue Aufgabe zu ziehen.";
+            } else {
+                jokerTapTimer = setTimeout(() => { jokerTapCount = 0; }, 2500);
+            }
+            return;
+        }
+
+        if (!isCompleted && !isSecretActive) {
+            drawnHistory = drawnHistory.filter(t => t !== todaysQuest);
+        }
+
+        jokerAvailable = false;
+        localStorage.setItem('tq_joker_available_v1', "false");
+        isCompleted = false;
+        localStorage.setItem('tq_completed_v3', "false");
+
+        drawNewQuest(true);
+        updateUI();
+    });
+
+    // Der Abschluss wird durch das Erweiterungsmodul am Ende verwaltet.
+
+    // Fortschritt ein-/ausblenden.
+    const progressPanel = document.getElementById('progressPanel');
+    document.getElementById('statsToggle').addEventListener('click', () => {
+        progressPanel.classList.toggle('open');
+        updateProgressUI();
+    });
+    document.getElementById('closeStats').addEventListener('click', () => progressPanel.classList.remove('open'));
+
+    updateProgressUI();
+    updateUI();
 </script>
 
-<script>
-const TASKS_PHOTO = [
-{de:"Fotografiere etwas aus einer ungewöhnlich tiefen Perspektive.",en:"Photograph something from an unusually low angle."},
-{de:"Mache ein Foto direkt von oben.",en:"Take a photo directly from above."},
-{de:"Fotografiere ein Motiv ganz nah.",en:"Photograph a subject from very close up."},
-{de:"Mache ein Foto mit viel leerem Raum.",en:"Take a photo with lots of negative space."},
-{de:"Fotografiere etwas, das fast symmetrisch ist.",en:"Photograph something that is almost symmetrical."},
-{de:"Finde eine natürliche Spiegelung und fotografiere sie.",en:"Find a natural reflection and photograph it."},
-{de:"Mache ein Foto durch ein Fenster.",en:"Take a photo through a window."},
-{de:"Fotografiere etwas durch einen Türrahmen.",en:"Photograph something through a doorway."},
-{de:"Nutze einen Gegenstand im Vordergrund als Rahmen.",en:"Use an object in the foreground as a frame."},
-{de:"Fotografiere ein Motiv nur als Silhouette.",en:"Photograph a subject as a silhouette."},
-{de:"Mache ein Foto mit starkem Gegenlicht.",en:"Take a photo with strong backlighting."},
-{de:"Fange einen Lichtstrahl mit der Kamera ein.",en:"Capture a ray of light with your camera."},
-{de:"Fotografiere einen Schatten, der eine interessante Form bildet.",en:"Photograph a shadow with an interesting shape."},
-{de:"Mache ein Foto nur mit natürlichen Lichtquellen.",en:"Take a photo using only natural light sources."},
-{de:"Fotografiere eine Lichtquelle im Dunkeln.",en:"Photograph a light source in the dark."},
-{de:"Finde ein Motiv mit besonders weichem Licht.",en:"Find a subject with particularly soft light."},
-{de:"Fotografiere das Licht auf einer Wand.",en:"Photograph the light falling on a wall."},
-{de:"Mache ein Foto mit einer langen Schattenlinie.",en:"Take a photo featuring a long shadow."},
-{de:"Fotografiere etwas im goldenen Abendlicht.",en:"Photograph something in the golden evening light."},
-{de:"Fange das Morgenlicht in einem Foto ein.",en:"Capture the morning light in a photograph."},
-{de:"Fotografiere eine Spiegelung in einer Pfütze.",en:"Photograph a reflection in a puddle."},
-{de:"Mache ein Foto von Regentropfen.",en:"Take a photo of raindrops."},
-{de:"Fotografiere eine nasse Straße.",en:"Photograph a wet street."},
-{de:"Finde ein Motiv mit einer interessanten Oberfläche.",en:"Find a subject with an interesting surface."},
-{de:"Mache ein Detailfoto von Holz.",en:"Take a detail photo of wood."},
-{de:"Fotografiere eine interessante Steinstruktur.",en:"Photograph an interesting stone texture."},
-{de:"Finde eine spannende Metalloberfläche.",en:"Find an intriguing metal surface."},
-{de:"Fotografiere Stoff aus nächster Nähe.",en:"Photograph fabric up close."},
-{de:"Mache ein Foto von einer ungewöhnlichen Wandstruktur.",en:"Take a photo of an unusual wall texture."},
-{de:"Fotografiere etwas Rostiges.",en:"Photograph something rusty."},
-{de:"Finde ein Motiv mit kleinen Kratzern oder Gebrauchsspuren.",en:"Find a subject with little scratches or signs of wear."},
-{de:"Fotografiere eine Oberfläche, die sich rau anfühlt.",en:"Photograph a surface that looks rough."},
-{de:"Mache ein Foto von etwas Glänzendem.",en:"Take a photo of something shiny."},
-{de:"Fotografiere etwas Mattes und Unauffälliges.",en:"Photograph something matte and understated."},
-{de:"Finde eine interessante Kombination aus zwei Materialien.",en:"Find an interesting combination of two materials."},
-{de:"Fotografiere eine Struktur, die sich regelmäßig wiederholt.",en:"Photograph a repeating pattern."},
-{de:"Finde ein Muster, das du vorher nie bemerkt hast.",en:"Find a pattern you have never noticed before."},
-{de:"Mache ein Foto mit einer auffälligen Linie.",en:"Take a photo featuring a striking line."},
-{de:"Nutze eine Treppe als Motiv.",en:"Use a staircase as your subject."},
-{de:"Fotografiere eine Reihe von Fenstern.",en:"Photograph a row of windows."},
-{de:"Finde eine interessante Tür und fotografiere sie.",en:"Find an interesting door and photograph it."},
-{de:"Mache ein Foto von einem ungewöhnlichen Türgriff.",en:"Take a photo of an unusual door handle."},
-{de:"Fotografiere ein Haus aus einer ungewohnten Perspektive.",en:"Photograph a house from an unusual perspective."},
-{de:"Finde eine interessante Dachlinie.",en:"Find an interesting roofline."},
-{de:"Fotografiere eine Fassade mit vielen Details.",en:"Photograph a facade with lots of details."},
-{de:"Mache ein Foto von einem alten Gebäude.",en:"Take a photo of an old building."},
-{de:"Fotografiere moderne Architektur.",en:"Photograph modern architecture."},
-{de:"Finde einen interessanten Kontrast zwischen alt und neu.",en:"Find an interesting contrast between old and new."},
-{de:"Fotografiere eine Brücke.",en:"Photograph a bridge."},
-{de:"Mache ein Foto von einer Treppe, die ins Bild führt.",en:"Take a photo of stairs leading into the frame."},
-{de:"Fotografiere einen langen Flur oder Durchgang.",en:"Photograph a long corridor or passage."},
-{de:"Finde einen Torbogen und nutze ihn als Bildrahmen.",en:"Find an archway and use it as a frame."},
-{de:"Fotografiere eine Hausnummer, die dir gefällt.",en:"Photograph a house number you like."},
-{de:"Finde ein interessantes Straßenschild.",en:"Find an interesting street sign."},
-{de:"Mache ein Foto von einem alten Briefkasten.",en:"Take a photo of an old letterbox."},
-{de:"Fotografiere ein Schaufenster mit Spiegelungen.",en:"Photograph a shop window with reflections."},
-{de:"Finde eine ungewöhnliche Leuchtreklame.",en:"Find an unusual illuminated sign."},
-{de:"Fotografiere eine Straßenlaterne.",en:"Photograph a street lamp."},
-{de:"Mache ein Foto von einem Hauseingang.",en:"Take a photo of a building entrance."},
-{de:"Fotografiere eine besonders schöne Fassade.",en:"Photograph a particularly beautiful facade."},
-{de:"Finde ein Motiv mit einem starken Farbkontrast.",en:"Find a subject with strong colour contrast."},
-{de:"Fotografiere drei Dinge in derselben Farbe.",en:"Photograph three things in the same colour."},
-{de:"Mache ein Foto, in dem Gelb die Hauptrolle spielt.",en:"Take a photo where yellow is the main colour."},
-{de:"Finde etwas knallrotes und fotografiere es.",en:"Find something bright red and photograph it."},
-{de:"Fotografiere etwas Blaues in deiner Umgebung.",en:"Photograph something blue in your surroundings."},
-{de:"Suche ein grünes Motiv und setze es in Szene.",en:"Find a green subject and make it stand out."},
-{de:"Mache ein Foto mit möglichst vielen verschiedenen Farben.",en:"Take a photo with as many different colours as possible."},
-{de:"Fotografiere eine fast monochrome Szene.",en:"Photograph an almost monochrome scene."},
-{de:"Finde zwei Farben, die gut zusammenpassen.",en:"Find two colours that work well together."},
-{de:"Fotografiere einen starken Hell-Dunkel-Kontrast.",en:"Photograph a strong light-and-dark contrast."},
-{de:"Mache ein Foto in Schwarz-Weiß.",en:"Take a black-and-white photo."},
-{de:"Fotografiere etwas, das in seiner Umgebung kaum auffällt.",en:"Photograph something that barely stands out in its surroundings."},
-{de:"Finde einen kleinen Farbtupfer in einer grauen Umgebung.",en:"Find a little splash of colour in a grey setting."},
-{de:"Fotografiere eine Farbkombination, die dich überrascht.",en:"Photograph a colour combination that surprises you."},
-{de:"Mache ein Foto, das überwiegend aus warmen Farben besteht.",en:"Take a photo made mostly of warm colours."},
-{de:"Finde ein Motiv mit kühlen Farben.",en:"Find a subject with cool colours."},
-{de:"Fotografiere etwas, das perfekt zu deiner Lieblingsfarbe passt.",en:"Photograph something that perfectly matches your favourite colour."},
-{de:"Mache ein Foto mit nur zwei dominierenden Farben.",en:"Take a photo with only two dominant colours."},
-{de:"Fotografiere einen Farbverlauf in deiner Umgebung.",en:"Photograph a colour gradient in your surroundings."},
-{de:"Finde ein Motiv, das fast wie ein Gemälde aussieht.",en:"Find a subject that almost looks like a painting."},
-{de:"Fotografiere eine Blume aus nächster Nähe.",en:"Photograph a flower up close."},
-{de:"Mache ein Detailfoto von einem Blatt.",en:"Take a detail photo of a leaf."},
-{de:"Fotografiere eine Pflanze von unten.",en:"Photograph a plant from below."},
-{de:"Finde eine besonders ungewöhnliche Blattform.",en:"Find a particularly unusual leaf shape."},
-{de:"Fotografiere eine Blüte mit einem ruhigen Hintergrund.",en:"Photograph a flower against a calm background."},
-{de:"Mache ein Foto von einem Baumstamm.",en:"Take a photo of a tree trunk."},
-{de:"Fotografiere Äste vor dem Himmel.",en:"Photograph branches against the sky."},
-{de:"Finde ein kleines Naturdetail am Boden.",en:"Find a tiny natural detail on the ground."},
-{de:"Fotografiere Moos aus nächster Nähe.",en:"Photograph moss up close."},
-{de:"Mache ein Foto von einer interessanten Wolkenformation.",en:"Take a photo of an interesting cloud formation."},
-{de:"Fotografiere den Himmel durch Äste hindurch.",en:"Photograph the sky through branches."},
-{de:"Fange die Bewegung von Blättern im Wind ein.",en:"Capture leaves moving in the wind."},
-{de:"Fotografiere eine Feder, wenn du eine findest.",en:"Photograph a feather if you find one."},
-{de:"Mache ein Foto von einem Stein mit besonderer Form.",en:"Take a photo of a stone with an unusual shape."},
-{de:"Fotografiere eine kleine Naturspur.",en:"Photograph a small trace of nature."},
-{de:"Finde ein Naturmotiv, das wie ein Gesicht aussieht.",en:"Find a natural shape that looks like a face."},
-{de:"Fotografiere eine Pflanze, die durch einen Spalt wächst.",en:"Photograph a plant growing through a crack."},
-{de:"Mache ein Foto von einer Pflanze im Gegenlicht.",en:"Take a photo of a plant in backlight."},
-{de:"Fotografiere eine Pfütze mit einer interessanten Spiegelung.",en:"Photograph a puddle with an interesting reflection."},
-{de:"Finde ein kleines Stück Natur mitten in der Stadt.",en:"Find a little piece of nature in the middle of town."},
-{de:"Fotografiere eine Schnecke oder ein anderes kleines Tier, ohne es zu stören.",en:"Photograph a snail or another small animal without disturbing it."},
-{de:"Mache ein Foto von einem Vogel aus sicherer Entfernung.",en:"Take a photo of a bird from a safe distance."},
-{de:"Fotografiere ein Tier in seiner natürlichen Umgebung, ohne es zu bedrängen.",en:"Photograph an animal in its natural surroundings without disturbing it."},
-{de:"Finde eine interessante Wolken-Silhouette.",en:"Find an interesting cloud silhouette."},
-{de:"Fotografiere den Mond, wenn er zu sehen ist.",en:"Photograph the moon if it is visible."},
-{de:"Mache ein Foto von einem Sonnenaufgang oder Sonnenuntergang.",en:"Take a photo of a sunrise or sunset."},
-{de:"Fotografiere den Himmel kurz nach dem Regen.",en:"Photograph the sky just after the rain."},
-{de:"Fange eine Spiegelung von Bäumen im Wasser ein.",en:"Capture a reflection of trees in water."},
-{de:"Fotografiere einen Weg, der in die Ferne führt.",en:"Photograph a path leading into the distance."},
-{de:"Mache ein Foto mit einem klaren Vordergrund und Hintergrund.",en:"Take a photo with a clear foreground and background."},
-{de:"Finde ein Motiv mit natürlicher Tiefenwirkung.",en:"Find a subject with natural depth."},
-{de:"Fotografiere etwas, das weit entfernt ist.",en:"Photograph something far away."},
-{de:"Mache ein Foto, bei dem ein kleines Detail im Mittelpunkt steht.",en:"Take a photo that focuses on one small detail."},
-{de:"Fotografiere etwas Großes, ohne es vollständig zu zeigen.",en:"Photograph something large without showing all of it."},
-{de:"Finde ein Motiv, das den Blick von links nach rechts führt.",en:"Find a subject that leads the eye from left to right."},
-{de:"Nutze eine Straße als führende Linie im Bild.",en:"Use a road as a leading line in your photo."},
-{de:"Fotografiere eine Reihe von Gegenständen.",en:"Photograph a row of objects."},
-{de:"Mache ein Foto mit einer klaren Diagonale.",en:"Take a photo with a clear diagonal line."},
-{de:"Finde ein Motiv mit einer natürlichen Rahmung.",en:"Find a subject with a natural frame."},
-{de:"Fotografiere etwas durch einen Zaun.",en:"Photograph something through a fence."},
-{de:"Mache ein Foto durch eine Glasscheibe.",en:"Take a photo through a glass pane."},
-{de:"Fotografiere eine Spiegelung in einer Fensterscheibe.",en:"Photograph a reflection in a window."},
-{de:"Finde eine doppelte Spiegelung.",en:"Find a double reflection."},
-{de:"Fotografiere dein Spiegelbild, ohne dein Gesicht zu zeigen.",en:"Photograph your reflection without showing your face."},
-{de:"Mache ein Selbstporträt als Schatten.",en:"Take a self-portrait as a shadow."},
-{de:"Fotografiere deine Füße in einer interessanten Umgebung.",en:"Photograph your feet in an interesting setting."},
-{de:"Mache ein Foto aus deiner eigenen Perspektive.",en:"Take a photo from your own point of view."},
-{de:"Fotografiere deine Hand mit einem interessanten Hintergrund.",en:"Photograph your hand against an interesting background."},
-{de:"Mache ein Foto von etwas, das dich heute zum Lächeln bringt.",en:"Take a photo of something that makes you smile today."},
-{de:"Fotografiere einen Gegenstand, der eine Geschichte erzählt.",en:"Photograph an object that tells a story."},
-{de:"Finde ein Motiv, das Erinnerungen weckt.",en:"Find a subject that brings back memories."},
-{de:"Fotografiere etwas, das du normalerweise übersiehst.",en:"Photograph something you usually overlook."},
-{de:"Mache ein Foto von einem unscheinbaren Alltagsgegenstand.",en:"Take a photo of an ordinary everyday object."},
-{de:"Setze einen ganz gewöhnlichen Gegenstand wie ein Kunstwerk in Szene.",en:"Stage an ordinary object as if it were a work of art."},
-{de:"Fotografiere deinen Kaffee besonders kreativ.",en:"Photograph your coffee in a creative way."},
-{de:"Mache ein Foto von deinem Lieblingsessen.",en:"Take a photo of your favourite food."},
-{de:"Fotografiere ein Getränk mit einem schönen Hintergrund.",en:"Photograph a drink against a beautiful background."},
-{de:"Mache ein Stillleben mit drei Gegenständen.",en:"Create a still life with three objects."},
-{de:"Fotografiere etwas, das du täglich benutzt.",en:"Photograph something you use every day."},
-{de:"Mache ein Foto von deinem Schlüsselbund.",en:"Take a photo of your keyring."},
-{de:"Fotografiere deine Schuhe an einem ungewöhnlichen Ort.",en:"Photograph your shoes in an unusual place."},
-{de:"Mache ein kreatives Foto deiner Tasche.",en:"Take a creative photo of your bag."},
-{de:"Fotografiere einen Gegenstand, der schon sehr alt ist.",en:"Photograph an object that is very old."},
-{de:"Finde etwas, das neu und alt zugleich wirkt.",en:"Find something that feels both new and old."},
-{de:"Fotografiere einen Gegenstand, der nicht an seinen Platz gehört.",en:"Photograph an object that doesn't belong where it is."},
-{de:"Mache ein Foto von etwas, das du gerne auf Reisen mitnimmst.",en:"Take a photo of something you like to take on trips."},
-{de:"Fotografiere ein kleines Detail deines Lieblingsortes.",en:"Photograph a small detail of your favourite place."},
-{de:"Finde ein Motiv, das Fernweh auslöst.",en:"Find a subject that makes you want to travel."},
-{de:"Fotografiere einen Ort, an den du gerne zurückkehren möchtest.",en:"Photograph a place you'd like to return to."},
-{de:"Mache ein Foto, das wie eine Urlaubserinnerung wirkt.",en:"Take a photo that feels like a holiday memory."},
-{de:"Fotografiere ein Straßencafé.",en:"Photograph a street café."},
-{de:"Mache ein Foto von einem verlassen wirkenden Ort.",en:"Take a photo of a place that looks deserted."},
-{de:"Fotografiere eine belebte Szene, ohne einzelne Menschen erkennbar zu zeigen.",en:"Photograph a busy scene without showing identifiable people."},
-{de:"Fange einen Moment des Alltags ein.",en:"Capture an everyday moment."},
-{de:"Fotografiere Bewegung mit einer bewusst leicht verwischten Aufnahme.",en:"Capture movement with an intentionally slightly blurred shot."},
-{de:"Mache ein Foto mit einem ungewöhnlichen Bildausschnitt.",en:"Take a photo with an unusual crop."},
-{de:"Fotografiere ein Motiv nur am Bildrand.",en:"Photograph a subject positioned right at the edge of the frame."},
-{de:"Mache ein Foto, bei dem das Hauptmotiv ganz klein ist.",en:"Take a photo where the main subject is very small."},
-{de:"Fotografiere etwas aus einer ungewöhnlich großen Entfernung.",en:"Photograph something from an unusually great distance."},
-{de:"Finde eine interessante Kombination aus Kreis und Linie.",en:"Find an interesting combination of a circle and a line."},
-{de:"Fotografiere drei Kreise in einem Bild.",en:"Photograph three circles in one picture."},
-{de:"Finde ein Dreieck in deiner Umgebung und fotografiere es.",en:"Find a triangle in your surroundings and photograph it."},
-{de:"Fotografiere ein Motiv mit vielen Ecken und Kanten.",en:"Photograph a subject with lots of corners and edges."},
-{de:"Finde eine Spirale und halte sie fotografisch fest.",en:"Find a spiral and capture it in a photo."},
-{de:"Fotografiere ein Muster, das fast unendlich wirkt.",en:"Photograph a pattern that seems almost endless."},
-{de:"Mache ein Foto mit einer ungewöhnlichen Wiederholung.",en:"Take a photo with an unusual repetition."},
-{de:"Finde zwei Dinge, die sich ähnlich sehen.",en:"Find two things that look alike."},
-{de:"Fotografiere zwei Dinge, die überhaupt nicht zusammenpassen.",en:"Photograph two things that don't seem to go together."},
-{de:"Finde einen interessanten Kontrast zwischen Natur und Technik.",en:"Find an interesting contrast between nature and technology."},
-{de:"Fotografiere einen Gegenstand, der eine klare geometrische Form hat.",en:"Photograph an object with a clear geometric shape."},
-{de:"Mache ein Foto mit einer ungewöhnlichen Farbkombination.",en:"Take a photo with an unusual colour combination."},
-{de:"Fotografiere eine Szene, die fast vollständig aus einer Farbe besteht.",en:"Photograph a scene made almost entirely of one colour."},
-{de:"Finde einen kleinen Gegenstand, der eine große Wirkung im Bild hat.",en:"Find a small object that has a big impact in the frame."},
-{de:"Fotografiere etwas, das aussieht wie ein anderes Objekt.",en:"Photograph something that looks like a different object."},
-{de:"Finde ein Gesicht in einer zufälligen Form.",en:"Find a face in an accidental shape."},
-{de:"Mache ein Foto, das eine optische Täuschung erzeugt.",en:"Take a photo that creates an optical illusion."},
-{de:"Fotografiere einen Gegenstand so, dass seine Größe schwer einzuschätzen ist.",en:"Photograph an object so its size is hard to judge."},
-{de:"Erzeuge mit deiner Perspektive einen ungewöhnlichen Größenvergleich.",en:"Create an unusual size comparison using perspective."},
-{de:"Fotografiere etwas, das wie eine Miniaturlandschaft aussieht.",en:"Photograph something that looks like a miniature landscape."},
-{de:"Mache ein Foto mit besonders viel Tiefe.",en:"Take a photo with a strong sense of depth."},
-{de:"Finde ein Motiv, das eine natürliche Diagonale bildet.",en:"Find a subject that creates a natural diagonal."},
-{de:"Fotografiere eine Szene mit drei deutlich erkennbaren Ebenen.",en:"Photograph a scene with three clearly visible layers."},
-{de:"Mache ein Foto, bei dem der Hintergrund besonders wichtig ist.",en:"Take a photo where the background is especially important."},
-{de:"Fotografiere ein Motiv vor einem möglichst ruhigen Hintergrund.",en:"Photograph a subject against a simple background."},
-{de:"Finde eine interessante Unschärfe im Vordergrund.",en:"Find an interesting blur in the foreground."},
-{de:"Mache ein Foto mit bewusst unscharfem Hintergrund.",en:"Take a photo with an intentionally blurred background."},
-{de:"Fotografiere ein Motiv durch eine Sonnenbrille.",en:"Photograph a subject through sunglasses."},
-{de:"Nutze einen Spiegel für eine ungewöhnliche Bildkomposition.",en:"Use a mirror for an unusual composition."},
-{de:"Fotografiere eine Spiegelung in einem glänzenden Gegenstand.",en:"Photograph a reflection in a shiny object."},
-{de:"Finde eine interessante Reflexion auf Metall.",en:"Find an interesting reflection on metal."},
-{de:"Mache ein Foto von Licht, das durch Blätter fällt.",en:"Take a photo of light shining through leaves."},
-{de:"Fotografiere eine beleuchtete Straße am Abend.",en:"Photograph an illuminated street in the evening."},
-{de:"Mache ein Foto von einer interessanten Lichtstimmung zuhause.",en:"Take a photo of an interesting lighting mood at home."},
-{de:"Fotografiere eine Kerze aus ungewöhnlicher Perspektive.",en:"Photograph a candle from an unusual angle."},
-{de:"Finde eine Lichtquelle, die schöne Schatten erzeugt.",en:"Find a light source that creates beautiful shadows."},
-{de:"Fotografiere einen Schatten, ohne das Objekt selbst zu zeigen.",en:"Photograph a shadow without showing the object itself."},
-{de:"Mache ein Foto von einer Spiegelung im Wasser bei Wind.",en:"Photograph a reflection in water on a windy day."},
-{de:"Finde ein Motiv, das durch Regen interessanter wird.",en:"Find a subject that becomes more interesting in the rain."},
-{de:"Fotografiere einen Regentropfen auf einer Oberfläche.",en:"Photograph a raindrop on a surface."},
-{de:"Mache ein Foto von Nebel oder Dunst, wenn vorhanden.",en:"Photograph fog or mist if it's around."},
-{de:"Fotografiere Schnee oder Frost aus nächster Nähe, wenn vorhanden.",en:"Photograph snow or frost up close if available."},
-{de:"Finde ein Motiv, das den aktuellen Monat widerspiegelt.",en:"Find a subject that represents the current month."},
-{de:"Fotografiere ein typisches Zeichen der aktuellen Jahreszeit.",en:"Photograph a typical sign of the current season."},
-{de:"Mache ein Foto, das sich nach Sommer anfühlt.",en:"Take a photo that feels like summer."},
-{de:"Fotografiere etwas, das nach Herbst aussieht.",en:"Photograph something that feels like autumn."},
-{de:"Finde ein Motiv, das Winterstimmung vermittelt.",en:"Find a subject that conveys a winter mood."},
-{de:"Mache ein Foto, das nach Frühling aussieht.",en:"Take a photo that feels like spring."},
-{de:"Fotografiere ein Motiv, das Ruhe ausstrahlt.",en:"Photograph a subject that radiates calm."},
-{de:"Mache ein Bild, das Energie und Bewegung vermittelt.",en:"Take a picture that conveys energy and movement."},
-{de:"Fotografiere etwas, das dich überrascht hat.",en:"Photograph something that surprised you."},
-{de:"Finde ein Motiv, das eine kleine Geschichte erzählt.",en:"Find a subject that tells a little story."},
-{de:"Mache ein Foto, das geheimnisvoll wirkt.",en:"Take a photo that feels mysterious."},
-{de:"Fotografiere etwas, das gleichzeitig schön und unscheinbar ist.",en:"Photograph something that is both beautiful and understated."},
-{de:"Mache ein Foto, das wie ein Filmszenenbild wirkt.",en:"Take a photo that looks like a still from a film."},
-{de:"Fotografiere eine Szene im Stil eines Reisemagazins.",en:"Photograph a scene in the style of a travel magazine."},
-{de:"Mache ein Foto, das wie ein Albumcover aussehen könnte.",en:"Take a photo that could work as an album cover."},
-{de:"Fotografiere etwas, das wie ein Plakatmotiv wirkt.",en:"Photograph something that looks like a poster image."},
-{de:"Mache ein Foto mit einer bewusst minimalistischen Komposition.",en:"Take a photo with a deliberately minimalist composition."},
-{de:"Fotografiere ein Motiv mit vielen kleinen Details.",en:"Photograph a subject with lots of little details."},
-{de:"Finde ein Motiv, das auf den ersten Blick langweilig wirkt.",en:"Find a subject that looks boring at first glance."},
-{de:"Mache daraus ein interessantes Foto.",en:"Turn it into an interesting photograph."},
-{de:"Fotografiere heute nur Dinge, die du sonst nicht beachten würdest.",en:"Today, photograph only things you would normally ignore."},
-{de:"Mache drei Fotos desselben Motivs aus unterschiedlichen Perspektiven.",en:"Take three photos of the same subject from different angles."},
-{de:"Fotografiere dasselbe Motiv einmal nah und einmal weit entfernt.",en:"Photograph the same subject once close up and once from far away."},
-{de:"Mache ein Vorher-Nachher-Foto einer kleinen Veränderung.",en:"Take a before-and-after photo of a small change."},
-{de:"Fotografiere ein Motiv einmal hochkant und einmal quer.",en:"Photograph a subject in both portrait and landscape orientation."},
-{de:"Mache ein Foto ganz ohne Zoom.",en:"Take a photo without using zoom."},
-{de:"Nutze den Zoom und entdecke ein entferntes Detail.",en:"Use zoom to discover a distant detail."},
-{de:"Fotografiere ein Motiv mit dem Selbstauslöser.",en:"Photograph a subject using the self-timer."},
-{de:"Mache ein Foto mit deinem Handy ganz nah am Boden.",en:"Take a photo with your phone close to the ground."},
-{de:"Fotografiere etwas von einer erhöhten Position.",en:"Photograph something from an elevated position."},
-{de:"Mache ein Foto, bei dem die Horizontlinie nicht mittig liegt.",en:"Take a photo with the horizon away from the centre."},
-{de:"Fotografiere eine Szene mit bewusst schiefer Perspektive.",en:"Photograph a scene from an intentionally tilted angle."},
-{de:"Finde ein Motiv, das sich gut für ein Panorama eignet.",en:"Find a subject that works well as a panorama."},
-{de:"Mache ein Panorama deiner Umgebung.",en:"Take a panorama of your surroundings."},
-{de:"Fotografiere eine kleine Szene im quadratischen Format.",en:"Photograph a little scene in a square format."},
-{de:"Mache ein Foto im Hochformat, das ungewöhnlich wirkt.",en:"Take an unusual-looking portrait-format photo."},
-{de:"Fotografiere eine Szene im Querformat mit viel Weite.",en:"Photograph a wide scene in landscape format."},
-{de:"Mache ein Foto, bei dem eine Linie genau in eine Ecke führt.",en:"Take a photo where a line leads straight into a corner."},
-{de:"Finde eine natürliche Wiederholung von Formen.",en:"Find a natural repetition of shapes."},
-{de:"Fotografiere etwas, das perfekt in ein Raster passt.",en:"Photograph something that fits perfectly into a grid."},
-{de:"Mache ein Foto mit einer überraschenden Bildaufteilung.",en:"Take a photo with a surprising composition."},
-{de:"Finde ein Motiv, das fast vollständig aus Schatten besteht.",en:"Find a subject made almost entirely of shadows."},
-{de:"Fotografiere etwas, das im Licht ganz anders aussieht als im Schatten.",en:"Photograph something that looks very different in light and shadow."},
-{de:"Mache ein Foto mit einer einzigen dominanten Lichtquelle.",en:"Take a photo with one dominant light source."},
-{de:"Fotografiere ein Detail, das du erst beim zweiten Hinsehen entdeckst.",en:"Photograph a detail you only notice on a second look."},
-{de:"Finde ein Motiv, das eine überraschende Ähnlichkeit mit etwas anderem hat.",en:"Find a subject that unexpectedly resembles something else."},
-{de:"Mache ein Foto, das eine Frage aufwirft.",en:"Take a photo that raises a question."},
-{de:"Fotografiere etwas, das du heute zum ersten Mal bewusst wahrnimmst.",en:"Photograph something you consciously notice for the first time today."},
-{de:"Suche ein Motiv mit einer Zahl und fotografiere es.",en:"Find a subject featuring a number and photograph it."},
-{de:"Fotografiere einen Buchstaben in deiner Umgebung.",en:"Photograph a letter in your surroundings."},
-{de:"Finde ein Wort auf einem Schild, das dir gefällt.",en:"Find a word on a sign that you like."},
-{de:"Mache ein Foto von einer interessanten Schriftart.",en:"Take a photo of an interesting typeface."},
-{de:"Fotografiere ein Graffiti oder ein Wandbild.",en:"Photograph some graffiti or a mural."},
-{de:"Finde ein kleines Kunstwerk im öffentlichen Raum.",en:"Find a small piece of public art."},
-{de:"Mache ein Foto von einem ungewöhnlichen Verkehrsmittel.",en:"Take a photo of an unusual means of transport."},
-{de:"Fotografiere ein Fahrrad an einem interessanten Ort.",en:"Photograph a bicycle in an interesting place."},
-{de:"Mache ein Foto von einem fahrenden Zug aus sicherer Entfernung.",en:"Photograph a moving train from a safe distance."},
-{de:"Finde eine interessante Perspektive auf ein parkendes Auto.",en:"Find an interesting angle on a parked car."},
-{de:"Fotografiere eine Straße, die in die Ferne führt.",en:"Photograph a street stretching into the distance."},
-{de:"Fange die Stimmung eines Bahnhofs fotografisch ein.",en:"Capture the atmosphere of a train station."},
-{de:"Mache ein Foto von einem Ort, an dem Menschen unterwegs sind, ohne Gesichter erkennbar zu zeigen.",en:"Photograph a place where people are on the move without showing identifiable faces."},
-{de:"Fotografiere eine leere Sitzbank.",en:"Photograph an empty bench."},
-{de:"Finde einen Ort, der gerade ungewöhnlich still ist.",en:"Find a place that is unusually quiet right now."},
-{de:"Mache ein Foto von einem Ort voller Bewegung.",en:"Take a photo of a place full of movement."},
-{de:"Fotografiere einen kleinen Moment des Wartens.",en:"Photograph a small moment of waiting."},
-{de:"Finde ein Motiv, das Einsamkeit ausdrückt.",en:"Find a subject that expresses solitude."},
-{de:"Mache ein Foto, das Gemeinschaft symbolisiert.",en:"Take a photo that symbolises togetherness."},
-{de:"Fotografiere etwas, das für dich Freiheit bedeutet.",en:"Photograph something that represents freedom to you."},
-{de:"Finde ein Motiv, das Abenteuer ausstrahlt.",en:"Find a subject that radiates adventure."},
-{de:"Mache ein Foto, das dich an eine schöne Reise erinnert.",en:"Take a photo that reminds you of a lovely trip."},
-{de:"Fotografiere einen Gegenstand, der dich schon lange begleitet.",en:"Photograph an object that has been with you for a long time."},
-{de:"Mache ein Bild, das deine aktuelle Stimmung widerspiegelt.",en:"Take a picture that reflects your current mood."},
-{de:"Fotografiere etwas, das dich neugierig macht.",en:"Photograph something that makes you curious."},
-{de:"Finde ein Motiv, das du gerne jemandem zeigen würdest.",en:"Find a subject you'd like to show someone."},
-{de:"Mache ein Foto, das du als Hintergrundbild verwenden würdest.",en:"Take a photo you would use as wallpaper."},
-{de:"Fotografiere ein Motiv, das du gerne als Postkarte verschicken würdest.",en:"Photograph a subject you'd like to send as a postcard."},
-{de:"Erstelle eine kleine Bildgeschichte aus drei Fotos.",en:"Create a little photo story using three pictures."},
-{de:"Fotografiere drei Dinge, die zusammen eine Geschichte erzählen.",en:"Photograph three things that tell a story together."},
-{de:"Mache eine kleine Fotoserie zum Thema Zuhause.",en:"Create a small photo series on the theme of home."},
-{de:"Mache eine kleine Fotoserie zum Thema Unterwegssein.",en:"Create a small photo series on the theme of being on the move."},
-{de:"Fotografiere fünf Details in deiner Umgebung.",en:"Photograph five details in your surroundings."},
-{de:"Erstelle eine Mini-Serie mit drei verschiedenen Perspektiven.",en:"Create a mini-series with three different perspectives."},
-{de:"Mache eine Fotoserie nur mit runden Formen.",en:"Create a photo series using only round shapes."},
-{de:"Mache eine Fotoserie mit Motiven in deiner Lieblingsfarbe.",en:"Create a photo series featuring subjects in your favourite colour."},
-{de:"Fotografiere fünf unterschiedliche Strukturen.",en:"Photograph five different textures."},
-{de:"Erstelle eine kleine Serie aus Licht und Schatten.",en:"Create a little series of light and shadow."},
-{de:"Fotografiere drei Spiegelungen an unterschiedlichen Orten.",en:"Photograph three reflections in different places."},
-{de:"Mache eine Fotoserie mit dem Thema kleine Dinge.",en:"Create a photo series on the theme of little things."},
-{de:"Fotografiere drei Motive, die du normalerweise übersehen würdest.",en:"Photograph three subjects you would normally overlook."},
-{de:"Wähle dein schönstes Foto des Tages aus.",en:"Choose your favourite photo of the day."},
-{de:"Bearbeite ein Foto ganz dezent und natürlich.",en:"Edit a photo subtly and naturally."},
-{de:"Erstelle aus einem Foto eine Schwarz-Weiß-Version.",en:"Create a black-and-white version of a photo."},
-{de:"Schneide ein Foto neu zu und entdecke eine andere Bildwirkung.",en:"Crop a photo differently and discover a new visual effect."},
-{de:"Vergleiche zwei Aufnahmen desselben Motivs.",en:"Compare two shots of the same subject."},
-{de:"Wähle ein Foto aus und gib ihm einen passenden Titel.",en:"Choose a photo and give it a fitting title."},
-{de:"Erstelle ein Album mit deinen fünf besten Aufnahmen.",en:"Create an album with your five best shots."},
-{de:"Sortiere zehn alte Fotos aus deiner Galerie.",en:"Sort out ten old photos from your gallery."},
-{de:"Entdecke ein altes Foto neu und betrachte es bewusst.",en:"Rediscover an old photo and take a closer look."},
-{de:"Mache heute ein Foto, das du sonst nicht gemacht hättest.",en:"Take a photo today that you normally wouldn't have taken."},
-{de:"Fotografiere etwas Schönes, ohne es zu veröffentlichen.",en:"Photograph something beautiful without posting it."},
-{de:"Mache ein Foto nur für dich selbst.",en:"Take a photo just for yourself."},
-{de:"Finde heute dein persönliches kleines Fotomotiv.",en:"Find your own little photographic subject today."},
-{de:"Fotografiere etwas, das du morgen wiedererkennen möchtest.",en:"Photograph something you'd like to remember tomorrow."},
-{de:"Mache ein Foto, das den heutigen Tag für dich festhält.",en:"Take a photo that captures today for you."},
-{de:"Fotografiere etwas, das du schön findest, obwohl es nicht perfekt ist.",en:"Photograph something you find beautiful even though it isn't perfect."},
-{de:"Suche ein Motiv, das du normalerweise für uninteressant hältst.",en:"Look for a subject you would normally consider uninteresting."},
-{de:"Finde darin etwas Fotografierenswertes.",en:"Find something worth photographing in it."},
-{de:"Mache ein Foto, das möglichst viele Fragen offenlässt.",en:"Take a photo that leaves as many questions unanswered as possible."},
-{de:"Fotografiere einen Ort aus einer Perspektive, die du noch nie ausprobiert hast.",en:"Photograph a place from an angle you've never tried before."},
-{de:"Mache ein Foto, das eine ruhige Stimmung vermittelt.",en:"Take a photo that conveys a peaceful mood."},
-{de:"Finde ein Motiv, das dramatisch wirkt.",en:"Find a subject that looks dramatic."},
-{de:"Fotografiere eine alltägliche Szene so, als wäre sie etwas Besonderes.",en:"Photograph an everyday scene as if it were something special."},
-{de:"Mache ein Foto mit einer ungewöhnlichen Kombination aus Vorder- und Hintergrund.",en:"Take a photo with an unusual combination of foreground and background."},
-{de:"Fotografiere ein Detail, das eine größere Geschichte andeutet.",en:"Photograph a detail that hints at a bigger story."},
-{de:"Finde ein Motiv, das perfekt in ein quadratisches Bild passt.",en:"Find a subject that fits perfectly into a square frame."},
-{de:"Mache ein Foto mit möglichst wenig Ablenkung.",en:"Take a photo with as few distractions as possible."},
-{de:"Fotografiere ein Motiv, das sich farblich vom Hintergrund abhebt.",en:"Photograph a subject that stands out in colour from its background."},
-{de:"Mache ein Bild, in dem eine ungewöhnliche Form im Mittelpunkt steht.",en:"Take a picture with an unusual shape at its centre."},
-{de:"Fotografiere eine Szene, die du gerne malen können würdest.",en:"Photograph a scene you'd love to be able to paint."},
-{de:"Finde ein Motiv, das wie ein abstraktes Kunstwerk aussieht.",en:"Find a subject that looks like an abstract work of art."},
-{de:"Mache ein Foto, das du als Titelbild für eine Geschichte verwenden würdest.",en:"Take a photo you'd use as the cover of a story."},
-{de:"Fotografiere heute etwas, das du noch nie fotografiert hast.",en:"Photograph something you've never photographed before."},
-{de:"Mache ein Foto, bei dem du bewusst auf die Drittelregel achtest.",en:"Take a photo while consciously using the rule of thirds."},
-{de:"Fotografiere ein Motiv exakt mittig.",en:"Photograph a subject exactly in the centre."},
-{de:"Finde eine natürliche Symmetrie und halte sie fest.",en:"Find natural symmetry and capture it."},
-{de:"Mache ein Foto mit einer bewusst asymmetrischen Komposition.",en:"Take a photo with a deliberately asymmetrical composition."},
-{de:"Fotografiere eine Szene mit einem klaren Blickfang.",en:"Photograph a scene with a clear focal point."},
-{de:"Mache ein Foto, bei dem der Blick erst suchen muss.",en:"Take a photo where the viewer has to search for the subject."},
-{de:"Finde eine ungewöhnliche Perspektive auf etwas Vertrautes.",en:"Find an unusual perspective on something familiar."},
-{de:"Fotografiere etwas, das du normalerweise nur im Vorbeigehen siehst.",en:"Photograph something you normally only see in passing."},
-{de:"Mache ein Foto, das die Stimmung eines Ortes einfängt.",en:"Take a photo that captures the atmosphere of a place."},
-{de:"Finde ein Motiv, das sich für ein Reisefoto eignen würde.",en:"Find a subject that would work well as a travel photo."},
-{de:"Fotografiere einen kleinen Ausschnitt deiner Umgebung, der fast abstrakt wirkt.",en:"Photograph a small part of your surroundings that looks almost abstract."},
-{de:"Mache ein Foto, das nur aus Formen und Farben besteht.",en:"Take a photo made up only of shapes and colours."},
-{de:"Finde ein Motiv mit einer überraschenden Größenwirkung.",en:"Find a subject with a surprising sense of scale."},
-{de:"Fotografiere ein Objekt, das durch seinen Schatten interessanter wird.",en:"Photograph an object that becomes more interesting because of its shadow."},
-{de:"Mache ein Foto von etwas, das sich im Wind bewegt.",en:"Take a photo of something moving in the wind."},
-{de:"Fange einen Moment ein, der nur kurz existiert.",en:"Capture a moment that only exists briefly."},
-{de:"Fotografiere ein Motiv, das sich mit der Jahreszeit verändert.",en:"Photograph a subject that changes with the seasons."},
-{de:"Mache ein Foto von einem kleinen Detail, das andere vielleicht übersehen.",en:"Take a photo of a tiny detail others might miss."},
-{de:"Finde ein Motiv, das dich an einen bestimmten Menschen erinnert.",en:"Find a subject that reminds you of a particular person."},
-{de:"Fotografiere etwas, das für dich ein Gefühl von Zuhause vermittelt.",en:"Photograph something that gives you a feeling of home."},
-{de:"Mache ein Bild, das für dich nach Freiheit aussieht.",en:"Take a picture that looks like freedom to you."},
-{de:"Fotografiere etwas, das dich an ein Abenteuer erinnert.",en:"Photograph something that reminds you of an adventure."},
-{de:"Finde ein Motiv, das dich zum Staunen bringt.",en:"Find a subject that fills you with wonder."},
-{de:"Mache ein Foto, das du in einem Jahr gerne wieder ansehen würdest.",en:"Take a photo you'd like to look at again in a year's time."},
-{de:"Fotografiere etwas, das den heutigen Tag besonders macht.",en:"Photograph something that makes today special."},
-{de:"Mache zum Abschluss ein Foto von deinem Lieblingsmotiv heute.",en:"Finish by taking a photo of your favourite subject today."}
-];
-</script>
 
 <script>
 (() => {
-"use strict";
-
-/* =========================================
-   TAGESQUEST – SPIELLOGIK
-   ========================================= */
-
-const STORAGE_KEY = "tq_app_v4";
-const TODAY = () => {
-  const d = new Date();
-  return [
-    d.getFullYear(),
-    String(d.getMonth() + 1).padStart(2, "0"),
-    String(d.getDate()).padStart(2, "0")
-  ].join("-");
-};
-
-const $ = id => document.getElementById(id);
-
-const CATEGORIES = {
-  home: { emoji: "🏡", tasks: TASKS_HOME },
-  travel: { emoji: "✈️", tasks: TASKS_TRAVEL },
-  photo: { emoji: "📸", tasks: TASKS_PHOTO }
-};
-
-const TEXT = {
-  de: {
-    subtitle: "Ein Tag. Eine Aufgabe. Ein kleines Abenteuer.",
-    daily: "DEINE TAGESQUEST",
-    extra: "DEINE ZUSATZQUEST",
-    complete: "✓ Geschafft!",
-    completed: "✓ Erledigt!",
-    newQuest: "↻ Neue Quest",
-    extraQuest: "✨ Noch eine Quest",
-    progress: "DEIN FORTSCHRITT",
-    xp: "XP",
-    level: "Level",
-    streak: "Tage in Folge",
-    levelProgress: "Fortschritt zum nächsten Level",
-    shields: "Streakschutz",
-    companion: "🦄 DEIN QUEST-BEGLEITER",
-    companionMood: "Flocke freut sich auf ein neues Abenteuer.",
-    companionLevel: "Begleiter-Level",
-    achievements: "🏆 ERFOLGE",
-    statistics: "📊 STATISTIK",
-    completedQuests: "Quests erledigt",
-    bestStreak: "Bester Streak",
-    activeDays: "Aktive Tage",
-    backup: "⚙️ DATEN & BACKUP",
-    export: "⬇ Backup erstellen",
-    import: "⬆ Backup laden",
-    backupHint: "Sichere deinen Spielstand regelmäßig, damit deine Fortschritte erhalten bleiben.",
-    credit: "eingesendet von K.",
-    noTasks: "Für diese Kategorie sind gerade keine Aufgaben verfügbar.",
-    chooseTask: "Dein nächstes kleines Abenteuer wartet.",
-    alreadyDone: "Deine Tagesquest ist bereits erledigt. Zeit für eine Zusatzquest!",
-    dailyDone: "Tagesquest geschafft! Stark gemacht!",
-    extraDone: "Zusatzquest geschafft! Du sammelst weiter XP.",
-    newTask: "Neue Aufgabe gezogen!",
-    jokerUsed: "Dein Joker für heute ist bereits verbraucht.",
-    jokerSuccess: "Joker eingesetzt! Eine neue Aufgabe wartet.",
-    jokerTitle: "Joker einsetzen?",
-    jokerText: "Mit deinem Joker bekommst du eine neue Aufgabe. Dein bisheriger Fortschritt bleibt erhalten.",
-    yes: "Ja, einsetzen",
-    cancel: "Abbrechen",
-    okay: "Okay",
-    hint: "Hinweis",
-    levelUp: "Level aufgestiegen!",
-    levelMessage: "Glückwunsch! Du hast ein neues Level erreicht.",
-    streakMessage: "Dein Streak wächst weiter!",
-    shieldUsed: "Dein Streakschutz hat deinen Streak gerettet.",
-    eventTitle: "✨ Überraschung!",
-    eventMessages: [
-      "Du hast heute schon etwas bewegt. Gönn dir einen Moment für dich.",
-      "Kleine Schritte zählen. Weiter so!",
-      "Dein zukünftiges Ich freut sich über das, was du heute geschafft hast.",
-      "Quest erledigt – Zeit für einen kleinen Glücksmoment!",
-      "Du bist unterwegs. Das ist mehr als Stillstand."
-    ],
-    coffee: "Flocke genießt einen kleinen Kaffee. ☕",
-    snack: "Flocke freut sich über den Snack. 🍎",
-    play: "Flocke spielt begeistert mit dir. 🧸",
-    pet: "Flocke schnurrt zufrieden. 💚",
-    hungry: "Flocke könnte eine kleine Leckerei vertragen.",
-    happy: "Flocke ist bestens gelaunt und bereit für Abenteuer.",
-    sleepy: "Flocke ist etwas müde, aber zufrieden.",
-    backupDone: "Backup wurde erstellt.",
-    backupError: "Das Backup konnte nicht gelesen werden.",
-    importConfirm: "Möchtest du diesen Spielstand wirklich importieren? Vorhandene Daten werden dabei ergänzt oder aktualisiert.",
-    importDone: "Spielstand wurde importiert.",
-    resetTitle: "Spielstand zurücksetzen?",
-    resetText: "Dabei werden alle Tagesquest-Daten auf diesem Gerät gelöscht. Dieser Schritt kann nicht rückgängig gemacht werden.",
-    resetDone: "Spielstand wurde zurückgesetzt.",
-    secret: "Geheimquest entdeckt!",
-    secretTask: "Mach heute etwas, das du schon lange aufschiebst – nur fünf Minuten.",
-    first: "Erste Schritte",
-    firstDesc: "Erledige deine erste Quest.",
-    ten: "Dranbleiber",
-    tenDesc: "Erledige insgesamt 10 Quests.",
-    fifty: "Quest-Profi",
-    fiftyDesc: "Erledige insgesamt 50 Quests.",
-    hundred: "Hundertfach stark",
-    hundredDesc: "Erledige insgesamt 100 Quests.",
-    week: "Eine Woche",
-    weekDesc: "Erreiche einen Streak von 7 Tagen.",
-    month: "Konsequent",
-    monthDesc: "Erreiche einen Streak von 30 Tagen.",
-    unicornMood: "Flocke ist gut gelaunt.",
-    noFile: "Bitte wähle zuerst eine Backup-Datei aus."
-  },
-
-  en: {
-    subtitle: "One day. One quest. One little adventure.",
-    daily: "YOUR DAILY QUEST",
-    extra: "YOUR BONUS QUEST",
-    complete: "✓ Completed!",
-    completed: "✓ Done!",
-    newQuest: "↻ New quest",
-    extraQuest: "✨ Another quest",
-    progress: "YOUR PROGRESS",
-    xp: "XP",
-    level: "Level",
-    streak: "Days in a row",
-    levelProgress: "Progress to next level",
-    shields: "Streak shields",
-    companion: "🦄 YOUR QUEST COMPANION",
-    companionMood: "Flocke is looking forward to a new adventure.",
-    companionLevel: "Companion level",
-    achievements: "🏆 ACHIEVEMENTS",
-    statistics: "📊 STATISTICS",
-    completedQuests: "Quests completed",
-    bestStreak: "Best streak",
-    activeDays: "Active days",
-    backup: "⚙️ DATA & BACKUP",
-    export: "⬇ Create backup",
-    import: "⬆ Restore backup",
-    backupHint: "Back up your game regularly to keep your progress safe.",
-    credit: "submitted by K.",
-    noTasks: "There are currently no tasks available in this category.",
-    chooseTask: "Your next little adventure is waiting.",
-    alreadyDone: "Your daily quest is complete. Time for a bonus quest!",
-    dailyDone: "Daily quest completed! Nicely done!",
-    extraDone: "Bonus quest completed! You're still earning XP.",
-    newTask: "A new quest is ready!",
-    jokerUsed: "You've already used your joker today.",
-    jokerSuccess: "Joker used! A new quest is waiting.",
-    jokerTitle: "Use your joker?",
-    jokerText: "Your joker gives you a new task. Your progress stays safe.",
-    yes: "Yes, use it",
-    cancel: "Cancel",
-    okay: "Okay",
-    hint: "Notice",
-    levelUp: "Level up!",
-    levelMessage: "Congratulations! You've reached a new level.",
-    streakMessage: "Your streak keeps growing!",
-    shieldUsed: "Your streak shield saved your streak.",
-    eventTitle: "✨ Surprise!",
-    eventMessages: [
-      "You've made progress today. Take a moment for yourself.",
-      "Small steps count. Keep going!",
-      "Your future self will appreciate what you did today.",
-      "Quest completed – time for a little moment of joy!",
-      "You're moving forward. That's better than standing still."
-    ],
-    coffee: "Flocke enjoys a little coffee. ☕",
-    snack: "Flocke is happy about the snack. 🍎",
-    play: "Flocke loves playing with you. 🧸",
-    pet: "Flocke purrs happily. 💚",
-    hungry: "Flocke could use a little treat.",
-    happy: "Flocke is in a great mood and ready for adventures.",
-    sleepy: "Flocke is a little sleepy, but content.",
-    backupDone: "Backup created.",
-    backupError: "The backup could not be read.",
-    importConfirm: "Do you really want to restore this game? Existing data may be updated.",
-    importDone: "Game successfully restored.",
-    resetTitle: "Reset game?",
-    resetText: "This will delete all Tagesquest data on this device. This cannot be undone.",
-    resetDone: "Game has been reset.",
-    secret: "Secret quest discovered!",
-    secretTask: "Do something you've been putting off for a while – just for five minutes.",
-    first: "First steps",
-    firstDesc: "Complete your first quest.",
-    ten: "Persistent",
-    tenDesc: "Complete 10 quests in total.",
-    fifty: "Quest pro",
-    fiftyDesc: "Complete 50 quests in total.",
-    hundred: "One hundred strong",
-    hundredDesc: "Complete 100 quests in total.",
-    week: "One week",
-    weekDesc: "Reach a 7-day streak.",
-    month: "Consistent",
-    monthDesc: "Reach a 30-day streak.",
-    unicornMood: "Flocke is in a good mood.",
-    noFile: "Please choose a backup file first."
-  }
-};
-
-/* =========================================
-   SPIELSTAND LADEN UND MIGRIEREN
-   ========================================= */
-
-function readJSON(key, fallback) {
-  try {
-    const value = localStorage.getItem(key);
-    return value ? JSON.parse(value) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function getOldGame() {
-  const old = readJSON("tq_game_v2", {});
-  return old && typeof old === "object" ? old : {};
-}
-
-function getInitialState() {
-  const saved = readJSON(STORAGE_KEY, null);
-  const old = getOldGame();
-
-  if (saved && typeof saved === "object") {
-    return saved;
-  }
-
-  const oldToday = localStorage.getItem("tq_today_v3");
-  const oldHistory = readJSON("tq_history_v3", []);
-  const oldCompleted = readJSON("tq_completed_log_v1", []);
-  const oldDays = readJSON("tq_completed_days_v1", []);
-
-  const oldXP = Number(
-    old.xp ??
-    old.totalXP ??
-    old.totalXp ??
-    old.experience ??
-    0
-  );
-
-  const oldStreak = Number(old.streak ?? old.currentStreak ?? 0);
-  const oldBest = Number(old.bestStreak ?? old.longestStreak ?? oldStreak);
-
-  return {
-    version: 4,
-    language: "de",
-    category: "home",
-
-    xp: Number.isFinite(oldXP) ? oldXP : 0,
-    streak: Number.isFinite(oldStreak) ? oldStreak : 0,
-    bestStreak: Number.isFinite(oldBest) ? oldBest : 0,
-    shields: Number(old.shields ?? old.streakShields ?? 1),
-
-    totalCompleted: Number(
-      old.totalCompleted ??
-      old.completed ??
-      old.totalQuests ??
-      (Array.isArray(oldCompleted) ? oldCompleted.length : 0)
-    ),
-
-    activeDays: Array.isArray(oldDays) ? oldDays.length : 0,
-    completedDates: Array.isArray(oldDays) ? oldDays : [],
-    lastCompletedDate: old.lastCompletedDate || "",
-
-    dailyTask: oldToday
-      ? { de: oldToday, en: oldToday, legacy: true }
-      : null,
-
-    currentTask: null,
-    dailyCompleted: false,
-    extraActive: false,
-    extraCount: 0,
-
-    jokerUsedDate: "",
-    history: Array.isArray(oldHistory) ? oldHistory : [],
-    achievements: Array.isArray(old.achievements) ? old.achievements : [],
-
-    unicorn: {
-      level: Number(old.unicornLevel || 1),
-      treats: Number(old.unicornTreats || 0),
-      mood: "happy"
-    },
-
-    stats: {
-      dailyCompleted: 0,
-      extraCompleted: 0
-    },
-
-    createdAt: Date.now()
-  };
-}
-
-let state = getInitialState();
-
-function normaliseState() {
-  state.version = 4;
-  state.language = state.language === "en" ? "en" : "de";
-
-  if (!CATEGORIES[state.category]) state.category = "home";
-
-  state.xp = Math.max(0, Number(state.xp) || 0);
-  state.streak = Math.max(0, Number(state.streak) || 0);
-  state.bestStreak = Math.max(state.streak, Number(state.bestStreak) || 0);
-  state.shields = Math.max(0, Math.min(2, Number(state.shields ?? 1)));
-  state.totalCompleted = Math.max(0, Number(state.totalCompleted) || 0);
-  state.activeDays = Math.max(0, Number(state.activeDays) || 0);
-
-  if (!Array.isArray(state.history)) state.history = [];
-  if (!Array.isArray(state.achievements)) state.achievements = [];
-  if (!Array.isArray(state.completedDates)) state.completedDates = [];
-
-  if (!state.stats) {
-    state.stats = { dailyCompleted: 0, extraCompleted: 0 };
-  }
-
-  if (!state.unicorn) {
-    state.unicorn = { level: 1, treats: 0, mood: "happy" };
-  }
-
-  if (!state.dailyTask) state.dailyTask = null;
-  if (!state.currentTask) state.currentTask = null;
-
-  if (state.dailyDate !== TODAY()) {
-    state.dailyDate = TODAY();
-    state.dailyCompleted = false;
-    state.extraActive = false;
-    state.extraCount = 0;
-    state.currentTask = null;
-  }
-}
-
-normaliseState();
-
-function save() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (error) {
-    console.error("Speichern fehlgeschlagen:", error);
-    showToast(state.language === "en"
-      ? "Could not save your game."
-      : "Spielstand konnte nicht gespeichert werden.");
-  }
-}
-
-/* =========================================
-   AUFGABEN UND KATEGORIEN
-   ========================================= */
-
-function currentTasks() {
-  return CATEGORIES[state.category].tasks || [];
-}
-
-function randomTask() {
-  const tasks = currentTasks();
-  if (!tasks.length) return null;
-
-  const lang = state.language;
-  const history = state.history;
-
-  let available = tasks.filter(task =>
-    !history.includes(state.category + "|" + task.de)
-  );
-
-  if (!available.length) {
-    available = tasks.slice();
-    state.history = [];
-  }
-
-  const task = available[Math.floor(Math.random() * available.length)];
-
-  state.history.push(state.category + "|" + task.de);
-  if (state.history.length > 1500) {
-    state.history = state.history.slice(-1000);
-  }
-
-  return {
-    de: task.de,
-    en: task.en,
-    category: state.category,
-    credit: "K."
-  };
-}
-
-function getDisplayTask(task) {
-  if (!task) return "";
-  return state.language === "en" ? (task.en || task.de) : task.de;
-}
-
-function ensureDailyTask() {
-  if (!state.dailyTask) {
-    state.dailyTask = randomTask();
-  }
-
-  if (!state.currentTask) {
-    state.currentTask = state.dailyTask;
-  }
-
-  save();
-}
-
-function drawNewQuest() {
-  const task = randomTask();
-
-  if (!task) {
-    showToast(T().noTasks);
-    return;
-  }
-
-  if (state.dailyCompleted) {
-    state.currentTask = task;
-    state.extraActive = true;
-  } else {
-    state.dailyTask = task;
-    state.currentTask = task;
-    state.extraActive = false;
-  }
-
-  save();
-  updateUI();
-  showToast(T().newTask);
-}
-
-function chooseCategory(category) {
-  if (!CATEGORIES[category]) return;
-
-  state.category = category;
-
-  document.querySelectorAll(".category-button").forEach(button => {
-    const selected = button.dataset.category === category;
-    button.classList.toggle("selected", selected);
-    button.classList.remove("animating");
-  });
-
-  save();
-
-  // Ein Kategorienwechsel verändert die aktuelle Quest nicht.
-  updateUI();
-}
-
-document.querySelectorAll(".category-button").forEach(button => {
-  button.addEventListener("click", () => {
-    const category = button.dataset.category;
-    chooseCategory(category);
-
-    button.classList.remove("animating");
-    void button.offsetWidth;
-    button.classList.add("animating");
-
-    setTimeout(() => button.classList.remove("animating"), 800);
-  });
-});
-
-/* =========================================
-   SPRACHE
-   ========================================= */
-
-function T() {
-  return TEXT[state.language] || TEXT.de;
-}
-
-function setLanguage(language) {
-  state.language = language === "en" ? "en" : "de";
-  save();
-  updateUI();
-}
-
-$("languageSelect").addEventListener("change", event => {
-  setLanguage(event.target.value);
-});
-
-/* =========================================
-   XP, LEVEL UND STREAK
-   ========================================= */
-
-function levelForXP(xp) {
-  return Math.floor(Math.max(0, xp) / 100) + 1;
-}
-
-function xpInCurrentLevel(xp) {
-  return Math.max(0, xp) % 100;
-}
-
-function addXP(amount) {
-  const oldLevel = levelForXP(state.xp);
-  state.xp += amount;
-  const newLevel = levelForXP(state.xp);
-
-  if (newLevel > oldLevel) {
-    state.unicorn.level = Math.max(
-      Number(state.unicorn.level || 1),
-      newLevel
-    );
-
-    showModal(
-      T().levelUp,
-      T().levelMessage + " 🦄",
-      T().okay,
-      null
-    );
-
-    confetti();
-  }
-
-  save();
-}
-
-function dateDifference(a, b) {
-  if (!a || !b) return Infinity;
-
-  const first = new Date(a + "T12:00:00");
-  const second = new Date(b + "T12:00:00");
-
-  return Math.round((second - first) / 86400000);
-}
-
-function updateStreak() {
-  const today = TODAY();
-
-  if (state.lastCompletedDate === today) return;
-
-  if (!state.lastCompletedDate) {
-    state.streak = 1;
-  } else {
-    const difference = dateDifference(state.lastCompletedDate, today);
-
-    if (difference === 1) {
-      state.streak += 1;
-    } else if (difference > 1) {
-      if (state.shields > 0) {
-        state.shields -= 1;
-        state.streak += 1;
-        showToast(T().shieldUsed);
-      } else {
-        state.streak = 1;
-      }
-    }
-  }
-
-  state.lastCompletedDate = today;
-  state.bestStreak = Math.max(state.bestStreak, state.streak);
-
-  if (!state.completedDates.includes(today)) {
-    state.completedDates.push(today);
-  }
-
-  state.activeDays = state.completedDates.length;
-
-  // Ein zusätzlicher Schutz pro sieben Tagesquests,
-  // maximal zwei gespeicherte Schutzschilde.
-  if (state.streak > 0 && state.streak % 7 === 0) {
-    state.shields = Math.min(2, state.shields + 1);
-  }
-
-  save();
-}
-
-/* =========================================
-   QUEST ABSCHLIESSEN
-   ========================================= */
-
-function completeQuest() {
-  if (!state.currentTask) return;
-
-  if (!state.dailyCompleted && !state.extraActive) {
-    state.dailyCompleted = true;
-    state.dailyDate = TODAY();
-
-    state.stats.dailyCompleted =
-      (Number(state.stats.dailyCompleted) || 0) + 1;
-
-    state.totalCompleted += 1;
-
-    updateStreak();
-    addXP(20);
-
-    showToast(T().dailyDone);
-    confetti();
-    surpriseEvent();
-
-    checkAchievements();
-
-    // Die Tagesquest bleibt erhalten.
-    state.currentTask = state.dailyTask;
-    state.extraActive = false;
-
-  } else {
-    state.totalCompleted += 1;
-    state.stats.extraCompleted =
-      (Number(state.stats.extraCompleted) || 0) + 1;
-
-    state.extraCount += 1;
-    addXP(10);
-
-    showToast(T().extraDone);
-    checkAchievements();
-
-    state.extraActive = false;
-    state.currentTask = state.dailyTask;
-  }
-
-  save();
-  updateUI();
-}
-
-$("completeButton").addEventListener("click", completeQuest);
-
-$("newQuestButton").addEventListener("click", drawNewQuest);
-
-$("extraQuestButton").addEventListener("click", () => {
-  if (!state.dailyCompleted) {
-    showToast(T().alreadyDone);
-    return;
-  }
-
-  const task = randomTask();
-  if (!task) return;
-
-  state.currentTask = task;
-  state.extraActive = true;
-
-  save();
-  updateUI();
-  showToast(T().newTask);
-});
-
-/* =========================================
-   JOKER
-   ========================================= */
-
-let jokerClicks = 0;
-let jokerClickTimer = null;
-
-$("jokerButton").addEventListener("click", () => {
-  jokerClicks += 1;
-
-  clearTimeout(jokerClickTimer);
-  jokerClickTimer = setTimeout(() => jokerClicks = 0, 1800);
-
-  // Kleines Easter Egg: zehn Klicks laden den Joker neu.
-  if (jokerClicks >= 10) {
-    jokerClicks = 0;
-    state.jokerUsedDate = "";
+  const $ = id => document.getElementById(id);
+  const KEY = 'tq_game_v2';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+  let game = Object.assign({xp:0, buttonCount:0, shields:1, lastShieldMilestone:0, extraToday:0, extraDate:'', bonusMultiplier:1, title:'Quest-Neuling', unicorn:{coffee:0,snack:0,toy:0}, protectedThrough:''}, load());
+  game.unicorn = Object.assign({coffee:0,snack:0,toy:0}, game.unicorn || {});
+  game.shields = Math.max(0, Math.min(2, Number(game.shields) || 0));
+  const save = () => localStorage.setItem(KEY, JSON.stringify(game));
+  const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  const level = () => Math.floor(game.xp / 100) + 1;
+  const totalQuests = () => completedQuestLog.length;
+  const showEvent = (msg) => { const el=$('eventToast'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),6500); };
+  const syncGame = () => {
+    if (game.extraDate !== today()) { game.extraDate=today(); game.extraToday=0; }
+    $('gameMeta').textContent = `✨ ${game.xp} XP · Level ${level()} · 🛡️ ${game.shields} Schild${game.shields===1?'':'er'}`;
+    $('buttonCounter').textContent = `🔘 ${game.buttonCount.toLocaleString('de-DE')} Button-Klicks`;
+    $('statXP').textContent=game.xp; $('statLevel').textContent=level(); $('statShields').textContent=game.shields;
+    $('unicornXP').textContent=`Deine XP: ${game.xp}`;
+    const unlocked = level()>=6 ? 'Quest-Legende' : level()>=4 ? 'Abenteuer-Profi' : level()>=2 ? 'Mutiger Entdecker' : 'Quest-Neuling';
+    game.title=unlocked;
+    $('rewardStatus').textContent=`Aktueller Titel: ${unlocked}. Nächster Titel ab ${Math.ceil(game.xp/100)*100} XP.`;
     save();
-    showToast(state.language === "en"
-      ? "Secret discovered! Your joker is ready again."
-      : "Geheimnis entdeckt! Dein Joker ist wieder bereit.");
-    updateUI();
-    return;
-  }
-
-  if (state.jokerUsedDate === TODAY()) {
-    showToast(T().jokerUsed);
-    return;
-  }
-
-  showModal(
-    T().jokerTitle,
-    T().jokerText,
-    T().yes,
-    () => {
-      state.jokerUsedDate = TODAY();
-      drawNewQuest();
-      save();
-      updateUI();
-      showToast(T().jokerSuccess);
-    }
-  );
-});
-
-/* =========================================
-   ÜBERRASCHUNGSEVENTS
-   ========================================= */
-
-function surpriseEvent() {
-  const messages = T().eventMessages;
-  const message = messages[Math.floor(Math.random() * messages.length)];
-
-  setTimeout(() => {
-    showModal(T().eventTitle, message, T().okay, null);
-  }, 450);
-}
-
-/* =========================================
-   ERFOLGE
-   ========================================= */
-
-const ACHIEVEMENTS = [
-  { id: "first", emoji: "🌱", key: "first", desc: "firstDesc", check: () => state.totalCompleted >= 1 },
-  { id: "ten", emoji: "🔥", key: "ten", desc: "tenDesc", check: () => state.totalCompleted >= 10 },
-  { id: "fifty", emoji: "⚡", key: "fifty", desc: "fiftyDesc", check: () => state.totalCompleted >= 50 },
-  { id: "hundred", emoji: "🏅", key: "hundred", desc: "hundredDesc", check: () => state.totalCompleted >= 100 },
-  { id: "week", emoji: "📅", key: "week", desc: "weekDesc", check: () => state.bestStreak >= 7 },
-  { id: "month", emoji: "🏆", key: "month", desc: "monthDesc", check: () => state.bestStreak >= 30 }
-];
-
-function checkAchievements() {
-  ACHIEVEMENTS.forEach(achievement => {
-    if (achievement.check() && !state.achievements.includes(achievement.id)) {
-      state.achievements.push(achievement.id);
-
-      showToast(
-        (state.language === "en" ? "Achievement unlocked: " : "Erfolg freigeschaltet: ") +
-        T()[achievement.key]
-      );
-
-      addXP(5);
-    }
-  });
-
-  save();
-}
-
-function renderAchievements() {
-  const container = $("achievementList");
-  container.innerHTML = "";
-
-  ACHIEVEMENTS.forEach(achievement => {
-    const unlocked = state.achievements.includes(achievement.id);
-    const item = document.createElement("div");
-
-    item.className = "achievement" + (unlocked ? "" : " locked");
-
-    const title = document.createElement("strong");
-    title.textContent = achievement.emoji + " " + T()[achievement.key];
-
-    const description = document.createElement("span");
-    description.textContent = T()[achievement.desc];
-
-    item.append(title, description);
-    container.appendChild(item);
-  });
-}
-
-/* =========================================
-   EINHORN – FLOCKE
-   ========================================= */
-
-function unicornAction(action) {
-  const unicorn = state.unicorn;
-
-  unicorn.treats = Number(unicorn.treats || 0);
-
-  if (action === "coffee") {
-    unicorn.treats += 1;
-    unicorn.mood = "happy";
-    showToast(T().coffee);
-  }
-
-  if (action === "snack") {
-    unicorn.treats += 1;
-    unicorn.mood = "happy";
-    showToast(T().snack);
-  }
-
-  if (action === "play") {
-    unicorn.mood = "happy";
-    unicorn.level = Math.max(1, Number(unicorn.level || 1));
-    showToast(T().play);
-  }
-
-  if (action === "pet") {
-    unicorn.mood = "happy";
-    showToast(T().pet);
-  }
-
-  save();
-  updateUnicorn();
-}
-
-$("feedCoffee").addEventListener("click", () => unicornAction("coffee"));
-$("feedSnack").addEventListener("click", () => unicornAction("snack"));
-$("playUnicorn").addEventListener("click", () => unicornAction("play"));
-$("petUnicorn").addEventListener("click", () => unicornAction("pet"));
-
-function updateUnicorn() {
-  const level = Math.max(1, Number(state.unicorn.level || 1));
-
-  $("unicornLevel").textContent = T().companionLevel + " " + level;
-
-  const moods = {
-    happy: T().happy,
-    sleepy: T().sleepy
   };
-
-  $("unicornMood").textContent = moods[state.unicorn.mood] || T().companionMood;
-
-  const avatar = $("unicornAvatar");
-  avatar.textContent = level >= 10 ? "🦄✨" : level >= 5 ? "🦄💚" : "🦄";
-}
-
-/* =========================================
-   UI AKTUALISIEREN
-   ========================================= */
-
-function updateUI() {
-  const t = T();
-
-  $("subtitle").textContent = t.subtitle;
-  $("languageSelect").value = state.language;
-
-  $("questKicker").textContent =
-    state.extraActive ? t.extra : t.daily;
-
-  const task = state.currentTask || state.dailyTask;
-
-  $("questText").textContent = task
-    ? getDisplayTask(task)
-    : t.chooseTask;
-
-  $("questCredit").textContent =
-    task && task.credit ? t.credit : "";
-
-  $("completeButton").textContent =
-    state.dailyCompleted && !state.extraActive
-      ? t.completed
-      : t.complete;
-
-  $("completeButton").disabled =
-    state.dailyCompleted && !state.extraActive;
-
-  $("newQuestButton").textContent = t.newQuest;
-  $("extraQuestButton").textContent = t.extraQuest;
-
-  $("progressTitle").textContent = t.progress;
-  $("xpLabel").textContent = t.xp;
-  $("levelLabel").textContent = t.level;
-  $("streakLabel").textContent = t.streak;
-
-  $("xpValue").textContent = state.xp;
-  $("levelValue").textContent = levelForXP(state.xp);
-  $("streakValue").textContent = state.streak + " 🔥";
-
-  const progress = xpInCurrentLevel(state.xp);
-
-  $("levelProgressLabel").textContent = t.levelProgress;
-  $("levelProgressText").textContent = progress + " / 100 XP";
-  $("levelProgress").style.width = progress + "%";
-
-  $("shieldLabel").textContent = t.shields;
-  $("shieldValue").textContent = "🛡️ " + state.shields;
-
-  $("unicornTitle").textContent = t.companion;
-  $("achievementsTitle").textContent = t.achievements;
-  $("statsTitle").textContent = t.statistics;
-
-  $("totalCompletedLabel").textContent = t.completedQuests;
-  $("bestStreakLabel").textContent = t.bestStreak;
-  $("totalDaysLabel").textContent = t.activeDays;
-
-  $("totalCompleted").textContent = state.totalCompleted;
-  $("bestStreak").textContent = state.bestStreak;
-  $("totalDays").textContent = state.activeDays;
-
-  $("backupTitle").textContent = t.backup;
-  $("exportButton").textContent = t.export;
-  $("importButton").textContent = t.import;
-  $("backupHint").textContent = t.backupHint;
-
-  $("jokerButton").title = state.language === "en" ? "Joker" : "Joker";
-
-  renderAchievements();
-  updateUnicorn();
-
-  document.querySelectorAll(".category-button").forEach(button => {
-    button.classList.toggle(
-      "selected",
-      button.dataset.category === state.category
-    );
-  });
-
-  save();
-}
-
-/* =========================================
-   MODAL UND TOAST
-   ========================================= */
-
-let modalCallback = null;
-
-function showModal(title, message, confirmText, callback) {
-  modalCallback = callback;
-
-  $("modalTitle").textContent = title;
-  $("modalText").textContent = message;
-  $("modalConfirm").textContent = confirmText || T().okay;
-  $("modalCancel").textContent = T().cancel;
-
-  $("modalCancel").classList.toggle("hidden", !callback);
-  $("modalOverlay").classList.add("show");
-}
-
-function closeModal() {
-  $("modalOverlay").classList.remove("show");
-  modalCallback = null;
-}
-
-$("modalCancel").addEventListener("click", closeModal);
-
-$("modalConfirm").addEventListener("click", () => {
-  const callback = modalCallback;
-  closeModal();
-
-  if (typeof callback === "function") {
-    callback();
-  }
-});
-
-$("modalOverlay").addEventListener("click", event => {
-  if (event.target === $("modalOverlay")) closeModal();
-});
-
-let toastTimer;
-
-function showToast(message) {
-  const toast = $("toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 2600);
-}
-
-/* =========================================
-   KONFETTI
-   ========================================= */
-
-function confetti() {
-  const symbols = ["🟢", "✨", "⭐", "💚", "🎉"];
-
-  for (let i = 0; i < 32; i++) {
-    const piece = document.createElement("div");
-
-    piece.className = "confetti";
-    piece.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-    piece.style.left = Math.random() * 100 + "vw";
-    piece.style.animationDelay = Math.random() * .8 + "s";
-    piece.style.fontSize = (10 + Math.random() * 10) + "px";
-
-    document.body.appendChild(piece);
-    setTimeout(() => piece.remove(), 3500);
-  }
-}
-
-/* =========================================
-   BACKUP EXPORT / IMPORT
-   ========================================= */
-
-$("exportButton").addEventListener("click", () => {
-  save();
-
-  const backup = {
-    app: "Tagesquest",
-    version: 4,
-    exportedAt: new Date().toISOString(),
-    state: state,
-    legacy: {}
-  };
-
-  // Auch ältere Tagesquest-Daten werden mitgesichert.
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-
-    if (key && key.startsWith("tq_")) {
-      backup.legacy[key] = localStorage.getItem(key);
-    }
-  }
-
-  const blob = new Blob(
-    [JSON.stringify(backup, null, 2)],
-    { type: "application/json" }
-  );
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = "tagesquest-backup-" + TODAY() + ".json";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-
-  URL.revokeObjectURL(url);
-  showToast(T().backupDone);
-});
-
-$("importButton").addEventListener("click", () => {
-  $("importFile").click();
-});
-
-$("importFile").addEventListener("change", async event => {
-  const file = event.target.files && event.target.files[0];
-
-  if (!file) {
-    showToast(T().noFile);
-    return;
-  }
-
-  try {
-    const content = await file.text();
-    const backup = JSON.parse(content);
-
-    const importedState = backup.state || backup;
-
-    if (!importedState || typeof importedState !== "object") {
-      throw new Error("Ungültiges Backup");
-    }
-
-    showModal(
-      T().hint,
-      T().importConfirm,
-      T().yes,
-      () => {
-        state = importedState;
-        normaliseState();
-        save();
-        updateUI();
-        showToast(T().importDone);
+  // Fehlende Tage mit maximal zwei gespeicherten Schutzschilden abfedern.
+  function applyStreakProtection(){
+    const days=[...completedDays].sort(); if(!days.length) return;
+    let cursor=dateOffset(game.protectedThrough || days[days.length-1],1), todayKeyNow=todayKey, changed=false;
+    while(cursor < todayKeyNow){
+      if(!completedDays.includes(cursor) && game.shields>0){
+        completedDays.push(cursor); completedQuestLog.push({date:cursor,category:'protected',text:'Streakschutz genutzt'}); game.shields--; changed=true;
       }
-    );
-
-  } catch (error) {
-    console.error(error);
-    showToast(T().backupError);
-  }
-
-  event.target.value = "";
-});
-
-/* =========================================
-   GEHEIMQUEST UND RESET
-   ========================================= */
-
-let titleClicks = 0;
-let titleClickTimer = null;
-
-$("subtitle").addEventListener("click", () => {
-  titleClicks += 1;
-
-  clearTimeout(titleClickTimer);
-  titleClickTimer = setTimeout(() => titleClicks = 0, 2500);
-
-  if (titleClicks >= 5) {
-    titleClicks = 0;
-
-    state.currentTask = {
-      de: T().secretTask,
-      en: TEXT.en.secretTask,
-      category: state.category,
-      credit: ""
-    };
-
-    state.extraActive = true;
-    save();
-    updateUI();
-    showToast(T().secret);
-  }
-});
-
-// Fünf schnelle Klicks auf die Fußzeile öffnen den Reset.
-let footerClicks = 0;
-let footerTimer = null;
-
-document.querySelector(".footer").addEventListener("click", () => {
-  footerClicks += 1;
-
-  clearTimeout(footerTimer);
-  footerTimer = setTimeout(() => footerClicks = 0, 2500);
-
-  if (footerClicks >= 5) {
-    footerClicks = 0;
-
-    showModal(
-      T().resetTitle,
-      T().resetText,
-      T().yes,
-      () => {
-        const keys = [];
-
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key && key.startsWith("tq_")) keys.push(key);
-        }
-
-        keys.forEach(key => localStorage.removeItem(key));
-
-        location.reload();
-      }
-    );
-  }
-});
-
-/* =========================================
-   TAGESWECHSEL
-   ========================================= */
-
-function checkNewDay() {
-  if (state.dailyDate !== TODAY()) {
-    state.dailyDate = TODAY();
-    state.dailyCompleted = false;
-    state.extraActive = false;
-    state.extraCount = 0;
-    state.currentTask = null;
-    state.dailyTask = null;
-    state.jokerUsedDate = "";
-
-    ensureDailyTask();
+      cursor=dateOffset(cursor,1);
+    }
+    game.protectedThrough=todayKeyNow;
+    localStorage.setItem('tq_completed_days_v1',JSON.stringify(completedDays));
+    localStorage.setItem('tq_completed_log_v1',JSON.stringify(completedQuestLog));
     save();
   }
-}
+  applyStreakProtection();
+  // Jeder Buttonklick zählt dauerhaft – auch Reset und die Bedienelemente des Einhorns.
+  document.addEventListener('click', e=>{ if(e.target.closest('button')){ game.buttonCount++; save(); syncGame(); } }, true);
 
-/* =========================================
-   START
-   ========================================= */
+  function completeCurrentQuest(){
+    if (isExtraQuestActive) {
+      if (!todaysQuest) return;
+      isExtraQuestActive = false;
+      localStorage.setItem('tq_extra_active_v1', 'false');
+      game.extraToday = (game.extraToday || 0) + 1;
+      completedQuestLog.push({date:todayKey,category:'extra',text:todaysQuest,extra:true});
+      localStorage.setItem('tq_completed_log_v1',JSON.stringify(completedQuestLog));
+      const earned = 10 * game.bonusMultiplier;
+      game.xp += earned;
+      game.bonusMultiplier = 1;
+      updateUI(); updateProgressUI(); syncGame();
+      showEvent(`🎉 Zusatzaufgabe geschafft! +${earned} XP.`);
+      launchConfetti();
+      return;
+    }
+    if(!todaysQuest || isCompleted) return;
+    isCompleted=true; localStorage.setItem('tq_completed_v3','true');
+    const category=isSecretActive?'secret':'all';
+    completedQuestLog.push({date:todayKey,category,text:todaysQuest,extra:game.extraToday>0});
+    if(!completedDays.includes(todayKey)){ completedDays.push(todayKey); }
+    localStorage.setItem('tq_completed_days_v1',JSON.stringify(completedDays));
+    localStorage.setItem('tq_completed_log_v1',JSON.stringify(completedQuestLog));
+    const earned=20*game.bonusMultiplier; game.xp+=earned; game.bonusMultiplier=1;
+    const milestone=Math.floor(totalQuests()/7);
+    if(milestone>game.lastShieldMilestone){ game.shields=Math.min(2,game.shields+(milestone-game.lastShieldMilestone)); game.lastShieldMilestone=milestone; showEvent('🛡️ Du hast einen Streakschutz verdient!'); }
+    updateUI(); updateProgressUI();
+    questCard.classList.remove('animate-success'); void questCard.offsetWidth; questCard.classList.add('animate-success'); launchConfetti();
+    statusInfo.textContent=`Quest geschafft! +${earned} XP. Stark gemacht!`;
+    statusInfo.className='status-box completed'; syncGame();
+  }
+  doneBtn.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();completeCurrentQuest();},true);
 
-checkNewDay();
-ensureDailyTask();
-updateUI();
+  // Positive Überraschung: maximal ein Ereignis pro 12 Stunden, auch vor der ersten Quest.
+  const lastEvent=Number(localStorage.getItem('tq_last_surprise_v1')||0);
+  if(Date.now()-lastEvent > 12*60*60*1000 && Math.random()<0.34){
+    localStorage.setItem('tq_last_surprise_v1',String(Date.now()));
+    const events=[
+      ()=>{game.bonusMultiplier=2;showEvent('🍀 Glückstag! Deine nächste abgeschlossene Quest bringt doppelte XP.');},
+      ()=>{game.xp+=15;showEvent('✨ Kleine Sternschnuppe! 15 Bonus-XP für dich.');},
+      ()=>{showEvent('🌈 Gute-Laune-Moment! Heute darfst du deine Quest auf deine eigene Art angehen.');},
+      ()=>{game.xp+=10;showEvent('🎁 Überraschungsfund! 10 Bonus-XP sind in deinem Abenteuerbeutel.');}
+    ]; events[Math.floor(Math.random()*events.length)]();
+  }
 
+  // Einhorn: XP werden beim Füttern/Spielen tatsächlich abgezogen.
+  const panel=$('unicornPanel'); $('unicornToggle').addEventListener('click',()=>panel.classList.toggle('open')); $('closeUnicorn').addEventListener('click',()=>panel.classList.remove('open'));
+  document.querySelectorAll('[data-treat]').forEach(btn=>btn.addEventListener('click',()=>{
+    const kind=btn.dataset.treat, prices={coffee:15,snack:25,toy:40}, labels={coffee:'Kaffee',snack:'Snack',toy:'Spielzeug'};
+    if(game.xp<prices[kind]){ $('unicornMood').textContent=`Dafür fehlen noch ${prices[kind]-game.xp} XP. Kein Stress – verdien sie dir in deinem Tempo.`; return; }
+    game.xp-=prices[kind]; game.unicorn[kind]=(game.unicorn[kind]||0)+1;
+    $('unicornFace').textContent=kind==='coffee'?'🦄☕':kind==='snack'?'🦄🍎':'🦄🧸';
+    $('unicornMood').textContent=kind==='toy'?'Das Einhorn spielt vergnügt mit seinem neuen Spielzeug!':kind==='coffee'?'Mmmh, eine kleine Kaffeepause!':'Knusper-knusper – das hat geschmeckt!';
+    $('unicornFace').classList.remove('unicorn-bounce'); void $('unicornFace').offsetWidth; $('unicornFace').classList.add('unicorn-bounce');
+    syncGame();
+  }));
+
+  // Vollständiges Backup aller Tagesquest-Schlüssel inkl. Erweiterungsdaten.
+  $('exportBackup').addEventListener('click',()=>{
+    const data={app:'Tagesquest',version:2,createdAt:new Date().toISOString(),storage:{}};
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('tq_'))data.storage[k]=localStorage.getItem(k);}
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=`tagesquest_backup_${today()}.json`;a.click();URL.revokeObjectURL(url);showEvent('💾 Backup wurde erstellt. Bewahre die JSON-Datei gut auf!');
+  });
+  $('importBackup').addEventListener('click',()=>$('backupFile').click());
+  $('backupFile').addEventListener('change',async e=>{
+    const file=e.target.files[0]; if(!file)return;
+    try{const data=JSON.parse(await file.text());if(data.app!=='Tagesquest'||!data.storage||typeof data.storage!=='object')throw new Error('Ungültiges Backup');
+      if(!confirm('Dieses Backup ersetzt deinen aktuellen Tagesquest-Spielstand. Vorher am besten ein Backup exportieren. Wirklich fortfahren?'))return;
+      Object.keys(localStorage).filter(k=>k.startsWith('tq_')).forEach(k=>localStorage.removeItem(k));
+      for(const [k,v] of Object.entries(data.storage)){if(k.startsWith('tq_')&&typeof v==='string')localStorage.setItem(k,v);}
+      alert('Backup wiederhergestellt. Die App wird neu geladen.');location.reload();
+    }catch(err){alert('Das Backup konnte nicht gelesen werden. Bitte eine gültige Tagesquest-JSON-Datei auswählen.');}finally{e.target.value='';}
+  });
+
+  // Erfolge/Statistik zählen jede Quest – nicht nur einen Kalendertag.
+  const oldUpdate=updateProgressUI;
+  updateProgressUI=function(){
+    oldUpdate();
+    const total=completedQuestLog.filter(q=>q.category!=='protected').length;
+    $('statTotal').textContent=total;
+    const achievementList=$('achievementList');
+    const extras=[['🦄','Einhornfreund','Erstes Einhorn-Leckerli',Object.values(game.unicorn).some(v=>v>0)],['🚀','Quest-Marathon','10 Quests insgesamt',total>=10],['🌟','Abenteuerlustig','25 Quests insgesamt',total>=25]];
+    extras.forEach(a=>{if(!achievementList.textContent.includes(a[1])){const d=document.createElement('div');d.className='achievement '+(a[3]?'':'locked');d.innerHTML=`<span>${a[0]}</span><span><strong>${a[1]}</strong><br><small>${a[2]}</small></span><span style="margin-left:auto">${a[3]?'✓':'🔒'}</span>`;achievementList.appendChild(d);}});
+  };
+  syncGame(); updateProgressUI();
+  // Versteckter Reset: fünf schnelle Klicks auf den dezent grauen Reset-Button ganz unten (innerhalb von 2,5 Sekunden).
+  let secretResetClicks = 0;
+  let secretResetTimer = null;
+  $('resetBtn').addEventListener('click', e => {
+    e.preventDefault();
+    secretResetClicks++;
+    clearTimeout(secretResetTimer);
+    if (secretResetClicks >= 5) {
+      secretResetClicks = 0;
+      if (!confirm('App wirklich komplett zurücksetzen? Tagesaufgabe, Joker, XP, Streak, Erfolge, Statistik und Einhorn-Fortschritt werden gelöscht. Die Aufgabenliste im HTML bleibt erhalten.')) return;
+      Object.keys(localStorage).filter(k => k.startsWith('tq_')).forEach(k => localStorage.removeItem(k));
+      location.reload();
+    } else {
+      secretResetTimer = setTimeout(() => { secretResetClicks = 0; }, 2500);
+    }
+  });
 })();
 </script>
 
+    <script>
+        // Verhindert Textauswahl auch in Safari/iOS durch Auswahl-Gesten.
+        document.addEventListener("selectstart", event => event.preventDefault());
+    </script>
 </body>
 </html>
+
